@@ -25,7 +25,9 @@ def scenario(browser):
                dict(name="/help", reply="Задайте вопрос модератору", enabled=True, op="enable",
                     version=2, actor="actor", operation_id="op1", at=1740000000)]
     rights = ["rule.read", "rule.draft", "rule.preview", "rule.publish", "rule.disable", "rule.rollback"]
-    connected = False
+    focused = os.getenv("R41_ONLY") == "1"
+    connected = focused
+    challenges = []
     diagnostics = True
     reviews = []
     versions = []
@@ -101,6 +103,9 @@ def scenario(browser):
             assert q["op"] == "confirm" and q["command_id"] in ("CR-09.rule.disable.v1", "CR-09.rule.rollback.v1")
             assert q["request"]["scope"] == dict(kind="TENANT", tenant_id=PROJECT, resource_id="group")
             assert q["request"]["input"]["rule_id"] == "links"
+            assert q["request"]["expected_version"] == 2
+            assert q["request"]["input"]["rule_version"] == (1 if "rollback" in q["command_id"] else 2)
+            challenges.append(q["command_id"])
             return ok(challenge_id="pending", enrolling=True, expires_at=1767312090)
         if path.endswith("FT.commands.v1") and q["op"] in ("review_group_message", "group_review_history", "mark_group_reviewed"):
             assert q["project_id"] == PROJECT and q["resource_id"] == "group"
@@ -187,6 +192,8 @@ def scenario(browser):
         page.get_by_role("button", name=label, exact=True).click()
 
     def shot(number, focus=None):
+        if focused and str(number).startswith("extra-"):
+            return
         if WIDTH != 390 and number not in (210, 228):
             return
         if focus is None:
@@ -201,16 +208,18 @@ def scenario(browser):
         page.screenshot(path=OUT / f"{number}-full.png", full_page=True, animations="disabled")
 
     try:
-        page.get_by_text("Подготовить правила", exact=True).click()
-        get("simple-template").select_option("language")
-        page.once("dialog", lambda d: d.accept())
-        get("apply-template").click()
-        get("simple-predicate-value-input").fill("пример")
-        shot(209, get("local-rule-preparation").locator("h3").first)
-        connected = True
-        page.goto(BASE + "/app/rules")
+        if not focused:
+            page.get_by_text("Подготовить правила", exact=True).click()
+            get("simple-template").select_option("language")
+            page.once("dialog", lambda d: d.accept())
+            get("apply-template").click()
+            get("simple-predicate-value-input").fill("пример")
+            shot(209, get("local-rule-preparation").locator("h3").first)
+            connected = True
+            page.goto(BASE + "/app/rules")
+            get("group-rule-list").wait_for()
+            shot(208)
         get("group-rule-list").wait_for()
-        shot(208)
         click("Создать правило")
         get("rule-next").click()
         get("simple-template").select_option("spam")
@@ -232,56 +241,71 @@ def scenario(browser):
         get("rules-feedback").wait_for()
         shot("extra-saved")
         assert len(rules) == 2
+        expect(get("rule-stepup-intent-select")).to_have_count(0)
+        expect(get("rules-audit-log")).to_have_count(0)
+        expect(get("rule-matches")).to_have_count(0)
+        shot("217-standard")
         get("preview-sample-checkbox-link").check()
         get("rule-preview-run-btn").click()
         expect(get("rule-preview-panel")).to_contain_text("Условие выполнено")
         shot(217, get("preview-event-result"))
-        get("rule-step-2").click()
-        page.get_by_text("Дополнительно · Приоритет и код", exact=True).click()
-        get("simple-priority-input").fill("75")
-        shot("extra-priority")
-        page.get_by_text("Дополнительно · Исключения").click()
-        get("exclude-phrase").click()
-        get("simple-predicate-value-input-3").fill("цитата")
-        shot("extra-exception")
-        page.get_by_text("Дополнительно · JSON", exact=True).click()
-        get("editor-mode-advanced-btn").click()
-        assert '"priority": 75' in get("advanced-json-textarea").input_value()
-        shot(220, get("advanced-json-textarea"))
-        get("editor-mode-simple-btn").click()
-        get("rule-step-1").click()
-        for number, template in [(211, "expression"), (212, "flood"), (213, "newcomer"), (214, "burst")]:
-            get("simple-template").select_option(template)
+        if not focused:
+            get("rule-step-2").click()
+            page.get_by_text("Дополнительно · Приоритет и код", exact=True).click()
+            get("simple-priority-input").fill("75")
+            shot("extra-priority")
+            page.get_by_text("Дополнительно · Исключения").click()
+            get("exclude-phrase").click()
+            get("simple-predicate-value-input-3").fill("цитата")
+            shot("extra-exception")
+            page.get_by_text("Дополнительно · JSON", exact=True).click()
+            get("editor-mode-advanced-btn").click()
+            assert '"priority": 75' in get("advanced-json-textarea").input_value()
+            shot(220, get("advanced-json-textarea"))
+            get("editor-mode-simple-btn").click()
+            get("rule-step-1").click()
+            for number, template in [(211, "expression"), (212, "flood"), (213, "newcomer"), (214, "burst")]:
+                get("simple-template").select_option(template)
+                page.once("dialog", lambda d: d.accept())
+                get("apply-template").click()
+                get("rule-next").click()
+                if template == "expression":
+                    get("simple-predicate-value-input").fill("^книга[0-9]+$")
+                shot(number, get("rule-simple-editor-panel"))
+                get("rule-step-1").click()
+            get("simple-template").select_option("expression")
             page.once("dialog", lambda d: d.accept())
             get("apply-template").click()
             get("rule-next").click()
-            if template == "expression":
-                get("simple-predicate-value-input").fill("^книга[0-9]+$")
-            shot(number, get("rule-simple-editor-panel"))
-            get("rule-step-1").click()
-        get("simple-template").select_option("expression")
-        page.once("dialog", lambda d: d.accept())
-        get("apply-template").click()
-        get("rule-next").click()
-        get("simple-predicate-value-input").fill("^ссылка")
-        page.get_by_text("Дополнительно · Исключения").click()
-        get("exclude-phrase").click()
-        get("simple-predicate-value-input-1").fill("цитата")
-        get("rule-next").click()
-        get("simple-action-type-select").select_option("restrict")
-        get("restrict-600").click()
-        get("rule-next").click()
-        expect(get("rule-sentence")).to_contain_text("цитата")
-        expect(get("rule-sentence")).to_contain_text("600")
-        shot(215)
-        get("rule-step-0").click()
-        click("← К правилам")
-        page.once("dialog", lambda d: d.accept())
+            get("simple-predicate-value-input").fill("^ссылка")
+            page.get_by_text("Дополнительно · Исключения").click()
+            get("exclude-phrase").click()
+            get("simple-predicate-value-input-1").fill("цитата")
+            get("rule-next").click()
+            get("simple-action-type-select").select_option("restrict")
+            get("restrict-600").click()
+            get("rule-next").click()
+            expect(get("rule-sentence")).to_contain_text("цитата")
+            expect(get("rule-sentence")).to_contain_text("600")
+            shot(215)
+            get("rule-step-0").click()
+            click("← К правилам")
+            page.once("dialog", lambda d: d.accept())
+        else:
+            click("← К правилам")
         get("group-rule-row").first.click()
+        expect(get("rule-sentence")).to_contain_text("https://")
+        get("rule-open-history").click()
         old = get("rule-history-row-links-v1")
         old.locator("summary").filter(has_text="Сохранённая версия").click()
         expect(old.locator("pre:visible")).to_contain_text('"priority": 10')
         shot(216, old)
+        get("rule-return-check").click()
+        get("rule-open-diagnostics").click()
+        expect(get("rules-audit-log")).to_be_visible()
+        shot("216-diagnostics", get("rules-audit-log"))
+        get("rule-return-check").click()
+        get("rule-open-manual").click()
         page.get_by_placeholder("https://t.me/c/1234567890/42").fill("t.me/c/123/42")
         click("Проверить сообщение")
         match = page.get_by_text("Есть совпадение.", exact=True)
@@ -293,14 +317,44 @@ def scenario(browser):
         reviewed.wait_for()
         assert reviews[0]["reviewed"]
         shot(235, reviewed)
+        get("rule-return-check").click()
         for number, action in [(218, "disable"), (219, "rollback")]:
+            get("rule-open-manage").click()
+            expect(get("rule-context")).to_contain_text(GROUP)
+            expect(get("rule-context")).to_contain_text("links")
+            expect(get("rule-context")).to_contain_text("Текущая версия · v2")
             get("rule-stepup-intent-select").select_option(f"CR-09.rule.{action}.v1")
             if action == "rollback":
                 get("rollback-source").select_option("1")
             get("rule-stepup-proof-btn").click()
             prompt = get("confirm-" + action)
             expect(prompt).to_be_visible()
+            impact = get(action + "-impact")
+            expect(impact).to_contain_text("v3")
+            expect(impact).to_contain_text("v1" if action == "rollback" else "v2")
+            final = get("rule-rollback-btn-links-v1" if action == "rollback" else "rule-disable-btn")
+            expect(final).to_be_disabled()
             shot(number, prompt)
+            prompt.check()
+            expect(final).to_be_enabled()
+            get("rule-return-check").click()
+            expect(get("rule-stepup-intent-select")).to_have_count(0)
+        assert challenges == ["CR-09.rule.disable.v1", "CR-09.rule.rollback.v1"]
+        if focused:
+            get("rule-step-2").click()
+            page.get_by_text("Дополнительно · Приоритет и код", exact=True).click()
+            get("simple-priority-input").fill("75")
+            get("rule-step-4").click()
+            expect(get("rule-draft-save-btn")).to_be_visible()
+            for tool in ("history", "diagnostics"):
+                get("rule-open-" + tool).click()
+                get("rule-return-check").click()
+            get("rule-step-2").click()
+            page.get_by_text("Дополнительно · Приоритет и код", exact=True).click()
+            expect(get("simple-priority-input")).to_have_value("75")
+            assert not errors and not writes and len(rules) == 2
+            print("PASS R4.1 S5", WIDTH)
+            return
         click("← К правилам")
         page.locator(".rule-tabs").get_by_text("Модерация", exact=True).click()
         expect(get("violation-row")).to_have_count(2)
