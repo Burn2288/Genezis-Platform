@@ -342,6 +342,7 @@ export function DecisionQueueView({
   const owner = tenantId.startsWith("ft-project-") && home.activeProject?.presentation_role === "OWNER";
   const readOnly = phase === "READY" && projection && !projection.permitted_actions.includes("request.decide");
   const counts = projection?.counts;
+  const detailOpen = !!selectedRequestId || failed;
   const isFiltered = !!query || manual || selectedResourceId !== "ALL" || stateFilter !== "ALL";
 
   return (
@@ -352,7 +353,7 @@ export function DecisionQueueView({
       style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
     >
       {/* Header bar */}
-      <header className="card stack-sm" style={{ minWidth: 0, boxSizing: "border-box" }}>
+      <header hidden={detailOpen} className="card stack-sm" style={{ display:detailOpen ? "none" : undefined, minWidth: 0, boxSizing: "border-box" }}>
         <div className="row-between row-wrap" style={{ gap: "10px", minWidth: 0 }}>
           <div className="stack-xs" style={{ minWidth: 0 }}>
             {session.operatorUI ? <R3Title title={locale === "ru" ? "Заявки на вступление" : copy.title} help={locale === "ru" ? "Откройте карточку, проверьте ответы и доступные решения. После решения обновите статус допуска." : "Open a request to review answers and available decisions. Check admission after deciding."} /> : <h1 style={{ margin: 0, fontSize: "1.25rem", overflowWrap: "anywhere" }}>
@@ -399,7 +400,8 @@ export function DecisionQueueView({
           </div>
         </div>
 
-        {/* Resource selector + State filter tabs */}
+        <details className="r4-section">
+          <summary>{locale === "ru" ? "Фильтры" : "Filters"}{isFiltered ? " •" : ""}</summary>
         <div className="stack-sm" style={{ minWidth: 0 }}>
           <div className="stack-xs" style={{ minWidth: 0, maxWidth: "420px" }}>
             <label className="field-label" htmlFor="queue-resource-select">
@@ -488,6 +490,7 @@ export function DecisionQueueView({
             </span>
           </div>
         )}
+        </details>
       </header>
 
       {/* Offline limited banner */}
@@ -558,7 +561,7 @@ export function DecisionQueueView({
           }}
         >
           {/* Left column: Queue list */}
-          <div className="stack-sm" style={{ minWidth: 0 }}>
+          <div className="stack-sm" style={{ minWidth: 0, display: detailOpen ? "none" : undefined }}>
             <h2 style={{ margin: 0, fontSize: "1rem" }}>{copy.list.sectionTitle}</h2>
 
             {session.operatorUI && <div className="s4-controls">
@@ -698,7 +701,17 @@ export function DecisionQueueView({
           </div>
 
           {/* Right column: Detail card */}
-          <div ref={detailPanel} style={{ minWidth: 0, scrollMarginTop: 12 }}>
+          <div ref={detailPanel} data-r4-level={detailOpen ? "request" : undefined}
+            style={{ display: detailOpen ? "block" : "none", minWidth: 0, scrollMarginTop: 12 }}>
+            {detailOpen && <button type="button" className="r4-back" data-r4-back onClick={() => {
+              detailReqSeqRef.current++;
+              selected.current = null;
+              scrollRequest.current = null;
+              setSelectedRequestId(null);
+              setSelectedItem(null);
+              setLoadingDetail(false);
+              fail(false);
+            }}>{locale === "ru" ? "К очереди" : "Back to queue"}</button>}
             {loadingDetail && !selectedItem && <p role="status">{copy.detail.loadingDetail}</p>}
             {failed && <p role="alert">{locale === "ru"
               ? "Не удалось проверить заявку. Выберите её снова." : "Could not verify the request. Select it again."}</p>}
