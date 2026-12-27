@@ -1,11 +1,11 @@
-import { openMemberGroup } from "../api/memberGroup";
+import { isMemberGroupLink, openMemberGroup } from "../api/memberGroup";
 import { useEffect, useRef, useState } from "react";
 import { fetchSpacesProjection } from "../api/spaces";
 import { readCommunityHome } from "../api/onboarding";
 import { SafeDialog } from "../components/SafeDialog";
 import { routeToPath } from "../router";
 
-type Group = { id: string; name: string; observation: string };
+type Group = { id: string; name: string; observation: string; linked?: boolean };
 type Props = { project: string; community: string; subject: string; en: boolean };
 
 function TelegramEntry({ project, community, subject, en, resource }: Props & { resource: string }) {
@@ -73,7 +73,7 @@ export function MemberGroupEntry({ project, community, subject, en }: Props) {
       ).map(item => ({ id: item.resource_id, name: item.name, observation: item.observation_state }));
       if (selection) {
         if (available.length !== 1 || available[0].id !== selection) throw Error();
-        open(available[0]);
+        open({...available[0], linked: "member_group_url" in result && isMemberGroupLink(result.member_group_url)});
       } else {
         setGroups(available);
       }
@@ -109,7 +109,8 @@ export function MemberGroupEntry({ project, community, subject, en }: Props) {
       <p>{opened?.observation === "PRESENT"
         ? (en ? "You were a member at the last check." : "При последней проверке вы состояли в группе.")
         : (en ? "Membership is unconfirmed." : "Участие в группе не подтверждено.")}</p>
-      {opened?.observation === "PRESENT" && <TelegramEntry
+      {opened?.observation === "PRESENT" && !opened.linked && <p>{en ? "Group link unavailable." : "Ссылка на группу недоступна."}</p>}
+      {opened?.observation === "PRESENT" && opened.linked && <TelegramEntry
         project={project} community={community} subject={subject} en={en} resource={opened.id} />}
       <a className="btn btn-primary" href={routeToPath({ kind: "spaces" })}>
         {en ? "Go to spaces" : "Перейти в пространства"}

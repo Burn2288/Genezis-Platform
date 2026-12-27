@@ -182,8 +182,22 @@ export function CommunityPage({ project, community, application, settings }: Pro
         <p>{en ? "Read the description and rules before applying. Opening this invitation grants no access."
           : "Перед подачей анкеты прочитайте описание и правила. Открытие приглашения не даёт доступа."}</p>
       </header>}
-      <CommunityText home={home} />
-      {showOwnRestrictions && subject && (context.activeProject?.presentation_role === "OWNER" &&
+      {settings ? !editing && <>
+        <h1>{home.name}</h1>
+        <div className="r4-tabs row-wrap">
+          <strong>{en ? "Management" : "Управление"}</strong>
+          <button type="button" className="r4-secondary" onClick={() => refresh(true)}>
+            {en ? "Participant view" : "Как видит участник"}
+          </button>
+        </div>
+        {!home.permitted_actions.some(a => a.command_id === "CR-04.form.publish.v1") &&
+          <p className="r4-hint">{en ? "Publishing permission is missing." : "Нет права на публикацию анкеты."}</p>}
+        {!context.hasPermittedAction("entry.manage") &&
+          <p className="r4-hint">{en ? "Entry settings require management access." : "Для изменения режима нужны права управления вступлением."}</p>}
+      </> : <CommunityText home={home} />}
+      {!editing && <PublicationStatus home={home} manager={!!settings}
+        formSettings={!!canEdit} application={!!application} />}
+      {!editing && showOwnRestrictions && subject && (context.activeProject?.presentation_role === "OWNER" &&
         !("own_restrictions" in home && home.own_restrictions) ? (
         <details className="card">
           <summary style={{ cursor: "pointer", paddingBlock: 12 }}>
@@ -204,8 +218,6 @@ export function CommunityPage({ project, community, application, settings }: Pro
         />
       ))}
       {canList && subject && <MemberGroupEntry project={project} community={community} subject={subject} en={en} />}
-      {!editing && <PublicationStatus home={home} manager={!!settings}
-        formSettings={!!canEdit} application={!!application} />}
       {settings && context.activeProject?.presentation_role === "OWNER" && project.startsWith("ft-project-") && (
         <CommunityEditor project={project} community={community} home={home} en={en}
           editing={editing} edit={edit} saved={() => void context.refreshHome()} />
@@ -219,8 +231,7 @@ export function CommunityPage({ project, community, application, settings }: Pro
             context.activeProject.state === "ACTIVE" && context.activeProjectId === project &&
             context.activeCommunityId === community)} />
       )}
-      {settings && <button onClick={() => refresh(true)}>{en ? "Preview community" : "Предпросмотр сообщества"}</button>}
-      {!unpublished && application && <button onClick={application}>{en ? "My application" : "Моя анкета"}</button>}
+      {!unpublished && application && <button className={canList || settings ? "r4-secondary" : "r4-primary"} onClick={application}>{en ? "My application" : "Моя анкета"}</button>}
       {canEdit && <button className="at-link" onClick={settings}>{en ? "Form settings" : "Настройки анкеты"}</button>}
       <button className="at-link" onClick={() => refresh()}>{en ? "Refresh" : "Обновить"}</button>
       </>}
@@ -296,7 +307,10 @@ function CommunityEditor({ project, community, home, en, editing, edit, saved }:
     {en ? "Edit community details" : "Изменить название и описание"}
   </button>;
   return (
-    <form className="stack-sm" onSubmit={event => { event.preventDefault(); void submit(); }}>
+    <form data-r4-level="community-edit" className="r4-form stack-sm" onSubmit={event => { event.preventDefault(); void submit(); }}>
+      <button data-r4-back type="button" className="r4-back" disabled={busy} onClick={() => edit(false)}>
+        {en ? "Management" : "К управлению"}</button>
+      <h2>{en ? "Community details" : "Название и описание"}</h2>
       <p>{en ? "These changes also update the project. Members can see the description."
         : "Название и описание изменятся и в проекте. Описание видно участникам."}</p>
       <label>{en ? "Community name" : "Название сообщества"}
@@ -313,7 +327,7 @@ function CommunityEditor({ project, community, home, en, editing, edit, saved }:
       </button>
       <button type="button" disabled={busy} onClick={() => {
         rename(home.name); describe(home.description); edit(false);
-      }}>{en ? "Cancel" : "Отмена"}</button>
+      }}>{en ? "Discard changes" : "Отменить изменения"}</button>
     </form>
   );
 }
