@@ -123,3 +123,4 @@
 .atlas[data-mode] :is(.personal-data,.plans-view,.safe-dialog) .text-muted {color:var(--r3-muted)}
 .atlas[data-mode] .r3-row > svg {flex:none;color:var(--r3-muted)}
 .atlas[data-mode] .r3-segment button {min-height:44px}
+.atlas[data-lite=true] .r3-quick .r3-tile:enabled small {display:block}

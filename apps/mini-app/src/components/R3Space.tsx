@@ -96,8 +96,8 @@ export function PersonalOptions({ ru, prefs, admin, switchSpace, settings }: {
 }
 
 import { callContract, newRequestId } from "../api/client";
-import { personalProjects, type ProjectEventKind } from "../api/ftProjects";
-import { PlatformNotifications } from "./PlatformNotifications";
+import { personalProjects, type Workspace, type ProjectEventKind } from "../api/ftProjects";
+import { PlatformNotifications, type NoticeLink } from "./PlatformNotifications";
 
 const eventLabels: Record<ProjectEventKind, [string, string]> = {
   created: ["Проект создан", "Project created"],
@@ -112,15 +112,15 @@ const eventLabels: Record<ProjectEventKind, [string, string]> = {
 };
 
 type Feed =
-  | { events: { name: string; at: number; kind: ProjectEventKind }[] }
+  | { workspace: Workspace; events: { project: string; name: string; at: number; kind: ProjectEventKind }[] }
   | { tickets: boolean; failures: boolean }
   | "error";
 
 async function notices(subject: string, admin: boolean, signal: AbortSignal): Promise<Feed> {
   if (!admin) {
-    const { projects } = await personalProjects({ op: "list" }, signal);
-    return { events: projects.flatMap(p => (p.recent_events ?? []).map(e => ({
-      ...e, name: p.name,
+    const workspace = await personalProjects({ op: "list" }, signal);
+    return { workspace, events: workspace.projects.flatMap(p => (p.recent_events ?? []).map(e => ({
+      ...e, name: p.name, project: p.project_id,
     }))).sort((a, b) => b.at - a.at).slice(0, 10) };
   }
   const { result } = await callContract<{
@@ -138,7 +138,9 @@ async function notices(subject: string, admin: boolean, signal: AbortSignal): Pr
   };
 }
 
-export function NoticeBell({ subject, admin, ru }: {
+export function NoticeBell({ subject, admin, ru, onProject, related }: {
+  onProject: (workspace: Workspace, id: string) => void;
+  related?: NoticeLink;
   subject: string; admin: boolean; ru: boolean;
 }) {
   const [open, show] = useState(false);
@@ -167,8 +169,12 @@ export function NoticeBell({ subject, admin, ru }: {
             <strong><bdi>{e.name}</bdi></strong>
             <p>{eventLabels[e.kind][ru ? 0 : 1]}</p>
             <small>{new Date(e.at * 1000).toLocaleString(ru ? "ru-RU" : "en-GB")}</small>
+            <button className="at-link" type="button" onClick={() => {
+              show(false);
+              onProject(feed.workspace, e.project);
+            }}>{ru ? "Показать в проектах" : "Show in projects"}</button>
           </article>) : <p>{ru ? "Нет недавних событий проектов" : "No recent project events"}</p>
-        : feed.tickets || feed.failures ? <PlatformNotifications ru={ru} {...feed} />
+        : feed.tickets || feed.failures ? <PlatformNotifications ru={ru} related={related} {...feed} />
         : <p>{ru ? "Нет включённых источников" : "No sources enabled"}</p>)}
     </SafeDialog>
   </>;

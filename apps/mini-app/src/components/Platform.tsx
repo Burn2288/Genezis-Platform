@@ -1650,7 +1650,7 @@ type Destination =
   | { kind: "event"; event: Event };
 
 // Keep the source mounted. Only identifiers cross into a new authorization check.
-function Related({ target, audit }: { target: Destination; audit: boolean }) {
+export function Related({ target, audit }: { target: Destination; audit: boolean }) {
   const { t, locale } = usePlatformText();
   const dialog = useRef<HTMLDialogElement>(null);
   const [opened, show] = useState<Destination>();
