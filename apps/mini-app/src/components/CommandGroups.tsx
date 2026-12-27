@@ -212,7 +212,9 @@ function Editor({
   }: { name: string; reply: string; version: number; buttons?: string[] } = draft
     ? JSON.parse(draft)
     : { name: "", reply: "", version: 0 };
-  const [creating, setCreating] = useState(false);
+  const [screen, navigate] = useState<"list" | "form" | "history" | "diagnostics">("list");
+  const { operatorUI, authenticated, sessionOwner } = useSession();
+  const diagnostic = operatorUI && authenticated && sessionOwner && observable;
   const replyField = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     if (version) replyField.current?.focus();
@@ -232,8 +234,8 @@ function Editor({
   const locked = busy || watch.running;
   const enabled = data?.commands.some((r) => r.enabled);
   useEffect(() => {
-    if (!observable) watch.stop();
-  }, [observable]);
+    if (!diagnostic) watch.stop();
+  }, [diagnostic]);
   const flight = useRef<AbortController | null>(null);
   async function run(q: Change, prior?: Revision, initial = false) {
     if (flight.current || watch.active.current) return;
@@ -250,7 +252,7 @@ function Editor({
       set(view);
       if (q.op === "list" && !initial) watch.refreshed();
       if (q.op !== "list") {
-        if (q.op === "save") { write(""); setCreating(false); }
+        if (q.op === "save") { write(""); navigate("list"); }
         if (q.name === welcome) {
           notify(({ save: "Приветствие сохранено.", enable: "Приветствие включено.",
             disable: "Приветствие отключено.", delete: "Приветствие удалено." })[q.op]);
@@ -309,9 +311,10 @@ function Editor({
   const totals = { SUCCESS: 0, PENDING: 0, UNKNOWN: 0, REFUSED_DISABLED: 0 };
   for (const entry of deliveries) totals[entry.status]++;
   return (
-    <>
-      <section className="at-box ft-command">
-        <h2>Команды и ответы</h2>
+    <section className="stack-sm" data-r4-level={screen === "list" ? undefined : screen}>
+      {screen !== "list" && <button type="button" className="r4-back" data-r4-back disabled={locked}
+        onClick={() => navigate("list")}>← К командам</button>}
+      <p className="r4-hint">{groupLabel} · Бот {bot}</p>
         {busy && <p role="status">Проверяем данные…</p>}
         {error && <p role="alert">{error}</p>}
         {(deniedOp === "list" || (deniedOp === "save" && draft)) && checkRights && (
@@ -325,16 +328,16 @@ function Editor({
           </div>
         )}
         {notice && <p role="status">{notice}</p>}
+      {!data && !busy && <button type="button" className="r4-secondary" onClick={() => void run({ op: "list" })}>Обновить команды и историю</button>}
+      {screen === "diagnostics" && diagnostic && <section className="r4-card ft-command stack-sm">
+        <h2>Диагностика очереди</h2>
+        <strong>Обработка может отправить сообщение в Telegram.</strong>
         {watch.message && (
           <p role="alert">
             {ru ? "Последняя проверка Telegram · " : "Last Telegram check · "}
             {watch.message}
           </p>
         )}
-        {data && <small role="status">
-          Включено · {data.commands.filter(r => r.enabled).length} из {data.commands.length}
-          {watch.running && " · Идёт проверка"}
-        </small>}
         {data && <small>{ru
           ? "Обработка берёт следующее обновление из очереди. Если отправка запрещена, уточните допуск у администратора платформы. Перед повторной попыткой проверьте историю обработки."
           : "Processing takes the next queued update. If sending is blocked, check access with the platform administrator. Review the history before retrying."}</small>}
@@ -364,12 +367,6 @@ function Editor({
             )}
           </>
         )}
-        {enabled && !observable && (
-          <p>
-            Для наблюдения нужны подтверждённая группа Telegram и активный бот с
-            правами администратора.
-          </p>
-        )}
         <button disabled={locked} onClick={() => void run({ op: "list" })}>
           Обновить команды и историю
         </button>
@@ -387,32 +384,46 @@ function Editor({
             </p>
           </details>
         )}
+      </section>}
+      {screen === "list" && data && <section className="stack-sm ft-command">
+        <h2>Команды и ответы</h2>
+        {data && <small role="status">
+          Включено · {data.commands.filter(r => r.enabled).length} из {data.commands.length}
+          {watch.running && " · Идёт проверка"}
+        </small>}
+        <button type="button" className="r4-primary btn btn-primary" disabled={locked}
+          onClick={() => navigate("form")}>{draft ? "Продолжить черновик" : "Создать команду"}</button>
+        <button type="button" className="r4-secondary" onClick={() => navigate("history")}>История доставки и изменений</button>
         {data && !data.commands.length && (
           <p>Команд пока нет. Новую команду нужно включить после сохранения.</p>
         )}
         {data?.commands.map((r) => (
-          <article key={triggerLabel(r.name)}>
+          <article className="r4-card stack-xs" key={triggerLabel(r.name)}>
             <strong>{triggerLabel(r.name)}</strong> · {r.name.startsWith(keywordPrefix)
               ? (r.enabled ? "Автоответ включён" : "Автоответ отключён")
-              : (r.enabled ? "Включена" : "Отключена")} ·
-            v{r.version}
+              : (r.enabled ? "Включена" : "Отключена")}
             <p className="ft-reply">{r.reply}</p>
             {!!r.buttons?.length && <p>Кнопки · {r.buttons.map(key =>
               options.includes(key) ? key : key + " (недоступна)").join(" · ")}</p>}
             <button
               disabled={busy || !!draft}
-              onClick={() =>
+              onClick={() => {
+                navigate("form");
                 write(
                   JSON.stringify({
                     name: r.name,
                     reply: r.reply, buttons: r.buttons,
                     version: r.version,
                   }),
-                )
+                );
+              }
               }
             >
               Изменить ответ
             </button>
+            <details>
+              <summary>Управление · версия {r.version}</summary>
+              <div className="stack-sm">
             <button
               disabled={locked || name === r.name}
               onClick={() =>
@@ -431,29 +442,30 @@ function Editor({
             {deleting === r.operation_id ? (
               <div>
                 <p>Удалить {triggerLabel(r.name)}? История изменений и доставок сохранится.</p>
-                <button disabled={locked || name === r.name}
+                <button className="r4-danger" disabled={locked || name === r.name}
                   onClick={() => void run({ op: "delete", name: r.name, expected_version: r.version }, r)}>
                   Подтвердить удаление
                 </button>
                 <button onClick={() => confirmDelete("")}>Отмена</button>
               </div>
             ) : (
-              <button disabled={locked || name === r.name}
+              <button className="r4-danger" disabled={locked || name === r.name}
                 onClick={() => confirmDelete(r.operation_id)}>
                 {r.name === welcome ? "Удалить приветствие" : r.name.startsWith(keywordPrefix) ? "Удалить автоответ" : "Удалить команду"}
               </button>
             )}
+              </div>
+            </details>
           </article>
         ))}
-      </section>
-      {data && !draft && (
-        <button type="button" aria-expanded={creating} onClick={() => setCreating(!creating)}>
-          {creating ? (ru ? "Свернуть форму" : "Collapse form") : (ru ? "Создать команду" : "Create command")}
+        <button disabled={locked} onClick={() => void run({ op: "list" })}>
+          Обновить команды и историю
         </button>
-      )}
-      {data && (creating || !!draft) && (
+        {diagnostic && <button className="r4-secondary" type="button" onClick={() => navigate("diagnostics")}>Диагностика очереди</button>}
+      </section>}
+      {data && screen === "form" && (
         <form
-          className="at-box ft-command"
+          className="r4-form ft-command stack-sm"
           onSubmit={(e) => {
             e.preventDefault();
             if (
@@ -573,7 +585,8 @@ function Editor({
                 проверьте группу и привязку.
               </p>
             ))}
-          <button
+          <p className="r4-hint">Сохранение не отправляет сообщение. Новую команду нужно включить отдельно.</p>
+          <button className="r4-primary btn btn-primary"
             disabled={
               locked ||
               changed ||
@@ -585,14 +598,14 @@ function Editor({
             {greeting ? "Сохранить приветствие" : keyword ? "Сохранить автоответ" : "Сохранить команду"}
           </button>
           {draft && (
-            <button type="button" disabled={busy} onClick={() => { write(""); setCreating(false); }}>
+            <button type="button" disabled={busy} onClick={() => { write(""); navigate("list"); }}>
               Сбросить черновик
             </button>
           )}
         </form>
       )}
-      {data && (
-        <section className="at-box ft-command">
+      {screen === "history" && data && (
+        <section className="r4-card ft-command stack-sm">
           <h2>История обработки команд</h2>
           <p>{groupLabel}</p>
           <p>Проверка читает журнал группы и не отправляет сообщения.</p>
@@ -659,14 +672,14 @@ function Editor({
             ))}
         </section>
       )}
-    </>
+    </section>
   );
 }
 
 // The route only suggests a bot. Resolve its current binding from the authenticated project.
 export function RuleAutomation({ tenant, community, subject, initialBotId, ru, renderRules }: {
   tenant: string; community: string; subject: string; initialBotId?: string; ru: boolean;
-  renderRules: (resource: string) => ReactNode;
+  renderRules: (resource: string, group: string, bot: string) => ReactNode;
 }) {
   const { sessionKey, subjectId, authenticated, operatorUI, loading } = useSession();
   const allowed = !!sessionKey && !!subject && subjectId === subject && authenticated && operatorUI &&
@@ -700,10 +713,11 @@ export function RuleAutomation({ tenant, community, subject, initialBotId, ru, r
   };
   if (!allowed) return <p role="status">{ru ? "Откройте активный проект." : "Open an active project."}</p>;
   return <section className="rule-automation stack-md">
+    <div className="r4-automation-home stack-sm">
     <R3Title title={ru ? "Автоматизация" : "Automation"} help={ru
       ? "Выберите группу. Исполнитель определяется активной привязкой бота. Проверка черновика ничего не отправляет. Публикация требует отдельного подтверждения."
       : "Choose a group. Its active binding determines the bot. Preview sends nothing. Publishing requires separate confirmation."} />
-    <div className="card stack-sm">
+    <div className="r4-card stack-sm">
       {failed ? <p role="alert">{ru ? "Не удалось однозначно проверить привязки." : "Could not verify unique bindings."}</p>
         : !groups ? <p role="status">{ru ? "Проверяем группы…" : "Checking groups…"}</p>
         : !groups.length ? <p role="status">{ru
@@ -725,19 +739,18 @@ export function RuleAutomation({ tenant, community, subject, initialBotId, ru, r
         {ru ? "Обновить группы" : "Refresh groups"}
       </button>
     </div>
+    </div>
     {group && sessionKey && <div key={group.context} className="stack-md">
-      <div className="rule-tabs">
+      <div className="rule-tabs r4-tabs">
         {(["rules", "commands", "moderation"] as const).map((id, i) =>
           <button type="button" className="btn" key={id} aria-pressed={panel === id} onClick={() => show(id)}>
             {(ru ? ["Правила", "Команды", "Модерация"] : ["Rules", "Commands", "Moderation"])[i]}
           </button>)}
       </div>
       <div hidden={panel !== "rules"} onInput={() => { dirty.current = true; }}>
-        {renderRules(group.target.resource_id)}
+        {renderRules(group.target.resource_id, group.label, group.bot)}
       </div>
       {panel === "commands" && <>
-        <p>{ru ? "Создайте команду, ответ на ключевое слово или приветствие. К ответу можно добавить кнопки."
-          : "Create a command, keyword reply or welcome. You can add buttons to a reply."}</p>
         <Editor context={group.context} groupLabel={group.label} scope={sessionKey}
           target={group.target} bot={group.bot} observable={!loading} />
       </>}
