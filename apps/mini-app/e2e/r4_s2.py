@@ -312,6 +312,9 @@ with sync_playwright() as p:
     admins = {i:dict(subject_id=i, status=state, rights=['registry.read'], version=7)
               for i,state in [('reader','active'),('revoked','revoked')]}
     calls = []
+    if os.environ.get("R41_OVERVIEW") == "1":
+        events.append(dict(seq=5, actor="owner", target="reader", operation="grant",
+                           occurred_at="2025-02-03T12:00:00Z", previous=None, result=admins["reader"]))
 
     def button(label):
         return page.get_by_role('button', name=label, exact=True)
@@ -356,6 +359,29 @@ with sync_playwright() as p:
         page.locator("[data-r4-back]:visible").last.click()
 
     shown("Активные пользователи")
+    if os.environ.get("R41_OVERVIEW") == "1":
+        period = page.get_by_label("Период", exact=True)
+        with requested("overview") as response:
+            period.select_option("30")
+        assert response.value.request.post_data_json["period_days"] == 30
+        shown("Активные пользователи")
+        shot(9)
+        event = page.get_by_role("button").filter(has_text="#5").first
+        event.click()
+        card_view = page.locator('article[data-r4-level="event"]')
+        number = card_view.get_by_text("Номер события — 5", exact=True)
+        expect(number).to_be_visible()
+        card_view.evaluate("el => el.scrollIntoView({block:'center',behavior:'instant'})")
+        expect(number).to_be_in_viewport(ratio=1)
+        shot(12, number)
+        click("← К последним событиям")
+        expect(card_view).to_have_count(0)
+        expect(event).to_be_visible()
+        expect(period).to_have_value("30")
+        assert not errors, errors
+        b.close()
+        raise SystemExit(0)
+
     shot(9)
     third=page.locator(".s2-links .r3-row").nth(2).bounding_box()
     assert third and third["y"]+third["height"]<=844,third
@@ -524,7 +550,7 @@ with sync_playwright() as p:
     shown("Активные пользователи")
     page.get_by_role("button").filter(has_text="#5").first.click()
     shown("Номер события — 5")
-    shot(12)
+    shot(12, page.get_by_text("Номер события — 5", exact=True))
     click("← К последним событиям")
     press("Настройки платформы")
     press("Тарифы")
