@@ -204,6 +204,7 @@ export function PersonalProjects({
   const [opened, setOpened] = useState<string | null>(initial?.opened ?? null);
   const [activating, setActivating] = useState(false);
   const [query, setQuery] = useState("");
+  const [inspect, inspectProject] = useState<string>();
   const [ownership, setOwnership] = useState<string>();
   const { subjectId } = useSession();
   const context = useHome();
@@ -439,7 +440,7 @@ export function PersonalProjects({
         <h1>{setup.heading}</h1>
         <strong style={{overflowWrap: "anywhere"}}>{target.name}</strong>
         {setup.resume ? <ProjectConnection key={target.project_id} project={target} /> : (
-          <section className="at-box">
+          <section className="r4-card">
             <p>{locale === "ru" ? "Проверьте подключение или продолжите с последнего шага." :
               "Check the connection or pick up where you left off."}</p>
             <button data-testid="setup-open-connection" disabled={busy}
@@ -492,7 +493,7 @@ export function PersonalProjects({
     return (
       <>
         {preview.slice(0, 3).map(projectRow)}
-        <section className="at-hero">
+        {!projects.length && <section className="at-hero">
           <h2>{projects.length ? copy.projects : copy.community}</h2>
           <p>{projects.length ? copy.intro : copy.welcome}</p>
           <button
@@ -501,7 +502,7 @@ export function PersonalProjects({
           >
             ＋ {copy.create}
           </button>
-        </section>
+        </section>}
         <AvailableRoles />
         {projects.length > 0 && (
           <button
@@ -522,7 +523,7 @@ export function PersonalProjects({
   if (create)
     return (
       <form
-        className="at-box r3-project-create"
+        className="r4-card r4-form r3-project-create"
         onSubmit={(e) => {
           e.preventDefault();
           if (!name.trim() || busy || atLimit) return;
@@ -550,13 +551,15 @@ export function PersonalProjects({
         <p id="name-hint">{copy.hint}</p>
         <ProjectDescription value={description} change={describe} busy={busy} />
         <FtProjectQuota quota={data.quota} locale={locale} />
-        <button disabled={busy || !name.trim() || atLimit}>
+        <button className="r4-primary" disabled={busy || !name.trim() || atLimit}>
           {busy ? copy.creating : copy.create}
         </button>
       </form>
     );
   if (selected && details) {
     const guided = selected.connection_assurance === "DEVICE_ED25519_V1";
+    const complete = guided && ready && selected.primary_connection_pending === false &&
+      !selected.links_stale && !selected.connection_assurance_unavailable && !!selected.resource_count;
     const order = Object.keys(projectSteps) as Step[];
     const index = order.indexOf(selected.step);
     const jump = (step: Step) =>
@@ -569,11 +572,12 @@ export function PersonalProjects({
         binding_id: selected.binding_id,
       });
     return (
-      <>
-        <button
-          className="at-link"
+      <section data-r4-level="project" className="r4-section">
+        <button data-r4-back
+          className="r4-back"
           disabled={busy}
           onClick={() => {
+            inspectProject(undefined);
             setOpened(null);
             show(false);
           }}
@@ -591,6 +595,7 @@ export function PersonalProjects({
             project={selected}
             busy={busy}
             connection={() => {
+              if (complete) inspectProject(selected.project_id);
               if (connectionPanel.current) {
                 connectionPanel.current.focus();
                 connectionPanel.current.scrollIntoView({ block: "start" });
@@ -624,7 +629,7 @@ export function PersonalProjects({
           )}
           {selected.state === "STAGED" && <p role="status">{copy.inactive}</p>}
           {selected.state !== "DISABLED" && !ready && (
-            <button
+            <button className="r4-primary"
               disabled={busy}
               onClick={() =>
                 void run({
@@ -645,7 +650,13 @@ export function PersonalProjects({
         {ready && guided && selected.primary_connection_pending && !selected.links_stale && (
           <PersonalRulePreparation projectId={selected.project_id} projectName={selected.name} />
         )}
-        {ready && (guided || selected.step !== "commands") && (
+        {complete && inspect !== selected.project_id && <section className="r4-card">
+          <h3>{locale === "ru" ? "Задачи проекта" : "Project tasks"}</h3>
+          <p>{locale === "ru" ? "Основное подключение настроено" : "Primary connection configured"}</p>
+          <button className="r4-secondary" onClick={() => inspectProject(selected.project_id)}>
+            {locale === "ru" ? "Проверить бота и команды" : "Review bot and commands"}</button>
+        </section>}
+        {ready && (!complete || inspect === selected.project_id) && (guided || selected.step !== "commands") && (
           <ProjectConnection key={selected.project_id} project={selected} panelRef={connectionPanel} />
         )}
         {ready && !guided && selected.step === "commands" && (
@@ -666,7 +677,7 @@ export function PersonalProjects({
             {copy.previous}
           </button>
         )}
-      </>
+      </section>
     );
   }
   const filtered = data.projects.filter(p => p.name.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale)));
@@ -679,7 +690,7 @@ export function PersonalProjects({
         style={{width:"100%", minHeight:44, boxSizing:"border-box"}} value={query} onChange={e => setQuery(e.target.value)} />}
       {!!data.projects.length && !filtered.length && <p role="status">{locale === "ru" ? "Проекты не найдены" : "No projects found"}</p>}
       {filtered.map(projectRow)}
-      <button onClick={open}>＋ {copy.create}</button>
+      <button className="r4-primary" onClick={open}>＋ {copy.create}</button>
       <button
         className="at-link"
         disabled={busy}

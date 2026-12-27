@@ -176,7 +176,7 @@ function InvitationCode({ code }: { code: string }) {
       {status === "copied" && (ru ? "Код скопирован" : "Code copied")}
       {status === "manual" && (ru ? "Нажмите на код и выберите «Копировать»." : "Tap the code and choose Copy.")}
     </div>}
-    {status === "manual" && <input aria-label={messages[locale].code}
+    {status === "manual" && <input aria-label={ru ? "Исходящий код для копирования" : "Outgoing code to copy"}
       readOnly value={code} onFocus={e => e.currentTarget.select()} onClick={e => e.currentTarget.select()}
       style={{ minWidth: 0, width: "100%" }} />}
     <details>
@@ -188,12 +188,13 @@ function InvitationCode({ code }: { code: string }) {
   </div>;
 }
 
-function InvitationCodeField({ disabled = false }: { disabled?: boolean }) {
+function InvitationCodeField({ disabled = false, project = false }: { disabled?: boolean; project?: boolean }) {
   const { locale } = useI18n();
   const [pasted, setPasted] = useState(false);
   return <>
-    <label>{messages[locale].code}
-      <input type="password" name="code" required maxLength={257} disabled={disabled}
+    <label>{project ? (locale === "ru" ? "Входящий код команды этого проекта" : "Incoming code for this project team") :
+      (locale === "ru" ? "Код для вступления в команду проекта" : "Project team invitation code")}
+      <input data-testid={project ? "team-incoming-code" : "join-project-code"} type="password" name="code" required maxLength={257} disabled={disabled}
         autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false}
         style={{ width: "100%", minWidth: 0 }}
         onInput={e => setPasted((e.nativeEvent as InputEvent).inputType === "insertFromPaste" &&
@@ -330,6 +331,7 @@ function Roster({
   const [team, setTeam] = useState<TeamListResult & { team_activity?: TeamActivity[] }>();
   const [resources, setResources] = useState<ManagedResourceItem[]>([]);
   const [resourceStatus, setResourceStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [view, navigate] = useState<"members" | "invites" | "history" | "invite">("members");
   const [replacement, replace] = useState<Replacement>();
   const [revoked, setRevoked] = useState<"work" | "revoked">();
   const [cancelled, setCancelled] = useState(false);
@@ -506,17 +508,40 @@ function Roster({
       </article>
     );
   }
+  const ru = locale === "ru";
+  const canInvite = team && teamInviteOptions(team, subject).length > 0;
+  if (team && canInvite && (view === "invite" || replacement)) return (
+    <section className="r4-section" data-r4-level="invite">
+      <h1>{ru ? "Приглашение в проект" : "Project invitation"}</h1>
+      <strong>{name}</strong>
+      <TeamInvite cancelWork={() => { replace(undefined); navigate("members"); }}
+        key={replacement?.recipient ?? "new"} replacement={replacement} team={team} resources={resources}
+        resourceStatus={resourceStatus} subject={subject} lock={value => { writing.current = value; }}
+        sent={async () => { navigate("invites"); await refresh("created"); }} />
+    </section>
+  );
   return (
     <>
       <div style={row}>
         <h1>{copy.title}</h1>
         <div className="at-tabs">
-          <button disabled={busy} onClick={() => { if (!writing.current) void refresh(); }}>
+          <button className="r4-secondary" disabled={busy} onClick={() => { if (!writing.current) void refresh(); }}>
             {copy.refresh}
           </button>
         </div>
       </div>
-      <p>{name}</p>
+      <p>{name} · {ru ? "Права только в этом проекте" : "Access to this project only"}</p>
+      {team && <>
+        {canInvite && view === "members" && <button className="r4-primary" disabled={busy}
+          onClick={() => navigate("invite")}>{ru ? "Пригласить" : "Invite"}</button>}
+        <div className="r4-tabs">
+          {(["members","invites","history"] as const).map((id,i) => <button key={id} type="button"
+            aria-pressed={view === id} disabled={busy} onClick={() => navigate(id)}>
+            {(ru ? ["Состав","Приглашения","История"] : ["Roster","Invites","History"])[i]}
+            {id === "invites" && pending.length > 0 ? " · " + pending.length : ""}
+          </button>)}
+        </div>
+      </>}
       {revoked === "work" && <p role="status">{locale === "ru"
         ? "Рабочие права отозваны. Членство и свои обращения сохранены. Для других прав откройте карточку участника и создайте новое приглашение."
         : "Work permissions revoked. Membership and personal tickets remain. Open the member card to invite them again with different permissions."}</p>}
@@ -531,7 +556,7 @@ function Roster({
       {busy && !team && (
         <p role="status">{writing.current ? copy.accepting : copy.loading}</p>
       )}
-      {byCode && (
+      {byCode && (!team || view === "invites") && (
         <form autoComplete="off"
           className="at-box"
           style={stack}
@@ -544,25 +569,26 @@ function Roster({
           }}
         >
           <p>{copy.codeHint}</p>
-          <InvitationCodeField />
+          <InvitationCodeField project />
           <button>{copy.acceptCode}</button>
         </form>
       )}
       {team && (
         <>
-          {mine.length > 0 && (
+          {view === "invites" && !pending.length && <p>{ru ? "Нет активных приглашений" : "No active invitations"}</p>}
+          {view === "invites" && mine.length > 0 && (
             <section className="at-box" style={stack}>
               <h2>{copy.incoming}</h2>
               {mine.map(invitation)}
             </section>
           )}
-          {sent.length > 0 && (
+          {view === "invites" && sent.length > 0 && (
             <section className="at-box" style={stack}>
               <h2>{copy.pending}</h2>
               {sent.map(invitation)}
             </section>
           )}
-          <section className="at-box" style={stack}>
+          {view === "members" && <section className="r4-card" style={stack}>
             <h2 style={{ margin: 0 }}>
               {copy.members} · {team.members.length}
             </h2>
@@ -636,15 +662,9 @@ function Roster({
                   }} />}
               </details>
             ))}
-          </section>
-          {!busy && teamInviteOptions(team, subject).length > 0 && (
-            <TeamInvite cancelWork={() => replace(undefined)} key={replacement?.recipient ?? "new"} replacement={replacement} team={team} resources={resources} resourceStatus={resourceStatus} subject={subject} lock={value => {
-              writing.current = value;
-            }} sent={async () => {
-              await refresh("created");
-            }} />
-          )}
-          {history.length > 0 && (
+          </section>}
+          {view === "history" && !history.length && !team.team_activity?.length && <p>{ru ? "История пуста" : "No activity yet"}</p>}
+          {view === "history" && history.length > 0 && (
             <details className="at-box">
               <summary style={summary}>
                 {copy.history} · {history.length}
@@ -652,7 +672,7 @@ function Roster({
               {history.map(invitation)}
             </details>
           )}
-          {!busy && Array.isArray(team.team_activity) && (
+          {view === "history" && !busy && Array.isArray(team.team_activity) && (
             <details className="at-box">
               <summary style={summary}>
                 {locale === "ru" ? "История действий" : "Team activity"} · {team.team_activity.length}
@@ -819,11 +839,32 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
       if (live.current) wait(false);
     }
   }
+  const first = replacement ? (work ? 1 : 2) : 0;
+  const [step, go] = useState(first);
+  const ready = step === 0 ? /^[1-9][0-9]{0,15}$/.test(number) && !existing && recipient !== subject &&
+    Number(number) <= 4503599627370495 : !!resource && validSelection &&
+    (resource === "*" || resources.some(r => r.resource_id === resource));
   return (
-    <details className="at-box" open={replacement ? true : undefined}>
-      <summary style={summary}>{work ? (ru ? "Рабочие права участника" : "Member work permissions") : replacement ? (ru ? "Создать новое приглашение" : "Create a replacement invitation")
-        : (ru ? "Роль и права нового участника" : "New member role and permissions")}</summary>
-      <form ref={form} style={stack} onSubmit={e => { e.preventDefault(); void submit(); }}>
+      <form className="r4-form" ref={form} style={stack} onSubmit={e => {
+        e.preventDefault();
+        if (!ready || waiting || unknown) return;
+        if (step < 2) go(step + 1);
+        else void submit();
+      }}>
+        <button data-r4-back type="button" className="r4-back" disabled={waiting} onClick={() => {
+          if (unknown || step === first) cancelWork();
+          else { review(undefined); report(""); go(step-1); }
+        }}>← {step === first || unknown ? messages[locale].title : (ru ? "Назад" : "Back")}</button>
+        <h2>{(ru ? ["Получатель и роль","Ресурсы и права","Проверьте приглашение"] :
+          ["Recipient and role","Resources and permissions","Review invitation"])[step]}</h2>
+        <p className="r4-hint">{ru ? "Доступ действует только в проекте. Права платформы не меняются." :
+          "This only grants project access. Platform permissions stay unchanged."}</p>
+        {step === 2 && <section className="r4-card">
+          <strong>Telegram № {number} · {roles[role][locale]}</strong>
+          <p>{resource === "*" ? messages[locale].wholeProject : resources.find(r => r.resource_id === resource)?.name}</p>
+          <p>{ru ? "Срок назначает сервер. Дата появится в приглашении после создания." :
+            "The server sets the expiry. The invitation will show it after creation."}</p>
+        </section>}
         {work && <>
           <strong>{ru ? "Получатель" : "Recipient"} · {number} · {roles.MEMBER[locale]} · {messages[locale].wholeProject}</strong>
           <p>{ru ? "Выберите одно или оба права. Роль и доступ к своим обращениям сохранятся."
@@ -831,8 +872,8 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
         </>}
         <p>{ru ? "Роль не даёт прав. Выбранные права начнут действовать после принятия приглашения."
           : "Roles grant no permissions. Selected permissions apply after acceptance."}</p>
-        <fieldset disabled={(!!replacement && !work) || waiting || unknown || !!pending} style={stack}>
-          {!work && <>
+        {step !== 2 && <fieldset className="r4-form" disabled={(!!replacement && !work) || waiting || unknown || !!pending} style={stack}>
+          {step === 0 && <>
           <label>{ru ? "Номер пользователя Telegram (ID)" : "Telegram user ID"}
             <input required inputMode="numeric" pattern="[1-9][0-9]{0,15}" maxLength={16}
               autoComplete="off" value={number} onChange={e => change(e.target.value)} />
@@ -851,6 +892,8 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
               {["MEMBER", "MODERATOR"].map(r => <option key={r} value={r}>{roles[r][locale]}</option>)}
             </select>
           </label>
+          </>}
+          {step === 1 && !work && <>
           <label>{ru ? "Область доступа" : "Access scope"}
             <select value={resource} required onChange={e => {
               pick(e.target.value);
@@ -877,7 +920,7 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
                 : "Read access alone does not grant access to the team’s ticket queue.")}
           </small>}
           </>}
-          {[...groups].map(([task, caps], index) => (
+          {step === 1 && [...groups].map(([task, caps], index) => (
             <details key={task} open={index === 0 || groups.size <= 2}>
               <summary style={summary}>
                 {task} · {ru ? "выбрано" : "selected"} {caps.filter(c => selected.includes(c)).length}/{caps.length}
@@ -892,29 +935,26 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
               ))}
             </details>
           ))}
-        </fieldset>
-        {!work && <p>{ru ? "Для назначения администратора и передачи права выдавать доступ нужно отдельное согласование."
+        </fieldset>}
+        {!work && step === 0 && <p>{ru ? "Для назначения администратора и передачи права выдавать доступ нужно отдельное согласование."
           : "Assigning an administrator or delegating access management requires separate approval."}</p>}
         {selected.length > 0 && <p style={{ overflowWrap: "anywhere" }}>
           <strong>{ru ? "Выбрано прав" : "Permissions selected"} · {selected.length}</strong>
           {" — "}{selected.map(permissionName).join(", ")}
         </p>}
         {message && <p role="status">{message}</p>}
-        <button disabled={waiting || unknown || (existing && !work) || !resource || !validSelection || !number ||
-          (resource !== "*" && !resources.some(r => r.resource_id === resource))}>
+        {step < 2 ? <button type="submit" className="r4-primary" disabled={!ready}>
+          {ru ? "Продолжить" : "Continue"}</button> :
+        <button className="r4-primary" disabled={waiting || unknown || !ready}>
           {pending?.challenge.enrolling
             ? (ru ? "Привязать устройство и создать код" : "Link device and create code")
             : pending ? (ru ? "Создать код приглашения" : "Create invitation code")
             : (ru ? "Проверить возможность приглашения" : "Check invitation availability")}
-        </button>
-        {work && <button type="button" disabled={waiting || unknown} onClick={cancelWork}>
-          {ru ? "Отмена" : "Cancel"}
         </button>}
         {pending && <button type="button" disabled={waiting} onClick={() => review(undefined)}>
           {ru ? "Изменить" : "Edit"}
         </button>}
       </form>
-    </details>
   );
 }
 
@@ -971,7 +1011,7 @@ function CancelInvitation({ tenant, subject, invitation, done }: {
   }
   return (
     <>
-      <button disabled={busy || error === "unknown"} onClick={() => void cancel()}>
+      <button className="r4-danger" disabled={busy || error === "unknown"} onClick={() => void cancel()}>
         {pending ? (ru ? "Подтвердить отмену" : "Confirm cancellation")
           : (ru ? "Отменить приглашение" : "Cancel invitation")}
       </button>
@@ -1097,8 +1137,12 @@ function MemberAccess({ team, member, subject, resources, done }: {
       {replaceable && <button onClick={() => change("role")}>{ru ? "Сменить роль" : "Change role"}</button>}
       {replaceable && (member.capabilities.length > 1 || resources.length > 0) &&
         <button onClick={() => change("limit")}>{ru ? "Ограничить доступ" : "Restrict access"}</button>}
-      <button onClick={() => change("remove")}>{work ? (ru ? "Отозвать только рабочие права" : "Revoke work permissions only") : (ru ? "Отозвать доступ" : "Revoke access")}</button>
+      <button className="r4-danger" onClick={() => change("remove")}>{work ? (ru ? "Отозвать только рабочие права" : "Revoke work permissions only") : (ru ? "Отозвать доступ" : "Revoke access")}</button>
     </> : <>
+      <p><strong>{ru ? "Будут отозваны" : "Will be revoked"} · {member.subject_id}</strong>
+        {" — "}{work ? (ru ? "Только дополнительные рабочие права" : "Additional work access only") :
+          grant.resource_id ? (resources.find(r => r.resource_id === grant.resource_id)?.name ?? (ru ? "Доступ к ресурсу" : "Resource access")) :
+          member.capabilities.map(c => rights[c]?.[locale] ?? c).join(", ")}</p>
       {mode === "role" && <p>{ru ? "Новая роль" : "New role"} · {roles[other][locale]}</p>}
       {mode === "limit" && <fieldset style={stack} disabled={busy || !!pending || error === "unknown"}>
         <legend>{ru ? "Оставить права" : "Keep permissions"}</legend>
@@ -1121,7 +1165,7 @@ function MemberAccess({ team, member, subject, resources, done }: {
       {mode !== "remove" && <p>{ru ?
         "Затем отправьте новое приглашение. Доступ восстановится только после принятия нового кода." :
         "Then send a new invitation. Access resumes only after the new code is accepted."}</p>}
-      <button disabled={busy || !valid || error === "unknown"} onClick={() => void revoke()}>
+      <button className="r4-danger" disabled={busy || !valid || error === "unknown"} onClick={() => void revoke()}>
         {pending && work ? (ru ? "Подтвердить отзыв рабочих прав" : "Confirm work permission revocation")
           : pending ? (ru ? "Подтвердить отзыв" : "Confirm revocation") : (ru ? "Проверить устройство" : "Check device")}
       </button>
