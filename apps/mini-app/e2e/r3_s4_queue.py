@@ -16,7 +16,8 @@ const state = location.pathname === '/override' ? 'DECLINED' : 'PENDING';
 const allowed_actions = location.pathname === '/readonly' ? [] :
   [state === 'PENDING' ? 'CR-07.request.decide.v1' : 'CR-07.request.override.v1'];
 const item = {tenant_id:'tenant', resource_id:'resource', request_id:'request', version:3,
-  state, kind:'JOIN', allowed_actions, applicant_label:'Applicant', history:[],
+  state, kind:'JOIN', allowed_actions, applicant_label:'Applicant', history:[{seq:1,version_after:1,action:'MANUAL_REQUEST',to_state:'PENDING',
+    created_at:'2026-01-01T00:00:00Z',actor_role_label:'APPLICANT',reason:'history-text'}],
   created_at:'2026-01-01T00:00:00Z', updated_at:'2026-01-01T00:00:00Z',
   telegram_observation:'UNKNOWN', source_summary:'Source: answer'};
 createRoot(document.querySelector('main')).render(<LiveAnnouncerProvider>
@@ -52,6 +53,7 @@ createRoot(document.querySelector('main')).render(<LiveAnnouncerProvider>
         page.goto('https://local.invalid/' + case)
         assert not errors, errors
         expect(test('queue-detail-card')).to_contain_text('answer')
+        expect(test('queue-history-entry-1')).to_contain_text('history-text')
         if case == 'readonly':
             expect(test('queue-decide-section')).to_have_count(0)
             expect(test('queue-override-panel')).to_have_count(0)

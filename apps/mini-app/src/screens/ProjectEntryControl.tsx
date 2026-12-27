@@ -1,3 +1,4 @@
+import { R3Title } from "../components/R3";
 import "../components/s4.css";
 import { useEffect, useRef, useState } from "react";
 import { personalProjects, type Workspace } from "../api/ftProjects";
@@ -104,7 +105,7 @@ function ProjectResources({ tenantId, communityId, projectName, openProjects, op
   const resource = verified.find(g => g.resource_id === selected) ?? verified[0];
   return <section className="s4-panel stack-md" aria-labelledby="entry-title">
     <div className="r3-card stack-xs">
-      <h1 id="entry-title">{en ? "Access control" : "Контроль доступа"}</h1>
+      <div id="entry-title"><R3Title title={en ? "Access control" : "Контроль доступа"} help={en ? "Policy changes apply to new attempts. Check previous attempts and deadlines separately." : "Изменения режима применяются к новым попыткам. У предыдущих попыток свои условия и сроки."} /></div>
       <p className="text-muted">{projectName}</p>
       <small>{en ? "Check the selected group and bot permissions before changing entry rules." :
         "Перед изменением правил проверьте выбранную группу и права бота."}</small>
