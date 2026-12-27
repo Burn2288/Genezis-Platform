@@ -831,7 +831,7 @@ function RestrictionOperation({ tenantId, resourceId, operationId, ru, lift = fa
   const manual = recheck && recheck.expires > Date.now();
   return <div className="stack-xs">
     <button type="button" className="btn" disabled={result === "loading" || recheck?.busy}
-      onClick={() => { show("loading"); reload(n => n + 1); }}>{ru ? "Проверить операцию" : "Check operation"}</button>
+      onClick={() => { show("loading"); reload(n => n + 1); }}>{result && typeof result !== "string" && result.state === "UNKNOWN" ? (ru ? "Сверить статус операции" : "Recheck status") : (ru ? "Проверить операцию" : "Check operation")}</button>
     {lift && recheck && result && typeof result !== "string" &&
       result.state === "UNKNOWN" && result.reason_code === "TG_M04_UNVERIFIED" && <>
         {manual && <p>{ru
@@ -1078,8 +1078,16 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
     }
   }
 
+  const [inspecting, inspect] = useState(false);
+  const detail = inspecting && !!(card || record || receipt);
+  const localTime = (iso: string) => new Date(iso).toLocaleString(ru ? "ru-RU" : "en");
   return <section className="card stack-md" style={{ minWidth: 0, overflowWrap: "anywhere" }}
-    data-testid="group-violations">
+    data-r4-level={detail ? "violation" : undefined} data-testid="group-violations">
+    {detail && <button type="button" data-r4-back className="r4-back" disabled={busy}
+      onClick={() => { inspect(false); confirm(false); if (receipt || lifted || issue) {
+        resetForm(); select(""); choose(""); setData(null); reload(n => n + 1);
+      } }}>{ru ? "← К нарушениям" : "← Violations"}</button>}
+    {!detail && <>
     <div className="row-wrap">
       <h2>{ru ? "Подтверждённые нарушения" : "Confirmed violations"}</h2>
       <button type="button" className="btn touch-target" disabled={busy || (!data && !failed)}
@@ -1087,9 +1095,11 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
           resetForm(); select(""); choose(""); setFailed(null); setData(null); reload(n => n + 1);
         }}>{ru ? "Обновить" : "Refresh"}</button>
     </div>
+    <details><summary>{ru ? "Как проверяются нарушения" : "About violations"}</summary>
     <p className="text-sm">{ru
       ? "Здесь показаны события для разбора. Совпадение с фильтром само по себе не означает нарушения. После выбора меры проверьте решение в проекте и результат в Telegram отдельно."
       : "Review events here. A filter match alone does not establish a violation. Check the project decision and the Telegram outcome separately."}</p>
+    </details></>}
     {failed ? <p role="alert">{failed === "denied"
       ? (ru ? "Доступ к нарушениям не подтверждён. Проверьте выбранную группу, права бота в разделе «Группа и бот» и свои права на чтение нарушений."
         : "Access to violations could not be verified. Check the selected group, bot permissions in Group and bot, and your permission to view violations.")
@@ -1099,27 +1109,33 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
         : (ru ? "Не удалось проверить данные о нарушениях этой группы. Обновите список."
           : "Could not verify this group’s violation data. Refresh the list.")}</p>
       : !data ? <p role="status">{ru ? "Загрузка…" : "Loading…"}</p> : <>
+        {!detail && <>
         <strong>{data.group.name} · {data.violations.length}</strong>
         {!data.violations.length && <p role="status">{ru ? "Нет подтверждённых нарушений."
           : "No confirmed violations."}</p>}
         {data.violations.map(item => <button key={item.signal_id} className="btn touch-target"
           type="button" disabled={locked} aria-pressed={selected === item.signal_id} data-testid="violation-row"
           style={{ whiteSpace: "normal", textAlign: "start", overflowWrap: "anywhere" }}
-          onClick={() => { resetForm(); select(item.signal_id); choose(""); }}>
-          {formatEvidenceBasisLabel(item.evidence_basis, copy)} · {item.subject_id} · {item.observed_at}
+          onClick={() => { inspect(true); if (selected !== item.signal_id) { resetForm(); select(item.signal_id); choose(""); } }}>
+          {formatEvidenceBasisLabel(item.evidence_basis, copy)} · {item.subject_id} · {localTime(item.observed_at)}
         </button>)}
-        {card && <article className="card-subtle stack-sm" data-testid="violation-card">
-          <h3>{formatEvidenceBasisLabel(card.evidence_basis, copy)}</h3>
-          <p>{card.summary}</p>
+        </>}
+        {detail && card && <article className="r4-card stack-sm" data-testid="violation-card">
+          <strong>{data.group.name}</strong>
           <p>{ru ? "Участник" : "Member"} · {card.subject_id}</p>
+          <p>{card.summary}</p>
+          <h3>{formatEvidenceBasisLabel(card.evidence_basis, copy)}</h3>
+          <time dateTime={card.observed_at}>{localTime(card.observed_at)}</time>
+          <details><summary>{ru ? "Источник и записи участника" : "Source and member records"}</summary>
           <p>{ru ? "Сигнал" : "Signal"} · {card.signal_id} · v{card.version}</p>
           <p>{ru ? "Источник" : "Source"} · {card.provenance} · {card.source_event_id}</p>
-          <time dateTime={card.observed_at}>{card.observed_at}</time>
           {data.restrictions.filter(item => item.subject_id === card.subject_id).map(item =>
             <p key={item.id} className="text-xs">
               {ru ? "Запись CR-08" : "CR-08 record"} · {item.id} · {localState(item.state)} · {formatCauseLabel(item.cause, copy)}
               {" · "}{item.expires_at} · {item.apply_operation_id}
             </p>)}
+          </details>
+          {!receipt && <>
           {causes.length ? <>
             <label className="field-group stack-xs">
               {ru ? "Ограничение участника — основание" : "Member restriction — cause"}
@@ -1132,12 +1148,6 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
               </select>
             </label>
             {cause && <>
-              <label className="field-group stack-xs">{ru ? "Причина ограничения" : "Reason for restriction"}
-                <textarea className="input" required data-testid="measure-reason" value={reason}
-                  disabled={locked || confirming} onChange={e => setReason(e.target.value)} />
-              </label>
-              {!validReason && <small>{ru ? "Введите от 1 до 2048 символов без угловых скобок."
-                : "Enter 1–2048 characters without angle brackets."}</small>}
               <fieldset disabled={locked || confirming}>
                 <legend>{ru ? "Срок с момента выбора" : "Duration from selection"}</legend>
                 {[15, 60, 1440].map(minutes => (
@@ -1154,16 +1164,24 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
                   onChange={e => setUntil(e.target.value)} />
               </label>
               {!validUntil && !locked && <small>{ru ? "Выберите срок от 1 минуты до 30 суток." : "Choose a duration from 1 minute to 30 days."}</small>}
+              <label className="field-group stack-xs">{ru ? "Причина ограничения" : "Reason for restriction"}
+                <textarea className="input" required data-testid="measure-reason" value={reason}
+                  disabled={locked || confirming} onChange={e => setReason(e.target.value)} />
+              </label>
+              {!validReason && <small>{ru ? "Введите от 1 до 2048 символов без угловых скобок."
+                : "Enter 1–2048 characters without angle brackets."}</small>}
               {!locked && <p role="status">{ru
                 ? "Выбрано ограничение сообщений, медиа и вступления. Мера не применена."
                 : "Message, media and join restriction selected. No action taken."}</p>}
               {!locked && (!confirming ?
-                <button type="button" className="btn" data-testid="measure-review"
+                <button type="button" className="r4-primary btn btn-primary" data-testid="measure-review"
                   disabled={!validReason || !validUntil} onClick={() => confirm(true)}>
                   {ru ? "Проверить перед применением" : "Review restriction"}
                 </button> : <>
-                  <strong>{data.group.name} · {card.subject_id} · {formatCauseLabel(cause, copy)} · {deadlineUtc}</strong>
-                  <button type="button" className="btn btn-danger" data-testid="measure-apply"
+                  <strong>{data.group.name} · {card.subject_id} · {formatCauseLabel(cause, copy)} · {ru ? "до" : "until"} {localTime(deadlineUtc)}
+                    {" · "}{Math.max(0, Math.ceil((expiry.getTime() - Date.now()) / 60000))} {ru ? "мин." : "min"}</strong>
+                  <strong>{reason}</strong>
+                  <button type="button" className="btn btn-danger r4-danger" data-testid="measure-apply"
                     disabled={!validUntil} onClick={() => void apply()}>{ru ? "Подтвердить и применить" : "Confirm and apply"}</button>
                   <button type="button" className="btn" onClick={() => confirm(false)}>{ru ? "Изменить" : "Edit"}</button>
                 </>)}
@@ -1171,29 +1189,36 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
             </>}
           </> : <p role="status">{ru ? "Для этой группы или ваших прав ограничение недоступно."
             : "Restriction unavailable for this group or your permissions."}</p>}
+          </>}
         </article>}
         {receipt && <div role="status" data-testid="measure-result">
+          <strong>{ru ? "Решение в GENEZIS" : "GENEZIS decision"}</strong>
+          <details><summary>{ru ? "Данные операции" : "Operation details"}</summary>
           <p>CR-08 · {receipt.state} · {receipt.restriction_id} · v{receipt.version}</p>
           <p>{ru ? "Операция" : "Operation"} · {receipt.operation_id}</p>
+          </details>
           {busy || issue ? <p>{ru ? "Проверка записи в GENEZIS не завершена."
             : "GENEZIS record check incomplete."}</p> : <>
             <p>{ru ? "Запись ограничения проверена. Срок до" : "Restriction record verified. Until"}{" "}
-              <time dateTime={expiry.toISOString()}>{expiry.toISOString()}</time>
+              <time dateTime={expiry.toISOString()}>{localTime(expiry.toISOString())}</time>
             </p>
+            <strong>{ru ? "Результат в Telegram" : "Telegram outcome"}</strong>
             <RestrictionOperation key={receipt.operation_id}
               tenantId={projectId} resourceId={resourceId} operationId={receipt.operation_id} ru={ru} />
           </>}
         </div>}
+        {!detail && <>
         <h3>{ru ? "История ограничений группы" : "Group restriction history"}</h3>
         {!data.restrictions.length && <p>{ru ? "Записей пока нет." : "No records yet."}</p>}
         {[...data.restrictions].reverse().map(item =>
           <button key={item.id} type="button" className="btn touch-target" data-testid="restriction-row"
             style={{ whiteSpace: "normal", textAlign: "start" }}
             aria-pressed={reviewId === item.id} disabled={busy || !!issue}
-            onClick={() => { resetForm(); select(""); choose(""); review(item.id); }}>
+            onClick={() => { inspect(true); if (reviewId !== item.id) { resetForm(); select(""); choose(""); review(item.id); } }}>
             {item.subject_id} · {formatCauseLabel(item.cause, copy)} · {localState(item.state)} · {item.id} · {item.created_at}
           </button>)}
-        {record && <article className="card-subtle stack-sm" data-testid="restriction-review">
+        </>}
+        {detail && record && <article className="card-subtle stack-sm" data-testid="restriction-review">
           <h3>{ru ? "Пересмотр ограничения" : "Restriction review"}</h3>
           <strong>{record.subject_id} · {record.id} · v{record.version} · {localState(record.state)}</strong>
           <p>{formatCauseLabel(record.cause, copy)} · {record.reason}</p>
@@ -1267,7 +1292,7 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
             </button> : <>
               <strong>{ru ? "Снять только эту меру в GENEZIS? Ограничения в Telegram могут сохраниться."
                 : "Lift only this measure in GENEZIS? Telegram restrictions may remain."} · {data.group.name} · {record.subject_id} · {record.id}</strong>
-              <button className="btn btn-danger" type="button" data-testid="lift-confirm"
+              <button className="btn btn-danger r4-danger" type="button" data-testid="lift-confirm"
                 disabled={busy} onClick={() => void lift()}>{ru ? "Подтвердить снятие" : "Confirm lift"}</button>
               <button className="btn" type="button" disabled={busy} onClick={() => confirm(false)}>{ru ? "Отмена" : "Cancel"}</button>
             </>}

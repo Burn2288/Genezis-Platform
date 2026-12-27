@@ -158,7 +158,7 @@ export function RulesView(props: RulesViewProps) {
     return <RuleAutomation tenant={props.activeTenantId} community={props.communityId ?? ""}
       ru={props.locale === "ru"} subject={props.subjectId} initialBotId={props.initialBotId}
       key={JSON.stringify([sessionKey, props.subjectId, props.activeTenantId, props.communityId, props.initialBotId])}
-      renderRules={id => <RuleWorkspace {...props} key={id} personalResourceId={id} localOnly={false} />} />;
+      renderRules={(id, group, bot) => <RuleWorkspace executor={{ group, bot }} {...props} key={id} personalResourceId={id} localOnly={false} />} />;
   }
   return <RuleWorkspace {...props} localOnly={false} />;
 }
@@ -169,7 +169,7 @@ function groupAccessHint(ru: boolean) {
     : "Access denied. Select “Back to connection” → “Check permissions again”, then try again.";
 }
 
-function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
+function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: { group: string; bot: string } }) {
   const { localOnly } = props;
   const session = useSession();
   const { drafts, setDrafts } = usePreparedRules(props.activeTenantId);
@@ -221,6 +221,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
   const [mutating, setMutating] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [step, move] = useState(-1);
   const editorStart = useRef<HTMLDivElement>(null);
   const errorPanel = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -1029,6 +1030,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
 
   const editor = editorMode === "SIMPLE" ? (
       <RuleSimpleEditorPanel
+        step={pinned && !localOnly ? step : undefined}
         locale={locale}
         draftSpec={draftSpec}
         canDraft={localOnly || (canDraft && !isOffline)}
@@ -1105,19 +1107,49 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
     </section>;
   }
 
+  const editing = !!pinned && step >= 0;
+  const checking = !pinned || step === 4;
+  const stages = ru ? ["Где", "Событие", "Условия", "Действие", "Проверка"] :
+    ["Where", "Event", "Conditions", "Action", "Review"];
+  function openRule(id: string) {
+    if (id !== selectedRuleId) {
+      if (!savedMatches && !window.confirm(ru ? "Открыть другое правило и заменить несохранённые изменения?" : "Discard changes and open another rule?")) return;
+      handleSelectRule(id);
+      setEditorMode("SIMPLE");
+    }
+    move(id === NEW_RULE_SENTINEL ? 0 : 4);
+  }
   return (
     <section
       className="rules-workspace stack-md"
-      data-testid="rules-view"
+      data-testid="rules-view" data-r4-level={editing ? "rule-" + step : undefined}
       aria-label={copy.title}
       style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
     >
       {/* Header */}
+      {editing && <>
+        <button type="button" className="r4-back" data-r4-back disabled={mutating}
+          onClick={() => move(step === 0 || step === 4 && activeRule ? -1 : step - 1)}>
+          {step === 0 || step === 4 && activeRule ? (ru ? "← К правилам" : "← Rules") : (ru ? "← Назад" : "← Back")}
+        </button>
+        <h2>{stages[step]} · {step + 1}/5</h2>
+        <div className="r4-tabs row-wrap">
+          {stages.map((title, index) => <button className="btn" type="button" key={title}
+            data-testid={"rule-step-" + index} disabled={mutating} aria-pressed={step === index}
+            onClick={() => move(index)}>{title}</button>)}
+        </div>
+        <strong>{props.executor?.group ?? projection?.resources[0]?.name}
+          {props.executor && " · " + (ru ? "Бот " : "Bot ") + props.executor.bot}</strong>
+        {step === 0 && <p>{ru ? "Правило действует только в выбранной группе. Для выбора другой вернитесь к списку." :
+          "This rule applies only to this group. Return to the list to select another."}</p>}
+      </>}
+      {!editing && <>
       <header
         className="card rules-card stack-sm"
         style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
       >
         <div className="row-between row-wrap" style={{ gap: "10px", minWidth: 0 }}>
+          {!pinned && <>
           <div className="stack-xs" style={{ minWidth: 0 }}>
             <h1 style={{ margin: 0, fontSize: "1.25rem", overflowWrap: "anywhere" }}>
               {copy.title}
@@ -1127,6 +1159,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
             </p>
           </div>
 
+          </>}
           <div className="row-wrap" style={{ gap: "8px" }}>
             {onGoModeration && (
               <button
@@ -1161,6 +1194,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
         {/* Resource + Rule selectors & Mode Switcher */}
         {projection && (
           <div className="stack-sm" style={{ minWidth: 0 }}>
+            {!pinned && <>
             <div
               style={{
                 display: "grid",
@@ -1232,12 +1266,10 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
               </div>
             </div>
 
+            </>}
             {pinned && <section className="stack-xs" data-testid="group-rule-list">
-              {canDraft && <button type="button" className="btn touch-target" disabled={mutating || isOffline}
-                onClick={() => {
-                  if (selectedRuleId !== NEW_RULE_SENTINEL) handleSelectRule(NEW_RULE_SENTINEL);
-                  editorStart.current?.scrollIntoView({ block: "start" });
-                }}>{ru ? "Создать правило" : "Create rule"}</button>}
+              {canDraft && <button type="button" className="btn btn-primary r4-primary touch-target" disabled={mutating || isOffline}
+                onClick={() => openRule(NEW_RULE_SENTINEL)}>{ru ? "Создать правило" : "Create rule"}</button>}
               <h3>{locale === "ru" ? "Правила группы" : "Group rules"} · {projection.rules.length}</h3>
               {!projection.rules.length && <p>{locale === "ru" ? "В группе пока нет правил." : "No rules in this group yet."}</p>}
               {projection.rules.map((rule, index) => {
@@ -1245,7 +1277,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
                 return <button type="button" className="btn touch-target" key={rule.rule_id}
                   data-testid="group-rule-row" disabled={mutating} aria-pressed={selectedRuleId === rule.rule_id}
                   style={{ textAlign: "start", whiteSpace: "normal", overflowWrap: "anywhere" }}
-                  onClick={() => { if (selectedRuleId !== rule.rule_id) handleSelectRule(rule.rule_id); }}>
+                  onClick={() => openRule(rule.rule_id)}>
                   {ruleName(rule.rule_id, index)} · v{rule.current_version} · {formatRuleStateLabel(rule.latest_state, copy)}
                   {" · "}{current?.spec.trigger === "MESSAGE" ? (locale === "ru" ? "Сообщение" : "Message")
                     : current?.spec.trigger === "JOIN_OBSERVED" ? (locale === "ru" ? "Вступление" : "Join")
@@ -1256,81 +1288,10 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
               })}
             </section>}
 
-            {/* Editor Mode & Draft Save toolbar */}
-            <div
-              className="row-between row-wrap"
-              style={{ gap: "10px", alignItems: "center", minWidth: 0 }}
-            >
-              <div
-                className="row-wrap"
-                role="group"
-                aria-label={copy.editorModeLabel}
-                style={{ gap: "8px", minWidth: 0 }}
-              >
-                <button
-                  type="button"
-                  className={
-                    editorMode === "SIMPLE"
-                      ? "btn btn-primary touch-target"
-                      : "btn btn-secondary touch-target"
-                  }
-                  data-testid="editor-mode-simple-btn"
-                  aria-pressed={editorMode === "SIMPLE"}
-                  onClick={handleSwitchToSimple}
-                  style={{ minHeight: "44px" }}
-                >
-                  {copy.modeSimpleBtn}
-                </button>
-                <button
-                  type="button"
-                  className={
-                    editorMode === "ADVANCED"
-                      ? "btn btn-primary touch-target"
-                      : "btn btn-secondary touch-target"
-                  }
-                  data-testid="editor-mode-advanced-btn"
-                  aria-pressed={editorMode === "ADVANCED"}
-                  onClick={handleSwitchToAdvanced}
-                  style={{ minHeight: "44px" }}
-                >
-                  {copy.modeAdvancedBtn}
-                </button>
-              </div>
-
-              <div className="row-wrap" style={{ gap: "8px", alignItems: "center" }}>
-                {activeRule && (
-                  <StatusBadge
-                    tone={ruleStateTone(activeRule.latest_state)}
-                    label={`v${activeRule.current_version} · ${formatRuleStateLabel(activeRule.latest_state, copy)}`}
-                  />
-                )}
-                <StatusBadge
-                  tone={draftWriteMode === "CREATE" ? "info" : "neutral"}
-                  label={
-                    draftWriteMode === "CREATE"
-                      ? copy.createDraftBadge
-                      : copy.updateDraftBadge
-                  }
-                />
-                {canDraft && (
-                  <button
-                    type="button"
-                    className="btn btn-primary touch-target"
-                    data-testid="rule-draft-save-btn"
-                    disabled={mutating || isOffline || !valid}
-                    onClick={() => {
-                      void handleSaveDraft();
-                    }}
-                    style={{ minHeight: "44px" }}
-                  >
-                    {mutating ? copy.savingDraftBtn : copy.saveDraftBtn}
-                  </button>
-                )}
-              </div>
-            </div>
           </div>
         )}
       </header>
+      </>}
 
       {/* Offline limited banner */}
       {isOffline && (
@@ -1427,7 +1388,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
       )}
 
       {/* Main Editor + Preview/History Grid */}
-      {(phase === "READY" || (phase === "OFFLINE_LIMITED" && projection !== null)) &&
+      {(!pinned || editing) && (phase === "READY" || (phase === "OFFLINE_LIMITED" && projection !== null)) &&
         projection !== null && (
           <div className="stack-md" style={{ minWidth: 0, maxWidth: "100%" }}>
             {!canDraft && (
@@ -1443,19 +1404,8 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
               </div>
             )}
 
-            <div
-              ref={editorStart}
-              className="rules-grid"
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))",
-                gap: "16px",
-                alignItems: "start",
-                minWidth: 0,
-                maxWidth: "100%",
-              }}
-            >
-              <div style={{ minWidth: 0 }}>
+            <div ref={editorStart} className="stack-sm">
+              <div className="stack-sm" hidden={!!pinned && step !== 0}>
                 <PreparedRulePicker locale={locale} drafts={prepared} disabled={mutating}
                   onPick={spec => {
                     handleSimpleSpecChange(spec);
@@ -1465,7 +1415,53 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
                       ? "Заготовка открыта. Проверьте условия и сохраните черновик в группе."
                       : "Draft loaded. Check the conditions and save the draft in this group.");
                   }} />
-                {editor}
+              </div>
+              {(!pinned || step > 0 && step < 4) && <>
+                <details open={editorMode === "ADVANCED"}>
+                  <summary>{ru ? "Дополнительно · JSON" : "Advanced · JSON"}</summary>
+              <div
+                className="row-wrap"
+                role="group"
+                aria-label={copy.editorModeLabel}
+                style={{ gap: "8px", minWidth: 0 }}
+              >
+                <button
+                  type="button"
+                  className={
+                    editorMode === "SIMPLE"
+                      ? "btn btn-primary touch-target"
+                      : "btn btn-secondary touch-target"
+                  }
+                  data-testid="editor-mode-simple-btn"
+                  aria-pressed={editorMode === "SIMPLE"}
+                  onClick={handleSwitchToSimple}
+                  style={{ minHeight: "44px" }}
+                >
+                  {copy.modeSimpleBtn}
+                </button>
+                <button
+                  type="button"
+                  className={
+                    editorMode === "ADVANCED"
+                      ? "btn btn-primary touch-target"
+                      : "btn btn-secondary touch-target"
+                  }
+                  data-testid="editor-mode-advanced-btn"
+                  aria-pressed={editorMode === "ADVANCED"}
+                  onClick={handleSwitchToAdvanced}
+                  style={{ minHeight: "44px" }}
+                >
+                  {copy.modeAdvancedBtn}
+                </button>
+              </div>
+                  {editorMode === "ADVANCED" && editor}
+                </details>
+                {editorMode === "SIMPLE" && editor}
+              </>}
+              {editing && step < 4 && <button className="btn btn-primary r4-primary" type="button"
+                data-testid="rule-next" disabled={mutating} onClick={() => move(step + 1)}>
+                {ru ? "Далее" : "Next"} → {stages[step + 1]}</button>}
+              {checking && <div className="stack-sm">
                 {valid && candidate && <RuleSentence spec={candidate} locale={locale}
                   group={projection.resources.find(r => r.resource_id === activeResourceId)?.name} />}
                 {importable && <button type="button" className="btn btn-secondary"
@@ -1473,9 +1469,6 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
                   {locale === "ru" ? "Подставить выбранную группу в локальный черновик"
                     : "Use the selected group in this local draft"}
                 </button>}
-              </div>
-
-              <div style={{ minWidth: 0 }}>
                 <p role="status" data-testid="rule-validation">
                   {importable ? (locale === "ru" ? "Сначала подставьте выбранную группу в черновик."
                     : "Attach the selected group to the draft first.")
@@ -1491,9 +1484,17 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
                     : !selectedSampleIds.length ? (locale === "ru" ? "Выберите тестовое событие." : "Select a sample event.")
                     : (locale === "ru" ? "Предпросмотр сохранённой версии " : "Preview saved version ") + previewTarget?.version}
                 </p>
-                {pinned && canDraft && !savedMatches && valid && (
-                  <button type="button" className="btn btn-primary touch-target"
-                    disabled={mutating || isOffline} onClick={() => void handleSaveDraft()}>
+                {canDraft && !savedMatches && (
+                  <button
+                    type="button"
+                    className="btn btn-primary touch-target"
+                    data-testid="rule-draft-save-btn"
+                    disabled={mutating || isOffline || !valid}
+                    onClick={() => {
+                      void handleSaveDraft();
+                    }}
+                    style={{ minHeight: "44px" }}
+                  >
                     {mutating ? copy.savingDraftBtn : copy.saveDraftBtn}
                   </button>
                 )}
@@ -1510,7 +1511,8 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
                     target={{ project_id: activeTenantId, resource_id: pinned, rule_id: activeRule.rule_id, rule_version: saved.version }}
                     ru={ru} disabled={mutating} />
                 )}
-                {warningReady && saved && <section className="card-subtle stack-xs">
+                {warningReady && saved && session.sessionOwner && <details className="r4-card">
+                  <summary>{ru ? "Диагностика очереди" : "Queue diagnostics"}</summary>
                   <p>{ru ? "Если разрешено, бот может отправить реальное предупреждение или ответить на команду из очереди."
                     : "If permitted, the bot may send a real warning or reply to a queued command."}</p>
                   <button type="button" className="btn btn-primary touch-target" disabled={mutating}
@@ -1518,7 +1520,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
                     {ru ? "Обработать следующее обновление (1)" : "Process the next update"} · v{saved.version}
                   </button>
                   {pollStatus && <p role="status">{pollMessage(pollStatus)}</p>}
-                </section>}
+                </details>}
                 <RulePreviewAndHistoryPanel
                   locale={locale}
                   activeRule={activeRule}
@@ -1553,6 +1555,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
                       setStepUpProofId("");
                       setPreviewVersion(null);
                       setEditorMode(computeIsComplexPredicate(next) ? "ADVANCED" : "SIMPLE");
+                      move(2);
                       handleSimpleSpecChange(next);
                       setFeedback(locale === "ru" ? "Исключение подготовлено. Проверьте и сохраните черновик."
                         : "Exception prepared. Review and save the draft.");
@@ -1568,7 +1571,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
                   onRollback={handleRollback}
                   onDisable={id => changeLifecycle(false, id)}
                 />
-              </div>
+              </div>}
             </div>
           </div>
         )}

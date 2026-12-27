@@ -4,6 +4,7 @@ import { StatusBadge } from "./StatusBadge";
 
 export interface RuleSimpleEditorPanelProps {
   locale: "ru" | "en";
+  step?: number;
   draftSpec: RuleSpec;
   canDraft: boolean;
   busy: boolean;
@@ -258,7 +259,7 @@ export function RuleSimpleEditorPanel({
   locale,
   draftSpec,
   canDraft,
-  busy,
+  busy, step,
   isComplexPredicate,
   onChangeSpec,
 }: RuleSimpleEditorPanelProps) {
@@ -320,286 +321,11 @@ export function RuleSimpleEditorPanel({
     });
   };
 
-  return (
-    <section
-      className="card rules-card stack-sm"
-      data-testid="rule-simple-editor-panel"
-      aria-label={copy.heading}
-      style={{
-        minWidth: 0,
-        maxWidth: "100%",
-        boxSizing: "border-box",
-        overflowWrap: "anywhere",
-      }}
-    >
-      <div className="stack-xs" style={{ minWidth: 0 }}>
-        <h2 style={{ margin: 0, fontSize: "1.0625rem" }}>{copy.heading}</h2>
-        <p className="text-muted text-sm" style={{ margin: 0 }}>
-          {copy.subtitle}
-        </p>
-      </div>
-
-      {!canDraft && (
-        <p className="text-xs text-muted" style={{ margin: 0 }}>
-          {copy.readOnlyNotice}
-        </p>
-      )}
-
-      {isComplexPredicate && (
-        <div
-          className="card-subtle state-panel--warn stack-xs text-xs"
-          data-testid="simple-complex-preserved-banner"
-          role="status"
-          style={{
-            minWidth: 0,
-            maxWidth: "100%",
-            boxSizing: "border-box",
-            overflowWrap: "anywhere",
-          }}
-        >
-          <StatusBadge tone="warn" icon="!" label={copy.complexPreservedTitle} />
-          <p style={{ margin: 0 }}>{copy.complexPreservedBody}</p>
-        </div>
-      )}
-
-      {!isComplexPredicate && (
-        <div className="card-subtle stack-xs">
-          <label className="field-group stack-xs">
-            {ru ? "Шаблон правила" : "Rule template"}
-            <select className="select" value={preset} disabled={disabled}
-              data-testid="simple-template" onChange={(e) => choose(e.target.value)}>
-              <option value="">{ru ? "Выберите шаблон" : "Choose a template"}</option>
-              <option value="spam">{ru ? "Проверка ссылок" : "Anti-spam — review links"}</option>
-              <option value="language">{ru ? "Антимат — свой список" : "Profanity filter — custom phrases"}</option>
-              <option value="expression">{ru ? "Проверка выражений" : "Expression filter — review"}</option>
-              <option value="link">{ru ? "Проверка HTTPS-ссылок" : "HTTPS link — review"}</option>
-              <option value="newcomer">{ru ? "Проверка новичков" : "Newcomer protection — review join"}</option>
-              <option value="join">{ru ? "Всплеск входов — проверить всех" : "Join surge — review each join"}</option>
-              <option value="joinWarn">{ru ? "Предупредить при входе" : "Warn on join"}</option>
-              <option value="burst">{ru ? "Всплеск сообщений в группе" : "Group message burst"}</option>
-              <option value="flood">{ru ? "Антифлуд — на проверку" : "Flood — review"}</option>
-              <option value="warn">{ru ? "Антифлуд — предупредить при разрешении" : "Flood — warn when eligible"}</option>
-            </select>
-          </label>
-          {preset === "burst" && <label className="field-group stack-xs">
-            {ru ? "Минимум сообщений всей группы за 10 секунд" : "Minimum messages across the group in 10 seconds"}
-            <select className="select" disabled={disabled} data-testid="burst-minimum" value={burstMinimum}
-              onChange={e => setBurstMinimum(Number(e.target.value))}>
-              {Array.from({ length: 123 }, (_, i) => <option key={i} value={i + 6}>{i + 6}</option>)}
-            </select>
-          </label>}
-          {(preset === "burst" || preset === "join") && <small data-testid="surge-scope">
-            {preset === "burst"
-              ? (ru ? "Все авторы выбранной группы за 10 секунд. Повторы и правки не учитываются."
-                : "All senders in the selected group over 10 seconds. Duplicates and edits are excluded.")
-              : (ru ? "Вступления проверяются по отдельности." : "Each join is checked separately.")}
-          </small>}
-          {preset && <>
-            <small>{ru ? "Шаблон заменит событие, условия и действие в черновике. Сохранение отдельно."
-              : "This replaces the event, conditions and action in the draft. Save separately."}</small>
-            <button type="button" disabled={disabled} className="btn" data-testid="apply-template"
-              onClick={() => { onChangeSpec({ ...draftSpec, ...template(preset, burstMinimum) }); choose(""); }}>
-              {ru ? "Применить шаблон" : "Apply template"}
-            </button>
-          </>}
-        </div>
-      )}
-
-      {groupBurst && <div className="card-subtle stack-xs" data-testid="group-burst-scope">
-        <strong>{ru ? "Всплеск всей группы · 10 секунд" : "Group burst · 10 seconds"}</strong>
-        <p>{ru ? "Все авторы вместе. При достижении порога создаётся проверка группы без санкций участникам."
-          : "All senders combined. Reaching the threshold creates a group review without member sanctions."}</p>
-        <p>{ru ? "Оставьте оба условия шаблона и действие «Передать на проверку». Минимум сообщений "
-          : "Keep both template conditions and the review action. Minimum messages "}{minimum ?? "—"}</p>
-      </div>}
-      {!isComplexPredicate && flood && <div className="card-subtle stack-xs" data-testid="flood-scope">
-        <strong>{ru ? "Антифлуд · один автор в этой группе" : "Flood control · one sender in this group"}</strong>
-        <p>{ru ? "Проверка начинается с шестого нового сообщения одного автора за 10 секунд. Дополнительные условия уточняют, когда сработает правило."
-          : "Checks start when one sender posts six messages in ten seconds. Additional conditions determine when the rule applies."}</p>
-        {minimum !== null && <p>{minimum > 128
-          ? (ru ? "Порог недостижим. Максимум счётчика — 128." : "Threshold unreachable. The counter stops at 128.")
-          : (ru ? "Для этих условий нужно сообщений не меньше " : "Minimum messages required by these conditions: ") + minimum}</p>}
-        {mode === "any" && <p>{ru ? "Любое условие может сработать отдельно, даже если сообщений мало."
-          : "Any condition can match on its own, even if there are few messages."}</p>}
-      </div>}
-      {!isComplexPredicate && (newcomer || draftSpec.trigger === "JOIN_OBSERVED") &&
-        <small data-testid="join-scope">{newcomer
-          ? (ru ? "Признак новичка задаёт сервер. При неизвестной истории это условие не совпадёт."
-            : "The server supplies newcomer status. Unknown history does not match this condition.")
-          : (ru ? "Каждое наблюдаемое вступление проверяется отдельно. Частота входов группы не вычисляется."
-            : "Each observed join is checked separately. Group join frequency is unavailable.")}</small>}
-
-      {/* Core Metadata */}
-      {generatedId && (
-        <button type="button" className="btn" aria-expanded={showCode}
-          aria-controls="simple-rule-code" onClick={() => setShowCode(!showCode)}>
-          {ru ? "Дополнительно" : "Advanced"} {showCode ? "▴" : "▾"}
-        </button>
-      )}
-      <label id="simple-rule-code" className="field-group stack-xs" htmlFor="simple-rule-id-field"
-        style={{ display: generatedId && !showCode ? "none" : undefined, minWidth: 0 }}>
-        <span className="text-xs" style={{ fontWeight: 600 }}>
-          {copy.ruleIdLabel}
-        </span>
-        <input
-          id="simple-rule-id-field"
-          type="text"
-          className="input"
-          data-testid="simple-rule-id-input"
-          value={draftSpec.ruleId}
-          aria-invalid={!draftSpec.ruleId.trim() || draftSpec.ruleId.trim() === "__new__" ||
-            Array.from(draftSpec.ruleId.trim()).length > 128 || /[<>\x00-\x1f\x7f-\x9f]/.test(draftSpec.ruleId)}
-          onChange={(ev) =>
-            onChangeSpec({
-              ...draftSpec,
-              ruleId: ev.target.value,
-            })
-          }
-          disabled={disabled}
-          style={{
-            width: "100%",
-            maxWidth: "100%",
-            minWidth: 0,
-            minHeight: "44px",
-            boxSizing: "border-box",
-          }}
-        />
-      </label>
-
-      <label className="field-group stack-xs" htmlFor="simple-trigger-field">
-        <span className="text-xs" style={{ fontWeight: 600 }}>
-          {copy.triggerLabel}
-        </span>
-        <select
-          id="simple-trigger-field"
-          className="select"
-          data-testid="simple-trigger-select"
-          value={draftSpec.trigger}
-          onChange={(ev) => {
-            const trigger = ev.target.value as SimpleTrigger;
-            onChangeSpec({
-              ...draftSpec,
-              trigger,
-              predicate: { op: "eq", field: "event.type", value: trigger },
-            });
-          }}
-          disabled={predicateDisabled}
-          style={{
-            width: "100%",
-            maxWidth: "100%",
-            minWidth: 0,
-            minHeight: "44px",
-            boxSizing: "border-box",
-          }}
-        >
-          {TRIGGERS.map((t) => (
-            <option key={t} value={t}>
-              {triggerLabel(t, copy)}
-            </option>
-          ))}
-        </select>
-        <small>{locale === "ru"
-          ? "При смене события условие сбросится."
-          : "Changing the event resets the condition to match the selected event type."}</small>
-      </label>
-
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          gap: "12px",
-          minWidth: 0,
-        }}
-      >
-        <label
-          className="touch-target"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            minHeight: "44px",
-            cursor: disabled ? "not-allowed" : "pointer",
-          }}
-        >
-          <input
-            type="checkbox"
-            data-testid="simple-enabled-checkbox"
-            checked={draftSpec.enabled}
-            onChange={(ev) =>
-              onChangeSpec({
-                ...draftSpec,
-                enabled: ev.target.checked,
-              })
-            }
-            disabled={disabled}
-            style={{ width: "20px", height: "20px", flexShrink: 0 }}
-          />
-          <span className="text-xs" style={{ fontWeight: 600 }}>
-            {copy.enabledLabel}
-          </span>
-        </label>
-
-        <label
-          className="field-group stack-xs"
-          htmlFor="simple-priority-field"
-          style={{ flex: "1 1 120px", minWidth: 0 }}
-        >
-          <span className="text-xs" style={{ fontWeight: 600 }}>
-            {copy.priorityLabel}
-          </span>
-          <input
-            id="simple-priority-field"
-            type="number"
-            min={0}
-            max={1000}
-            className="input"
-            data-testid="simple-priority-input"
-            value={Number.isNaN(draftSpec.priority) ? "" : draftSpec.priority ?? 0}
-            aria-invalid={!validPriority(draftSpec.priority ?? 0)}
-            onChange={(ev) => {
-              onChangeSpec({ ...draftSpec, priority: ev.target.valueAsNumber });
-            }}
-            disabled={disabled}
-            style={{
-              width: "100%",
-              maxWidth: "100%",
-              minWidth: 0,
-              minHeight: "44px",
-              boxSizing: "border-box",
-            }}
-          />
-          {!validPriority(draftSpec.priority ?? 0) && <span role="alert">
-            {ru ? "Введите целое число от 0 до 1000." : "Enter an integer from 0 to 1000."}
-          </span>}
-        </label>
-      </div>
-
-      {/* Simple Predicate Controls */}
-      <div
-        className="card-subtle rules-card stack-xs"
-        style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
-      >
-        <strong className="text-sm">{copy.predicateHeading}</strong>
-
-        {isComplexPredicate ? (
-          <details>
-            <summary>{ru ? "Подробности условия" : "Condition details"}</summary>
-            <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(draftSpec.predicate, null, 2)}</pre>
-          </details>
-        ) : <>
-          {textFilter && <p className="text-xs">{ru
-            ? "Совпадение с любым условием учитывает регистр. «Содержит» ищет и внутри слова. Добавьте свои варианты написания и исключения. Встроенного словаря нет."
-            : "Matches any condition, case-sensitive. Contains also matches inside words. Supply your own spellings and exceptions. No built-in dictionary."}</p>}
-          {count > 1 && <label className="field-group stack-xs">
-            {ru ? "Когда срабатывает правило" : "Match mode"}
-            <select className="select" data-testid="condition-mode" value={mode} disabled={disabled}
-              onChange={(e) => replaceRows(rows, e.target.value as "all" | "any")}>
-              <option value="all">{ru ? "Все условия" : "All conditions"}</option>
-              <option value="any">{ru ? "Любое условие" : "Any condition"}</option>
-            </select>
-          </label>}
-          {rows.map((row, index) => {
+  // Compact only literal alternatives. Each value remains a separate contains node.
+  const compact = mode === "any" && count > 1 && rows.slice(0, count).every(row =>
+    row.field === "event.text" && row.op === "contains" && typeof row.value === "string" && !/[\r\n]/.test(row.value));
+  const [individual, expand] = useState(false);
+  const renderRow = (row: RulePredicate, index: number) => {
             const excluded = index >= count;
             const negated = row.op === "not";
             const leaf = negated ? row.arg! : row;
@@ -672,7 +398,194 @@ export function RuleSimpleEditorPanel({
                 {excluded ? (ru ? "Удалить исключение" : "Remove exception") : (ru ? "Удалить условие" : "Remove condition")}
               </button>}
             </fieldset>;
-          })}
+  };
+  return (
+    <section
+      className="card rules-card stack-sm"
+      data-testid="rule-simple-editor-panel"
+      aria-label={copy.heading}
+      style={{
+        minWidth: 0,
+        maxWidth: "100%",
+        boxSizing: "border-box",
+        overflowWrap: "anywhere",
+      }}
+    >
+      {step === undefined && <>
+      <div className="stack-xs" style={{ minWidth: 0 }}>
+        <h2 style={{ margin: 0, fontSize: "1.0625rem" }}>{copy.heading}</h2>
+        <p className="text-muted text-sm" style={{ margin: 0 }}>
+          {copy.subtitle}
+        </p>
+      </div>
+      </>}
+      {!canDraft && (
+        <p className="text-xs text-muted" style={{ margin: 0 }}>
+          {copy.readOnlyNotice}
+        </p>
+      )}
+
+      {isComplexPredicate && (
+        <div
+          className="card-subtle state-panel--warn stack-xs text-xs"
+          data-testid="simple-complex-preserved-banner"
+          role="status"
+          style={{
+            minWidth: 0,
+            maxWidth: "100%",
+            boxSizing: "border-box",
+            overflowWrap: "anywhere",
+          }}
+        >
+          <StatusBadge tone="warn" icon="!" label={copy.complexPreservedTitle} />
+          <p style={{ margin: 0 }}>{copy.complexPreservedBody}</p>
+        </div>
+      )}
+
+      <div hidden={step !== undefined && step !== 1} className="stack-sm">
+      <label className="field-group stack-xs" htmlFor="simple-trigger-field">
+        <span className="text-xs" style={{ fontWeight: 600 }}>
+          {copy.triggerLabel}
+        </span>
+        <select
+          id="simple-trigger-field"
+          className="select"
+          data-testid="simple-trigger-select"
+          value={draftSpec.trigger}
+          onChange={(ev) => {
+            const trigger = ev.target.value as SimpleTrigger;
+            if (!window.confirm(ru ? "Сменить событие? Условия и исключения будут сброшены." : "Change event and reset conditions and exceptions?")) return;
+            onChangeSpec({
+              ...draftSpec,
+              trigger,
+              predicate: { op: "eq", field: "event.type", value: trigger },
+            });
+          }}
+          disabled={predicateDisabled}
+          style={{
+            width: "100%",
+            maxWidth: "100%",
+            minWidth: 0,
+            minHeight: "44px",
+            boxSizing: "border-box",
+          }}
+        >
+          {TRIGGERS.map((t) => (
+            <option key={t} value={t}>
+              {triggerLabel(t, copy)}
+            </option>
+          ))}
+        </select>
+        <small>{locale === "ru"
+          ? "При смене события условие сбросится."
+          : "Changing the event resets the condition to match the selected event type."}</small>
+      </label>
+      {!isComplexPredicate && (
+        <div className="card-subtle stack-xs">
+          <label className="field-group stack-xs">
+            {ru ? "Шаблон правила" : "Rule template"}
+            <select className="select" value={preset} disabled={disabled}
+              data-testid="simple-template" onChange={(e) => choose(e.target.value)}>
+              <option value="">{ru ? "Выберите шаблон" : "Choose a template"}</option>
+              <option value="spam">{ru ? "Проверка ссылок" : "Anti-spam — review links"}</option>
+              <option value="language">{ru ? "Антимат — свой список" : "Profanity filter — custom phrases"}</option>
+              <option value="expression">{ru ? "Проверка выражений" : "Expression filter — review"}</option>
+              <option value="link">{ru ? "Проверка HTTPS-ссылок" : "HTTPS link — review"}</option>
+              <option value="newcomer">{ru ? "Проверка новичков" : "Newcomer protection — review join"}</option>
+              <option value="join">{ru ? "Всплеск входов — проверить всех" : "Join surge — review each join"}</option>
+              <option value="joinWarn">{ru ? "Предупредить при входе" : "Warn on join"}</option>
+              <option value="burst">{ru ? "Всплеск сообщений в группе" : "Group message burst"}</option>
+              <option value="flood">{ru ? "Антифлуд — на проверку" : "Flood — review"}</option>
+              <option value="warn">{ru ? "Антифлуд — предупредить при разрешении" : "Flood — warn when eligible"}</option>
+            </select>
+          </label>
+          {preset === "burst" && <label className="field-group stack-xs">
+            {ru ? "Минимум сообщений всей группы за 10 секунд" : "Minimum messages across the group in 10 seconds"}
+            <select className="select" disabled={disabled} data-testid="burst-minimum" value={burstMinimum}
+              onChange={e => setBurstMinimum(Number(e.target.value))}>
+              {Array.from({ length: 123 }, (_, i) => <option key={i} value={i + 6}>{i + 6}</option>)}
+            </select>
+          </label>}
+          {(preset === "burst" || preset === "join") && <small data-testid="surge-scope">
+            {preset === "burst"
+              ? (ru ? "Все авторы выбранной группы за 10 секунд. Повторы и правки не учитываются."
+                : "All senders in the selected group over 10 seconds. Duplicates and edits are excluded.")
+              : (ru ? "Вступления проверяются по отдельности." : "Each join is checked separately.")}
+          </small>}
+          {preset && <>
+            <small>{ru ? "Шаблон заменит событие, условия и действие в черновике. Сохранение отдельно."
+              : "This replaces the event, conditions and action in the draft. Save separately."}</small>
+            <button type="button" disabled={disabled} className="btn" data-testid="apply-template"
+              onClick={() => {
+                if (!window.confirm(ru ? "Заменить событие, условия, исключения и действие настройками шаблона?" : "Replace event, conditions, exceptions and action with this template?")) return;
+                expand(false);
+                onChangeSpec({ ...draftSpec, ...template(preset, burstMinimum) }); choose(""); }}>
+              {ru ? "Применить шаблон" : "Apply template"}
+            </button>
+          </>}
+        </div>
+      )}
+      </div>
+      <div hidden={step !== undefined && step !== 2} className="stack-sm">
+      {groupBurst && <div className="card-subtle stack-xs" data-testid="group-burst-scope">
+        <strong>{ru ? "Всплеск всей группы · 10 секунд" : "Group burst · 10 seconds"}</strong>
+        <p>{ru ? "Все авторы вместе. При достижении порога создаётся проверка группы без санкций участникам."
+          : "All senders combined. Reaching the threshold creates a group review without member sanctions."}</p>
+        <p>{ru ? "Оставьте оба условия шаблона и действие «Передать на проверку». Минимум сообщений "
+          : "Keep both template conditions and the review action. Minimum messages "}{minimum ?? "—"}</p>
+      </div>}
+      {!isComplexPredicate && flood && <div className="card-subtle stack-xs" data-testid="flood-scope">
+        <strong>{ru ? "Антифлуд · один автор в этой группе" : "Flood control · one sender in this group"}</strong>
+        <p>{ru ? "Проверка начинается с шестого нового сообщения одного автора за 10 секунд. Дополнительные условия уточняют, когда сработает правило."
+          : "Checks start when one sender posts six messages in ten seconds. Additional conditions determine when the rule applies."}</p>
+        {minimum !== null && <p>{minimum > 128
+          ? (ru ? "Порог недостижим. Максимум счётчика — 128." : "Threshold unreachable. The counter stops at 128.")
+          : (ru ? "Для этих условий нужно сообщений не меньше " : "Minimum messages required by these conditions: ") + minimum}</p>}
+        {mode === "any" && <p>{ru ? "Любое условие может сработать отдельно, даже если сообщений мало."
+          : "Any condition can match on its own, even if there are few messages."}</p>}
+      </div>}
+      {!isComplexPredicate && (newcomer || draftSpec.trigger === "JOIN_OBSERVED") &&
+        <small data-testid="join-scope">{newcomer
+          ? (ru ? "Признак новичка задаёт сервер. При неизвестной истории это условие не совпадёт."
+            : "The server supplies newcomer status. Unknown history does not match this condition.")
+          : (ru ? "Каждое наблюдаемое вступление проверяется отдельно. Частота входов группы не вычисляется."
+            : "Each observed join is checked separately. Group join frequency is unavailable.")}</small>}
+      {/* Simple Predicate Controls */}
+      <div
+        className="card-subtle rules-card stack-xs"
+        style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
+      >
+        <strong className="text-sm">{copy.predicateHeading}</strong>
+
+        {isComplexPredicate ? (
+          <details>
+            <summary>{ru ? "Подробности условия" : "Condition details"}</summary>
+            <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(draftSpec.predicate, null, 2)}</pre>
+          </details>
+        ) : <>
+          {textFilter && <p className="text-xs">{ru
+            ? "Совпадение с любым условием учитывает регистр. «Содержит» ищет и внутри слова. Добавьте свои варианты написания и исключения. Встроенного словаря нет."
+            : "Matches any condition, case-sensitive. Contains also matches inside words. Supply your own spellings and exceptions. No built-in dictionary."}</p>}
+          {count > 1 && <label className="field-group stack-xs">
+            {ru ? "Когда срабатывает правило" : "Match mode"}
+            <select className="select" data-testid="condition-mode" value={mode} disabled={disabled}
+              onChange={(e) => replaceRows(rows, e.target.value as "all" | "any")}>
+              <option value="all">{ru ? "Все условия" : "All conditions"}</option>
+              <option value="any">{ru ? "Любое условие" : "Any condition"}</option>
+            </select>
+          </label>}
+          {compact && !individual ? <>
+            <label className="stack-xs">{ru ? "Текст содержит любое из значений" : "Text contains any of"}
+              <textarea className="input" rows={Math.min(10, count + 1)} data-testid="rule-alternatives"
+                disabled={disabled} value={rows.slice(0, count).map(row => row.value).join("\n")}
+                onChange={e => {
+                  const values = e.target.value.split("\n");
+                  if (nodes - count + values.length <= 128) replaceRows([...values.map(phrase), ...exclusions], "any");
+                }} />
+            </label>
+            <small>{ru ? "Одно значение в строке. Регистр важен." : "One value per line. Case sensitive."}</small>
+            <button className="r4-secondary" type="button" onClick={() => expand(true)}>{ru ? "Настроить по отдельности" : "Edit separately"}</button>
+          </> : rows.slice(0, count).map(renderRow)}
           {invalidSimpleText(draftSpec) && <p role="alert">
             {ru ? "Проверьте текстовые условия (до 256 символов) и списки (1–32 строки до 128 символов без повторов и пустых строк). Для регулярного выражения предел 256 байт UTF-8."
               : "Check text conditions (up to 256 characters) and lists (1–32 distinct nonblank lines of up to 128 characters). Regular expressions allow 256 UTF-8 bytes."}
@@ -682,16 +595,20 @@ export function RuleSimpleEditorPanel({
               onClick={() => replaceRows([...rows.slice(0, count), phrase(), ...exclusions], "any")}>
               {ru ? "Добавить слово или фразу" : "Add word or phrase"}
             </button>
-            <button type="button" className="btn" data-testid="exclude-phrase"
-              disabled={disabled || nodes + (exclusions.length ? 2 : 3) > 128}
-              onClick={() => replaceRows([...rows, { op: "not", arg: phrase() }], mode, exclusions.length + 1)}>
-              {ru ? "Исключить сообщения с фразой" : "Exclude messages containing a phrase"}
-            </button>
           </div>}
           <button className="btn" type="button" disabled={disabled || nodes >= 128}
             data-testid="add-condition" onClick={() => replaceRows([...rows.slice(0, count), initial("event.type", ""), ...exclusions])}>
             {ru ? "Добавить условие" : "Add condition"}
           </button>
+          <details className="stack-xs"><summary>{ru ? "Дополнительно · Исключения" : "Advanced · Exceptions"} ({exclusions.length})</summary>
+            {exclusions.map((row, index) => renderRow(row, count + index))}
+            {textFilter && <>
+            <button type="button" className="btn" data-testid="exclude-phrase"
+              disabled={disabled || nodes + (exclusions.length ? 2 : 3) > 128}
+              onClick={() => replaceRows([...rows, { op: "not", arg: phrase() }], mode, exclusions.length + 1)}>
+              {ru ? "Исключить сообщения с фразой" : "Exclude messages containing a phrase"}
+            </button>
+            </>}
           <p className="text-xs">{ru ? "При совпадении с любым исключением правило не сработает."
             : "Any matching exception prevents this rule from matching."}</p>
           <button type="button" className="btn" data-testid="add-exception"
@@ -700,9 +617,11 @@ export function RuleSimpleEditorPanel({
               mode, exclusions.length + 1)}>
             {ru ? "Добавить исключение" : "Add exception"}
           </button>
+          </details>
         </>}
       </div>
-
+      </div>
+      <div hidden={step !== undefined && step !== 3} className="stack-sm">
       {/* Action Controls */}
       {isComplexPredicate ? <details>
         <summary>{ru ? "Подробности действий" : "Action details"}</summary>
@@ -794,6 +713,118 @@ export function RuleSimpleEditorPanel({
             : "Enter whole seconds from 1 to 2,592,000 (30 days)."}</small>}
         </>}
       </div>}
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: "12px",
+          minWidth: 0,
+        }}
+      >
+        <label
+          className="touch-target"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            minHeight: "44px",
+            cursor: disabled ? "not-allowed" : "pointer",
+          }}
+        >
+          <input
+            type="checkbox"
+            data-testid="simple-enabled-checkbox"
+            checked={draftSpec.enabled}
+            onChange={(ev) =>
+              onChangeSpec({
+                ...draftSpec,
+                enabled: ev.target.checked,
+              })
+            }
+            disabled={disabled}
+            style={{ width: "20px", height: "20px", flexShrink: 0 }}
+          />
+          <span className="text-xs" style={{ fontWeight: 600 }}>
+            {copy.enabledLabel}
+          </span>
+        </label>
+
+      </div>
+      </div>
+      <details hidden={step !== undefined && step !== 2}>
+        <summary>{ru ? "Дополнительно · Приоритет и код" : "Advanced · Priority and ID"}</summary>
+        <label
+          className="field-group stack-xs"
+          htmlFor="simple-priority-field"
+          style={{ flex: "1 1 120px", minWidth: 0 }}
+        >
+          <span className="text-xs" style={{ fontWeight: 600 }}>
+            {copy.priorityLabel}
+          </span>
+          <input
+            id="simple-priority-field"
+            type="number"
+            min={0}
+            max={1000}
+            className="input"
+            data-testid="simple-priority-input"
+            value={Number.isNaN(draftSpec.priority) ? "" : draftSpec.priority ?? 0}
+            aria-invalid={!validPriority(draftSpec.priority ?? 0)}
+            onChange={(ev) => {
+              onChangeSpec({ ...draftSpec, priority: ev.target.valueAsNumber });
+            }}
+            disabled={disabled}
+            style={{
+              width: "100%",
+              maxWidth: "100%",
+              minWidth: 0,
+              minHeight: "44px",
+              boxSizing: "border-box",
+            }}
+          />
+          {!validPriority(draftSpec.priority ?? 0) && <span role="alert">
+            {ru ? "Введите целое число от 0 до 1000." : "Enter an integer from 0 to 1000."}
+          </span>}
+        </label>
+      {/* Core Metadata */}
+      {generatedId && (
+        <button type="button" className="btn" aria-expanded={showCode}
+          aria-controls="simple-rule-code" onClick={() => setShowCode(!showCode)}>
+          {ru ? "Показать код" : "Advanced"} {showCode ? "▴" : "▾"}
+        </button>
+      )}
+      <label id="simple-rule-code" className="field-group stack-xs" htmlFor="simple-rule-id-field"
+        style={{ display: generatedId && !showCode ? "none" : undefined, minWidth: 0 }}>
+        <span className="text-xs" style={{ fontWeight: 600 }}>
+          {copy.ruleIdLabel}
+        </span>
+        <input
+          id="simple-rule-id-field"
+          type="text"
+          className="input"
+          data-testid="simple-rule-id-input"
+          value={draftSpec.ruleId}
+          aria-invalid={!draftSpec.ruleId.trim() || draftSpec.ruleId.trim() === "__new__" ||
+            Array.from(draftSpec.ruleId.trim()).length > 128 || /[<>\x00-\x1f\x7f-\x9f]/.test(draftSpec.ruleId)}
+          onChange={(ev) =>
+            onChangeSpec({
+              ...draftSpec,
+              ruleId: ev.target.value,
+            })
+          }
+          disabled={disabled}
+          style={{
+            width: "100%",
+            maxWidth: "100%",
+            minWidth: 0,
+            minHeight: "44px",
+            boxSizing: "border-box",
+          }}
+        />
+      </label>
+
+      </details>
     </section>
   );
 }
@@ -817,6 +848,10 @@ export function RuleSentence({ spec, locale, group }: {
   ]);
   function condition(p: RulePredicate): string {
     if (p.op === "not" && p.arg) return (ru ? "НЕ " : "NOT ") + "(" + condition(p.arg) + ")";
+    if (p.op === "any" && p.args?.length && p.args.every(x => x.field === "event.text" && x.op === "contains")) {
+      return (ru ? "текст содержит любое из значений " : "text contains any of ") +
+        p.args.map(x => "«" + x.value + "»").join(", ");
+    }
     if (p.args) {
       const join = p.op === "all" ? (ru ? " И " : " AND ") : (ru ? " ИЛИ " : " OR ");
       return "(" + p.args.map(condition).join(join) + ")";

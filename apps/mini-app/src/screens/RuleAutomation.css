@@ -31,3 +31,9 @@
 }
 .rule-sentence div { white-space: pre-wrap; unicode-bidi: plaintext; }
 .rule-automation .rules-grid { scroll-margin-top: 80px; }
+.rule-automation:has([data-r4-level]) > .r4-automation-home,
+.rule-automation:has([data-r4-level]) .rule-tabs { display: none; }
+.rule-automation :is(summary, button, select, input:not([type=checkbox])) { min-height: 44px; }
+.rule-automation summary { cursor: pointer; padding-block: 12px; }
+.rule-automation fieldset { border: 0; margin: 0; padding: 0; }
+.rule-automation :is(.r4-form, .r4-card) { min-width: 0; overflow-wrap: anywhere; }
