@@ -372,6 +372,8 @@ export function PersonalProjects({
           ? copy.open
           : p.state === "DISABLED"
           ? copy.unavailable
+          : p.connection_assurance && p.primary_connection_pending === false && !p.links_stale
+            ? copy.openProject
           : p.connection_assurance && p.step !== "commands" && !p.links_stale
             ? <span className="ft-resume-connection">{copy.resumeConnection}</span>
           : home || p.connection_assurance

@@ -13,7 +13,7 @@
  */
 import { prepareDevice, confirmDevice, bindDevice, proveDevice } from "../api/ftConnection";
 import { PersonalGroupPicker } from "./PersonalMigrationView";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { sameDraft, validDraft } from "./ruleDraftValidation";
 import { usePreparedRules } from "../state/preparedRules";
 import { prepareRuleForGroup } from "./prepareRuleForGroup";
@@ -160,8 +160,15 @@ export function RulesView(props: RulesViewProps) {
   return <RuleWorkspace {...props} localOnly={false} />;
 }
 
+function groupAccessHint(ru: boolean) {
+  return ru
+    ? "Доступ отклонён. Выберите «К подключению» → «Повторно проверить права», затем повторите действие."
+    : "Access denied. Select “Back to connection” → “Check permissions again”, then try again.";
+}
+
 function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
   const { localOnly } = props;
+  const session = useSession();
   const { drafts, setDrafts } = usePreparedRules(props.activeTenantId);
   const pinned = props.personalResourceId;
   const ruleName = (id: string, index: number) =>
@@ -211,6 +218,10 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
   const [mutating, setMutating] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const errorPanel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (pinned && error && !mutating) errorPanel.current?.scrollIntoView?.({ block: "center" });
+  }, [error, mutating, pinned]);
 
   const selectedResourceRef = useRef<string>("");
   const selectedRuleRef = useRef<string>("");
@@ -244,6 +255,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
   const mapActionError = useCallback(
     (err: unknown): string => {
       if (!isApiError(err)) {
+        if (pinned && err instanceof Error && err.message === "403") return groupAccessHint(locale === "ru");
         return copy.errors.genericActionError;
       }
       if (err.offline || err.code === "NETWORK_OFFLINE") {
@@ -267,12 +279,12 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
         case "INVALID_STATE":
           return copy.errors.invalidState;
         case "FORBIDDEN":
-          return copy.errors.forbiddenAction;
+          return pinned && err.httpStatus === 403 ? groupAccessHint(locale === "ru") : copy.errors.forbiddenAction;
         default:
           return translateErrorCode(err.code);
       }
     },
-    [copy.errors, translateErrorCode],
+    [copy.errors, locale, pinned, translateErrorCode],
   );
 
   const parseAdvancedJsonToSpec = useCallback(
@@ -525,6 +537,14 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
   // The preview target is independent of the draft and of lifecycle CAS.
   const previewTarget = previewVersion === null ? saved :
     activeRule?.versions.find(v => v.version === previewVersion);
+  const manualReady = !localOnly && session.operatorUI && session.authenticated && !session.loading &&
+    session.sessionKey && props.subjectId && session.subjectId === props.subjectId &&
+    activeTenantId.startsWith("ft-project-") && pinned?.trim() && selectedResourceId === pinned &&
+    phase === "READY" && canPublish && effectivePermitted.has("rule.read") &&
+    activeRule?.resource_id === pinned && savedMatches && saved && previewTarget === saved &&
+    activeRule.published_version === saved.version && saved.state === "PUBLISHED" &&
+    saved.spec.enabled === true && saved.spec.trigger === "MESSAGE" &&
+    saved.spec.actions.length === 1 && saved.spec.actions[0]?.type === "review";
   const warningReady = !localOnly && pinned?.trim() && activeTenantId.startsWith("ft-project-") &&
     phase === "READY" && canPublish && effectivePermitted.has("rule.read") &&
     activeRule?.resource_id === pinned && savedMatches && saved && previewTarget === saved &&
@@ -1379,6 +1399,7 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
       {error && (
         <div
           className="card state-panel state-panel--danger"
+          ref={errorPanel}
           data-testid="rules-error"
           role="alert"
           aria-live="assertive"
@@ -1469,6 +1490,12 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
                     ? ". Сохранение изменений создаёт черновик. Публикацию нужно подтвердить на устройстве."
                     : ". Saving changes creates a draft. Confirm publication on your device.")}
                 </p>}
+                {manualReady && pinned && activeRule && saved && (
+                  <ManualGroupReview
+                    key={JSON.stringify([session.sessionKey, props.subjectId, activeTenantId, pinned, activeRule.rule_id, saved.version])}
+                    target={{ project_id: activeTenantId, resource_id: pinned, rule_id: activeRule.rule_id, rule_version: saved.version }}
+                    ru={ru} disabled={mutating} />
+                )}
                 {warningReady && saved && <section className="card-subtle stack-xs">
                   <p>{ru ? "Если разрешено, бот может отправить реальное предупреждение или ответить на команду из очереди."
                     : "If permitted, the bot may send a real warning or reply to a queued command."}</p>
@@ -1536,3 +1563,98 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean }) {
 }
 
 export default RulesView;
+
+type ManualEvent = { event: string; at: number; reviewed: boolean };
+type ManualStatus = "MATCH" | "NO_MATCH" | "ALREADY_REVIEWED" | "NOT_FOUND" | "HISTORY";
+type ManualCommand =
+  | { op: "review_group_message"; chat_id: string; message_id: number }
+  | { op: "group_review_history" }
+  | { op: "mark_group_reviewed"; event: string };
+
+function ManualGroupReview({ target, ru, disabled }: {
+  target: { project_id: string; resource_id: string; rule_id: string; rule_version: number };
+  ru: boolean;
+  disabled: boolean;
+}) {
+  const [link, setLink] = useState("");
+  const [history, setHistory] = useState<ManualEvent[]>();
+  const [status, setStatus] = useState<ManualStatus | "FORBIDDEN" | "ERROR" | "BUSY">();
+  const pending = useRef<AbortController | null>(null);
+  useLayoutEffect(() => () => pending.current?.abort(), []);
+  const busy = disabled || status === "BUSY";
+  const match = /^(?:https:\/\/)?t\.me\/c\/([1-9]\d*)\/([1-9]\d*)$/.exec(link.trim());
+  const message = match && Number.isSafeInteger(Number(match[2])) &&
+    Number.isSafeInteger(Number("-100" + match[1]))
+    ? { chat_id: "-100" + match[1], message_id: Number(match[2]) } : null;
+
+  async function run(command: ManualCommand) {
+    if (busy || pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    const { signal } = controller;
+    setStatus("BUSY");
+    try {
+      const result = await ftRequest<{ status: ManualStatus; history: ManualEvent[] }>(
+        "commands", { ...target, ...command }, signal);
+      if (signal.aborted) return;
+      if ((command.op === "review_group_message"
+        ? !["MATCH", "NO_MATCH", "ALREADY_REVIEWED", "NOT_FOUND"].includes(result.status)
+        : result.status !== "HISTORY") ||
+        !Array.isArray(result.history) || !result.history.every(row =>
+          typeof row.event === "string" && row.event.trim() && typeof row.reviewed === "boolean" &&
+          Number.isSafeInteger(row.at) && row.at >= 0 && row.at <= 8640000000000)) throw Error();
+      setHistory(result.history);
+      setStatus(result.status);
+      if (command.op === "review_group_message") setLink("");
+    } catch (err) {
+      if (!signal.aborted) {
+        setHistory(undefined);
+        setStatus(err instanceof Error && err.message === "403" ? "FORBIDDEN" : "ERROR");
+      }
+    } finally {
+      pending.current = null;
+    }
+  }
+
+  const reviewed = ru ? "Рассмотрено" : "Reviewed";
+  const feedback = status && {
+    MATCH: ru ? "Есть совпадение." : "Rule matched.",
+    NO_MATCH: ru ? "Нет совпадения." : "No match.",
+    ALREADY_REVIEWED: ru ? "Уже рассмотрено." : "Already reviewed.",
+    NOT_FOUND: ru ? "Сообщение не найдено." : "Message not found.",
+    HISTORY: "",
+    FORBIDDEN: groupAccessHint(ru),
+    ERROR: ru ? "Проверка недоступна." : "Review unavailable.",
+    BUSY: ru ? "Загрузка…" : "Loading…",
+  }[status];
+  return (
+    <section className="card-subtle stack-xs">
+      <h3>{ru ? "Ручная проверка" : "Manual review"} · v{target.rule_version}</h3>
+      <p>{ru ? "Только для своей тестовой группы. Сообщения не отправляются, санкции не применяются."
+        : "For your own test group only. No messages are sent or sanctions applied."}</p>
+      <label>{ru ? "Приватная ссылка на сообщение" : "Private message link"}
+        <input value={link} autoComplete="off" spellCheck={false} disabled={busy}
+          placeholder="https://t.me/c/1234567890/42"
+          onChange={e => { setLink(e.target.value); setStatus(undefined); }} />
+      </label>
+      {link && !message && <p>{ru ? "Нужна ссылка вида t.me/c/123/42" : "Use a link like t.me/c/123/42"}</p>}
+      <button type="button" className="btn btn-primary touch-target" disabled={busy || !message}
+        onClick={() => message && void run({ op: "review_group_message", ...message })}>
+        {ru ? "Проверить сообщение" : "Check message"}
+      </button>
+      <p role="status">{feedback}</p>
+      <h4>{ru ? "История ручных проверок" : "Manual review history"}</h4>
+      <button type="button" disabled={busy} onClick={() => void run({ op: "group_review_history" })}>
+        {ru ? "Загрузить историю" : "Load history"}
+      </button>
+      {history?.length === 0 && <p>{ru ? "Проверок пока нет." : "No checks yet."}</p>}
+      {history && <ul>{history.map(row => (
+        <li key={row.event}>
+          {new Date(row.at * 1000).toLocaleString(ru ? "ru-RU" : "en-GB")} · {row.reviewed ? reviewed :
+            <button type="button" disabled={busy}
+              onClick={() => void run({ op: "mark_group_reviewed", event: row.event })}>{reviewed}</button>}
+        </li>
+      ))}</ul>}
+    </section>
+  );
+}

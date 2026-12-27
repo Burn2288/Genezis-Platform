@@ -1128,6 +1128,19 @@ pub(crate) fn applicant_action(
             access_queue::status_projection::attach_decision_status_to_self_projection(
                 &state.access_queue, &state.entry, subject, &req, &mut out.envelope,
             );
+            let own = &mut out.envelope["result"]["self"];
+            if own["decision_state"] == "APPROVED" {
+                if let Some(id) = own["submission_id"].as_str() {
+                    let mut matches = state.access_queue.requests.values().filter(|r|
+                        r.tenant_id == tenant && r.community_id == community && r.subject_id == subject
+                        && r.submission_id.as_deref() == Some(id)
+                        && r.kind == access_queue::model::AccessRequestKind::Join);
+                    if let (Some(row), None) = (matches.next(), matches.next()) {
+                        let check = state.ft_projects.group_check(state, row, now);
+                        if !check.is_null() { own["decision_group_check"] = check; }
+                    }
+                }
+            }
             spaces::admission_bridge::attach_grants_to_self_projection(
                 &state.spaces, &state.entry, subject, &req, &mut out.envelope,
             );

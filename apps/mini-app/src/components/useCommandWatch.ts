@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { ExternalEffectsDisabled } from "../api/ftRequest";
+import { ExternalEffectsDisabled, OnceQueueConflict } from "../api/ftRequest";
 import { useI18n } from "../i18n";
 import { commands, noticeMessage, pollGroup, type Target } from "../api/ftCommands";
 import { onMiniAppDeactivated } from "../bridge/telegram";
@@ -219,6 +219,16 @@ export function useCommandWatch(
         );
     } catch (e) {
       const code = e instanceof Error ? e.message : "";
+      if (once && e instanceof OnceQueueConflict && (interrupted.has(key) || visible())) {
+        const ru = locale === "ru";
+        const reason = e.code === "FT_ONCE_OTHER_UPDATE"
+          ? (ru ? "Перед командой в очереди другое событие." : "Another update is ahead of the command.")
+          : (ru ? "В очереди нет нужного вызова команды." : "The requested command is absent from the queue.");
+        warn(reason + (ru
+          ? " Бот ничего не отправил. Не повторяйте команду и не пропускайте события."
+          : " The bot sent nothing. Do not resend the command or skip updates."));
+        return;
+      }
       if (readingList && code === "403" && (interrupted.has(key) || visible())) {
         warn(commandListDenied(locale === "ru"));
         return;

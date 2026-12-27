@@ -11,6 +11,8 @@
 #![allow(dead_code)]
 
 pub mod authz;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod group_review;
 pub mod draft;
 pub mod lifecycle;
 pub mod model;

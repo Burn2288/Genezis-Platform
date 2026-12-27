@@ -7,6 +7,10 @@
 #![allow(dead_code)]
 
 pub(crate) mod restrictions;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+mod applicant_membership;
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) mod review_message;
 
 use crate::{
     byob::{
@@ -1822,7 +1826,7 @@ impl DurableWorkerService {
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
     fn ft_poll_error(code: &'static str) -> WorkerBridgeError {
         match code {
-            "FT_WORKER_BUSY" | "FT_UPDATE_HELD" => WorkerBridgeError::Conflict(code),
+            "FT_WORKER_BUSY" | "FT_UPDATE_HELD" | "FT_ONCE_OTHER_UPDATE" | "FT_ONCE_NOT_FOUND" => WorkerBridgeError::Conflict(code),
             "FT_WORKER_DENIED" => WorkerBridgeError::Forbidden(code),
             _ => WorkerBridgeError::Unavailable(code),
         }

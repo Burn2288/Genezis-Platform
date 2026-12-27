@@ -329,6 +329,7 @@ const labels = {
   "audit.read": "Просмотр истории",
   "audit.review": "Проверка назначений",
 } as const;
+const browseRights = ["registry.read", "audit.read"];
 const hints = {
   "audit.review": "С правом просмотра истории можно отмечать события проверенными, кроме своих действий и изменений своих прав.",
   "registry.read":
@@ -503,6 +504,16 @@ export function Platform({
   const [browse, showBrowse] = useState(false);
   const [history, showHistory] = useState(!registry);
   const [admins, setAdmins] = useState<Admin[]>([]);
+  const [adminSearch, searchAdmins] = useState("");
+  const [adminStatus, filterAdmins] = useState("");
+  const staffQuery = adminSearch.trim().toLowerCase();
+  const visibleAdmins = admins.filter(a =>
+    (!adminStatus || a.status === adminStatus) &&
+    (!staffQuery || a.subject_id.toLowerCase().includes(staffQuery)));
+  function clearAdminFilters() {
+    searchAdmins("");
+    filterAdmins("");
+  }
   const [query, setQuery] = useState(allEvents);
   const [events, setEvents] = useState<Event[]>([]);
   const [older, loadingOlder] = useState(false);
@@ -669,6 +680,7 @@ export function Platform({
       )
         throw Error();
       setAdmins((old) => [updated, ...old.filter((a) => a.subject_id !== id)]);
+      clearAdminFilters();
       select(null);
       store("");
       if (!edit.row && !edit.candidate) identify("");
@@ -857,7 +869,8 @@ export function Platform({
           {edit.candidate ? (
             <p>
               {t("Назначить администратором подтверждённого пользователя")}{" "}
-              <strong>{edit.candidate.subject_id}</strong>?
+              <strong>{edit.candidate.display_name || edit.candidate.subject_id}</strong>?
+              {edit.candidate.display_name && <small style={{display:"block"}}>{edit.candidate.subject_id}</small>}
             </p>
           ) : (
             <>
@@ -899,6 +912,12 @@ export function Platform({
               {policyError ? <p role="alert">{t("Не удалось подтвердить текущие права. Обновите карточку.")}</p>
                 : !allowed ? <p role="status">{t("Обновляем данные…")}</p>
                 : !allowed.length && <p>{t("из перечисленных нет")}</p>}
+              {edit.op === "grant" && browseRights.every(r => allowed?.includes(r)) &&
+                <button type="button" className="at-link"
+                  aria-pressed={rights.length === browseRights.length && browseRights.every(r => rights.includes(r))}
+                  onClick={() => choose([...browseRights])}>
+                  {locale === "ru" ? "Только просмотр реестра и истории" : "Read only — registry and history"}
+                </button>}
               {Object.entries(labels).filter(([r]) => allowed?.includes(r) || rights.includes(r)).map(([r, label]) => (
                 <div key={r}>
                   <label>
@@ -985,7 +1004,25 @@ export function Platform({
             </button>
           )}
           {!admins.length && <p>{t("В реестре пока нет назначений.")}</p>}
-          {admins.map((a) => (
+          {(admins.length > 1 || staffQuery || adminStatus) && (
+            <section className="at-box stack-sm">
+              <label>{locale === "ru" ? "Поиск администратора по ID" : "Find administrator by ID"}
+                <input type="search" value={adminSearch} maxLength={128} autoComplete="off"
+                  style={{width:"100%",boxSizing:"border-box"}}
+                  onChange={e => searchAdmins(e.target.value)} />
+              </label>
+              <select value={adminStatus} onChange={e => filterAdmins(e.target.value)}
+                aria-label={locale === "ru" ? "Статус администратора" : "Administrator status"}>
+                <option value="">{locale === "ru" ? "Все статусы" : "All statuses"}</option>
+                {Object.entries(states).map(([value, label]) => <option value={value} key={value}>{t(label)}</option>)}
+              </select>
+              <small role="status">{locale === "ru" ? "Найдено" : "Found"} · {visibleAdmins.length} / {admins.length}</small>
+              {(adminSearch || adminStatus) && <button type="button" onClick={clearAdminFilters}>
+                {locale === "ru" ? "Сбросить фильтры" : "Clear filters"}
+              </button>}
+            </section>
+          )}
+          {visibleAdmins.map((a) => (
             <section className="at-box" key={a.subject_id}>
               <strong>{a.subject_id}</strong>
               <p>{t(states[a.status])}</p>

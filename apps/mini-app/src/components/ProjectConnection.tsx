@@ -230,6 +230,7 @@ export function ProjectConnection({ project, panelRef }: Props & { panelRef?: Re
               project.connection_assurance_unavailable,
             ])}
             openCommands={() => showCommands(true)}
+            returningToCommands={!!resumeCommand && group?.resource_id === choice}
             refresh={refresh}
           />
         </>
@@ -409,12 +410,14 @@ function ConnectionStep({
   snapshot,
   deviceOwner,
   openCommands,
+  returningToCommands,
   refresh,
 }: Props & {
   group?: ManagedResourceItem;
   snapshot: Snapshot;
   deviceOwner: string | null;
   openCommands: () => void;
+  returningToCommands: boolean;
   refresh: () => void;
 }) {
   const en = useI18n().locale === "en";
@@ -545,6 +548,22 @@ function ConnectionStep({
     version(group.version) && group.provider_chat_id && /^-[1-9]\d*$/.test(group.provider_chat_id)
       ? group.provider_chat_id : undefined;
   const activeCheck = !!activeChat && recheck;
+  const groupName = group?.name?.trim();
+  const knownCheck = activeCheck && binding && groupName &&
+    (phase === "input" || pending.current?.request.input.provider_chat_id === activeChat);
+  const checkIdentity = knownCheck && binding && (
+    <div style={{ overflowWrap: "anywhere" }}>
+      <p>{en ? "Project" : "Проект"} · <bdi>{project.name}</bdi></p>
+      <p>{en ? "Connected bot for group" : "Подключённый бот группы"} «<bdi>{groupName}</bdi>»</p>
+      <details>
+        <summary style={{ cursor: "pointer", paddingBlock: 12 }}>
+          {en ? "Bot and chat IDs" : "Идентификаторы бота и чата"}
+        </summary>
+        <div>{en ? "Bot" : "Бот"} · <bdi>{binding.bot_id}</bdi></div>
+        <div>{en ? "Chat" : "Чат"} · <bdi>{activeChat}</bdi></div>
+      </details>
+    </div>
+  );
   const checkAgain = activeChat && (
     <div className="stack-sm">
       <p>{en
@@ -563,11 +582,13 @@ function ConnectionStep({
             ? "Group connected. The last check confirmed administrator and invite permissions."
             : "Группа подключена. При последней проверке подтверждены права администратора и приглашения участников."}
         </p>
+        <button type="button" onClick={openCommands}>
+          {returningToCommands
+            ? (en ? "Back to group commands" : "Вернуться к командам группы")
+            : (en ? "Go to commands" : "Перейти к командам")}
+        </button>
         {checkAgain}
         {card}
-        <button onClick={openCommands}>
-          {en ? "Go to commands" : "Перейти к командам"}
-        </button>
       </>
     ) : verified ? (
       <p role="status">
@@ -969,7 +990,7 @@ function ConnectionStep({
         </button>}
       {phase === "input" && activeCheck && (
         <>
-          <p>{en ? "Bot" : "Бот"} {binding?.bot_id} · {en ? "Chat" : "Чат"} {activeChat}</p>
+          {checkIdentity || <p>{en ? "Bot" : "Бот"} {binding?.bot_id} · {en ? "Chat" : "Чат"} {activeChat}</p>}
           <button type="button" disabled={busy} style={secondary} onClick={() => setRecheck(false)}>
             {en ? "Back to connection" : "К подключению"}
           </button>
@@ -1126,19 +1147,20 @@ function ConnectionStep({
           </p>
         </div>
       )}
+      {phase === "sign" && checkIdentity}
       {phase === "sign" && (
         <p>
-          {en
+          {!knownCheck && (en
             ? `Project “${project.name}”, group “${group?.name ?? pending.current?.request.input.name}”.`
-            : `Проект «${project.name}», группа «${group?.name ?? pending.current?.request.input.name}».`}
-          {action === "resource.control.verify" && (
+            : `Проект «${project.name}», группа «${group?.name ?? pending.current?.request.input.name}».`)}
+          {!knownCheck && action === "resource.control.verify" && (
             <>
               {" "}
               {en ? "Chat" : "Чат"}{" "}
               {pending.current?.request.input.provider_chat_id}.
             </>
           )}
-          {binding && (
+          {!knownCheck && binding && (
             <>
               {" "}
               {en ? "Bot" : "Бот"} {binding.bot_id}.

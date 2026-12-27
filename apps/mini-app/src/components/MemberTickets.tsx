@@ -5,7 +5,8 @@ import type { SupportTicketWire } from "../api/portal";
 import { useSession } from "../state/sessionContext";
 
 type Props = { projectId: string; communityId: string; locale: "ru" | "en" };
-type Action = "list" | "read" | "create" | "reply";
+type Action = "list" | "read" | "create" | "reply" | "reopen";
+type MemberTicket = SupportTicketWire & { can_reopen?: boolean };
 const states: Record<string, [string, string]> = {
   OPEN: ["Открыто", "Open"],
   ASSIGNED: ["Назначен исполнитель", "Assigned"],
@@ -25,7 +26,7 @@ export function MemberTickets({ projectId, communityId, locale }: Props) {
 function Tickets({ projectId, communityId, locale, subject }: Props & { subject: string }) {
   const ru = locale === "ru";
   const [rows, setRows] = useState<SupportTicketWire[]>();
-  const [active, select] = useState<SupportTicketWire>();
+  const [active, select] = useState<MemberTicket>();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [draft, setDraft] = useState<{ id: string; text: string }>();
@@ -73,17 +74,20 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
         if (ticket.ticket_id !== id) throw Error();
         select(ticket);
         setRows(rows.map(row => row.ticket_id === id ? ticket : row));
-      } else if (action === "reply") {
-        if (!active || !rows || active.state === "CLOSED" || !reply.trim() ||
+      } else if (action === "reply" || action === "reopen") {
+        const reopen = action === "reopen";
+        if (!active || !rows || (active.state === "CLOSED") !== reopen ||
+            (reopen && active.can_reopen !== true) || !reply.trim() ||
             !Number.isSafeInteger(active.version) || active.version < 1) throw Error();
-        const input = { ticket_id: active.ticket_id, body: reply.trim(), visibility: "PUBLIC" };
+        const input = { ticket_id: active.ticket_id, body: reply.trim(), ...(!reopen && {visibility: "PUBLIC"}) };
         const content = JSON.stringify([input, active.version]);
         if (lastReply.current?.content !== content)
           lastReply.current = { content, key: newIdempotencyKey("member-reply") };
         const result = await call<{ ticket: SupportTicketWire }>(input, lastReply.current.key, active.version);
         if (signal.aborted) return;
         const ticket = own(result.ticket);
-        if (ticket.ticket_id !== active.ticket_id || ticket.version !== active.version + 1) throw Error();
+        if (ticket.ticket_id !== active.ticket_id || ticket.version !== active.version + 1 ||
+            (reopen && ticket.state !== "OPEN")) throw Error();
         select(ticket);
         setRows(rows.map(row => row.ticket_id === ticket.ticket_id ? ticket : row));
         setDraft(undefined);
@@ -108,7 +112,7 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
     } catch (err) {
       if (signal.aborted) return;
       const code = err instanceof Error ? err.message : "";
-      if (action === "reply" && code !== "401" && code !== "403") {
+      if ((action === "reply" || action === "reopen") && code !== "401" && code !== "403") {
         fail(ru ? "Отправка не подтверждена. Обновите обращение и проверьте переписку."
           : "Message unconfirmed. Refresh the ticket and check the conversation.");
         return;
@@ -163,16 +167,26 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
         <strong>{m.author_subject_id === subject ? (ru ? "Вы" : "You") : (ru ? "Поддержка" : "Support")}</strong>
         <p style={{ whiteSpace: "pre-wrap" }}>{m.body}</p>
       </article>)}
-      {active.state !== "CLOSED" && <form className="stack-sm" onSubmit={e => {
+      {active.state === "CLOSED" && active.resolution_note && <article>
+        <strong>{ru ? "Итог обращения" : "Resolution"}</strong>
+        <p style={{whiteSpace:"pre-wrap"}}>{active.resolution_note}</p>
+      </article>}
+      {active.state === "CLOSED" && <small>{active.can_reopen === true
+        ? (ru ? "В течение 7 дней после закрытия можно продолжить переписку." : "You can reopen this ticket within 7 days of closure.")
+        : (ru ? "Если вопрос остался, создайте новое обращение." : "If you still need help, open a new ticket.")}</small>}
+      {(active.state !== "CLOSED" || active.can_reopen === true) && <form className="stack-sm" onSubmit={e => {
         e.preventDefault();
-        void run("reply");
+        void run(active.state === "CLOSED" ? "reopen" : "reply");
       }}>
-        <label>{ru ? "Уточнение для поддержки" : "Follow up with support"}
+        <label>{active.state === "CLOSED" ? (ru ? "Что осталось нерешённым?" : "What is still unresolved?")
+          : (ru ? "Уточнение для поддержки" : "Follow up with support")}
           <textarea style={{ width: "100%", boxSizing: "border-box" }} rows={3}
             required maxLength={2048} disabled={busy} value={reply}
             onChange={e => setDraft({ id: active.ticket_id, text: e.currentTarget.value })} />
         </label>
-        <button disabled={busy || !reply.trim()}>{ru ? "Отправить уточнение" : "Send follow-up"}</button>
+        <button disabled={busy || !reply.trim()}>{active.state === "CLOSED"
+          ? (ru ? "Открыть снова и отправить" : "Reopen and send")
+          : (ru ? "Отправить уточнение" : "Send follow-up")}</button>
       </form>}
       <button type="button" disabled={busy} onClick={() => void run("read", active.ticket_id)}>
         {ru ? "Обновить обращение" : "Refresh ticket"}

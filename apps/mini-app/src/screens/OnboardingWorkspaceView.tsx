@@ -1,3 +1,4 @@
+import { ftRequest } from "../api/ftRequest";
 import { ApplicationSourceControls, type SourceControls } from "./ApplicationSourceControls";
 import {
   useCallback,
@@ -898,6 +899,7 @@ type ApplicationDecision = {
   version: number;
   state: AccessRequestState;
   can_decide: boolean;
+  can_check_membership?: boolean;
   reason: string | null;
   history: { seq: number; state: AccessRequestState; reason: string; at: string; override: boolean }[];
 };
@@ -952,6 +954,53 @@ function AcquisitionSource({ card, en }: { card: ApplicationCard; en: boolean })
           : "Источник по данным системы отличается от ответа заявителя."}</p>
       )}
     </section>
+  );
+}
+
+function MembershipCheck({ project_id, submission_id, decision, en, busy }: {
+  project_id: string;
+  submission_id: string;
+  decision: ApplicationDecision;
+  en: boolean;
+  busy: boolean;
+}) {
+  const pending = useRef<AbortController | null>(null);
+  const [status, setStatus] = useState<"CHECKING" | "PRESENT" | "ABSENT" | "UNAVAILABLE">();
+  useLayoutEffect(() => () => pending.current?.abort(), []);
+
+  async function check() {
+    if (busy || pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    const { signal } = controller;
+    setStatus("CHECKING");
+    try {
+      const result = await ftRequest<{ status: "PRESENT" | "ABSENT" }>("commands", {
+        op: "check_applicant_membership", project_id, submission_id, expected_version: decision.version,
+      }, signal);
+      if (!signal.aborted) setStatus(result.status === "PRESENT" || result.status === "ABSENT"
+        ? result.status : "UNAVAILABLE");
+    } catch {
+      if (!signal.aborted) setStatus("UNAVAILABLE");
+    } finally {
+      pending.current = null;
+    }
+  }
+
+  const message = status && {
+    CHECKING: en ? "Checking membership…" : "Проверяем вступление…",
+    PRESENT: en ? "The applicant is in the group." : "Заявитель состоит в группе.",
+    ABSENT: en ? "The applicant is not in the group." : "Заявитель не состоит в группе.",
+    UNAVAILABLE: en ? "Unable to verify. Refresh the bot permissions in the project and try again."
+      : "Не удалось проверить вступление. В проекте повторно проверьте права бота и вернитесь к заявке.",
+  }[status];
+  return (
+    <div>
+      <button type="button" disabled={busy || status === "CHECKING"} onClick={() => void check()}>
+        {en ? "Check membership" : "Проверить вступление"}
+      </button>
+      <p role="status">{message}</p>
+    </div>
   );
 }
 
@@ -1091,6 +1140,10 @@ function ApplicationReview({ tenant, community, en }: {
         {card.decision ? (
           <DecisionPanel data={card.decision} own={card.own === true} canDecide={canDecide} en={en} busy={busy} decide={decide} />
         ) : <p>{en ? "No accessible decision record." : "Нет доступной записи о решении."}</p>}
+        {card.decision?.state === "APPROVED" && card.decision.can_check_membership === true && (
+          <MembershipCheck key={JSON.stringify([card.id, card.decision.request_id, card.decision.version])}
+            project_id={tenant} submission_id={card.id} decision={card.decision} en={en} busy={busy} />
+        )}
       </article>}
     </section>
   );

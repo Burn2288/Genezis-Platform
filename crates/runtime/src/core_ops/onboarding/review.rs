@@ -205,6 +205,88 @@ fn project(
 #[cfg(test)]
 mod tests;
 
+/// Resolve only the approved applicant visible to the original owner.
+/// The caller authenticates the session and resolves the active credential.
+pub(crate) fn approved_group_member(
+    state: &MfaState,
+    owner: &str,
+    project: &str,
+    submission: &str,
+    version: u64,
+    now: i64,
+) -> Option<(String, u64)> {
+    let team = state.project_team.projects.get(project)?;
+    if !ft_projects::is_personal_project(state, project)
+        || team.ownership_epoch != 1
+        || team.candidate_owner_subject_id != owner
+        || !ft_projects::editor_allowed(state, owner, project, now)
+    {
+        return None;
+    }
+    ft_projects::verify_personal(state, owner, project, &team.audience, now).ok()?;
+
+    let ob = &state.onboarding;
+    let sub = ob.submissions.get(submission)?;
+    let cid = &sub.community_id;
+    if sub.submission_id != submission
+        || sub.tenant_id != project
+        || sub.subject_id == owner
+        || sub.state != SubmissionState::Submitted
+        || sub.submitted_at_secs? > now
+        || !is_valid_opaque_id(cid)
+        || is_submission_hidden_by_privacy(ob, &state.privacy, submission)
+        // Like decision_detail, this requires the linked queue card. It does
+        // not inspect or disclose any private answer from the form.
+        || !has_capability(ob, owner, project, cid, OnboardingCapability::FormPublish)
+    {
+        return None;
+    }
+    let queue = &state.access_queue;
+    let request = linked_join(queue, sub)?;
+    if request.state != AccessRequestState::Approved
+        || request.version != version
+        || !authz::has_access_capability(
+            &state.authority, queue, project, owner, AccessCapability::AccessRead, now,
+        )
+        || !authz::can_view_request_detail(&state.authority, queue, request, owner, now)
+    {
+        return None;
+    }
+    let uid = sub.subject_id.strip_prefix("subj-tg-")?.parse::<u64>().ok()?;
+    if uid == 0 || crate::core_ops::telegram_auth::telegram_subject_id(uid) != sub.subject_id {
+        return None;
+    }
+
+    let id = &request.resource_id;
+    let record = state.byob.resources.records.get(id)?;
+    let target = &record.target;
+    let binding = state.byob.bindings.get(&target.binding_id)?;
+    if target.project_id != project
+        || target.resource_id != *id
+        || target.binding_id != binding.id
+        || target.binding_version != binding.version
+        || target.binding_epoch != binding.epoch
+        || target.bot_id != binding.bot_id
+        || record.audience != team.audience
+        || !record.rights.is_administrator
+    {
+        return None;
+    }
+    let pin = crate::event_inbox::shared::IngressCoordinates {
+        bot_id: binding.bot_id.clone(),
+        project_id: project.to_owned(),
+        binding_id: binding.id.clone(),
+        binding_version: binding.version,
+        binding_epoch: binding.epoch,
+        credential_epoch: binding.credential_epoch,
+        custody_receipt_id: binding.custody_receipt_id.clone(),
+        resource_id: id.clone(),
+        resource_version: record.version,
+        provider_chat_id: record.provider_chat_id.clone(),
+    };
+    (super::live_scope::primary(state, &pin)? == *cid).then(|| (id.clone(), uid))
+}
+
 // CR-07 acts on the linked join request, never on the submission version.
 // Do not guess a target if the durable link is ambiguous.
 fn decision_detail(
@@ -245,6 +327,9 @@ fn decision_detail(
         .collect();
     Some(json!({
         "request_id": r.id, "version": r.version, "state": r.state.as_str(),
+        "can_check_membership": approved_group_member(
+            state, ctx.subject_id, &sub.tenant_id, &sub.submission_id, r.version, ctx.now_secs,
+        ).is_some(),
         "can_decide": can_decide, "history": history, "reason": r.decision_reason,
     }))
 }
@@ -377,6 +462,7 @@ fn join_status(state: &MfaState, subject: &str, now: i64, id: &str) -> Option<Va
         "state": request.state.as_str(),
         "reason": if request.state == AccessRequestState::Declined {request.decision_reason.as_deref()} else {None},
         "operation": operation,
+        "group_check": state.ft_projects.group_check(state, request, now),
         "observation": entry_bridge::observe_telegram_presence(&state.entry,&request.tenant_id,&request.resource_id,subject),
     }))
 }

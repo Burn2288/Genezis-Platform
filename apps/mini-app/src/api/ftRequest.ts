@@ -3,6 +3,12 @@ import { getCsrfToken } from "./client";
 
 export class ExternalEffectsDisabled extends Error {}
 
+export class OnceQueueConflict extends Error {
+  constructor(readonly code: "FT_ONCE_OTHER_UPDATE" | "FT_ONCE_NOT_FOUND") {
+    super("409");
+  }
+}
+
 export async function ftRequest<T>(
   endpoint: "projects" | "commands" | "connection",
   command: object,
@@ -33,13 +39,16 @@ export async function ftRequest<T>(
       body: JSON.stringify(command),
     });
     if (
-      response.status === 403 &&
+      (response.status === 403 || response.status === 409) &&
       endpoint === "commands" &&
       "op" in command &&
       command.op === "poll_membership_event"
     ) {
       const body = await response.json().catch(() => null);
-      if (body?.code === "EXTERNAL_EFFECTS_DISABLED")
+      if (response.status === 409 &&
+          (body?.code === "FT_ONCE_OTHER_UPDATE" || body?.code === "FT_ONCE_NOT_FOUND"))
+        throw new OnceQueueConflict(body.code);
+      if (response.status === 403 && body?.code === "EXTERNAL_EFFECTS_DISABLED")
         throw new ExternalEffectsDisabled("403");
     }
     if (!response.ok) throw new Error(String(response.status));
