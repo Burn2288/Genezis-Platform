@@ -1,0 +1,688 @@
+[
+  {
+    "id": "F-15.01",
+    "status": "WIRED",
+    "path": "/app/community",
+    "handler": "CommunityPage.readCommunityHome",
+    "result": "Загружена страница выбранного проекта."
+  },
+  {
+    "id": "F-15.02",
+    "status": "WIRED",
+    "path": "/app/community",
+    "handler": "CommunityEditor.personalProjects",
+    "result": "Локально проверена отправка названия и описания с expected_version."
+  },
+  {
+    "id": "F-15.03",
+    "status": "WIRED",
+    "path": "/app/community",
+    "handler": "CommunityText.parseFormText",
+    "result": "Правила видны в представлении сообщества."
+  },
+  {
+    "id": "F-15.04",
+    "status": "WIRED",
+    "path": "/app/community",
+    "handler": "CommunityText",
+    "result": "Приветствие отображается при просмотре анкеты."
+  },
+  {
+    "id": "F-15.05",
+    "status": "WIRED",
+    "path": "/app/community",
+    "handler": "CommunityPage.refresh",
+    "result": "Проверено открытие предпросмотра."
+  },
+  {
+    "id": "F-15.06",
+    "status": "WIRED",
+    "path": "/app/community",
+    "handler": "FormVersionsPreviewPanel.publishFormVersion",
+    "result": "В локальном сценарии подтверждена публикация версии анкеты сообщества."
+  },
+  {
+    "id": "F-15.07",
+    "status": "PARTIAL",
+    "path": "/app/community",
+    "handler": "CommunityEntryPolicy/EntryModeSettings.save",
+    "result": "Проверены STRICT и блокировка при недостаточных правах. Сохранение с подтверждением устройства не проверено."
+  },
+  {
+    "id": "F-15.08",
+    "status": "PARTIAL",
+    "path": "/app/community",
+    "handler": "CommunityEntryPolicy/EntryModeSettings.save",
+    "result": "Проверено отображение FLEXIBLE. Нужна проверка подписанного переключения режима."
+  },
+  {
+    "id": "F-15.09",
+    "status": "WIRED",
+    "path": "/app/community",
+    "handler": "CommunityEntryPolicy",
+    "result": "Отображён срок оформления в семь дней."
+  },
+  {
+    "id": "F-15.10",
+    "status": "WIRED",
+    "path": "/app/entry-control",
+    "handler": "ManagedEntry.scheduleReminder",
+    "result": "Для ожидающего участника отправлено SCHEDULE_REMINDER."
+  },
+  {
+    "id": "F-15.11",
+    "status": "PARTIAL",
+    "path": "/app/queue",
+    "handler": "DecisionQueueView.listAccessRequests",
+    "result": "Решения в карточке проверены. Фильтр ручного рассмотрения в общей очереди не проверен."
+  },
+  {
+    "id": "F-15.12",
+    "status": "WIRED",
+    "path": "/app/entry-control",
+    "handler": "ManagedEntry.evaluateReminders",
+    "result": "Для просроченного оформления проверено EVALUATE_REMINDERS."
+  },
+  {
+    "id": "F-15.13",
+    "status": "WIRED",
+    "path": "/app/entry-control",
+    "handler": "EntryModeSettings.observation",
+    "result": "Проверена реакция на недостаточные права и неопределённое состояние Telegram."
+  },
+  {
+    "id": "F-15.14",
+    "status": "WIRED",
+    "path": "/app/community → Моя анкета",
+    "handler": "CommunityPage.application",
+    "result": "Проверен доступ к анкете и статусу без перехода в Telegram."
+  },
+  {
+    "id": "F-16.01",
+    "status": "WIRED",
+    "path": "/app/forms",
+    "handler": "FormEditorPanel.saveFormDraft",
+    "result": "Локально проверено создание черновика анкеты."
+  },
+  {
+    "id": "F-16.02",
+    "status": "WIRED",
+    "path": "/app/forms",
+    "handler": "FormEditorPanel.handleSaveSubmit",
+    "result": "Проверена правка предусмотренных вопросов RU и EN."
+  },
+  {
+    "id": "F-16.03",
+    "status": "WIRED",
+    "path": "/app/forms",
+    "handler": "FormEditorPanel.updateChoice",
+    "result": "Проверено добавление варианта ответа."
+  },
+  {
+    "id": "F-16.04",
+    "status": "WIRED",
+    "path": "/app/forms",
+    "handler": "FormEditorPanel.handleSaveSubmit",
+    "result": "Пустой обязательный вопрос блокирует сохранение."
+  },
+  {
+    "id": "F-16.05",
+    "status": "WIRED",
+    "path": "/app/forms",
+    "handler": "FormEditorPanel.moveChoice",
+    "result": "Проверено перемещение варианта вверх."
+  },
+  {
+    "id": "F-16.06",
+    "status": "WIRED",
+    "path": "/app/forms",
+    "handler": "FormVersionsPreviewPanel.archiveOnly",
+    "result": "Фильтр RETIRED выделяет заменённые версии."
+  },
+  {
+    "id": "F-16.07",
+    "status": "WIRED",
+    "path": "/app/forms",
+    "handler": "S4DraftPreview",
+    "result": "Проверены RU, EN, другой ответ и согласие с правилами без отправки."
+  },
+  {
+    "id": "F-16.08",
+    "status": "WIRED",
+    "path": "/app/forms",
+    "handler": "FormEditorPanel.saveFormDraft",
+    "result": "Сохранение черновика отделено от публикации."
+  },
+  {
+    "id": "F-16.09",
+    "status": "WIRED",
+    "path": "/app/forms",
+    "handler": "FormVersionsPreviewPanel.publishFormVersion",
+    "result": "Проверено подтверждение публикации с имитацией устройства."
+  },
+  {
+    "id": "F-16.10",
+    "status": "WIRED",
+    "path": "/app/forms",
+    "handler": "FormVersionsPreviewPanel.listFormVersions",
+    "result": "Проверены история и выбор архивной версии."
+  },
+  {
+    "id": "F-16.11",
+    "status": "WIRED",
+    "path": "/app/onboarding",
+    "handler": "PersonalApplication.startOnboarding",
+    "result": "Проверено заполнение анкеты участником."
+  },
+  {
+    "id": "F-16.12",
+    "status": "WIRED",
+    "path": "/app/onboarding",
+    "handler": "PersonalApplication.resumeOnboarding",
+    "result": "Восстановлены незавершённые ответы."
+  },
+  {
+    "id": "F-16.13",
+    "status": "WIRED",
+    "path": "/app/onboarding",
+    "handler": "PersonalApplication.save",
+    "result": "Проверен отказ при отсутствии обязательных данных."
+  },
+  {
+    "id": "F-16.14",
+    "status": "WIRED",
+    "path": "/app/onboarding",
+    "handler": "PersonalApplication.submitOnboardingSource",
+    "result": "Проверена отправка с исправленным источником."
+  },
+  {
+    "id": "F-16.15",
+    "status": "WIRED",
+    "path": "/app/community → Отправленные анкеты",
+    "handler": "ApplicationReview.readOnboardingProjection",
+    "result": "После смены версии доступны прежние ответы."
+  },
+  {
+    "id": "F-16.16",
+    "status": "WIRED",
+    "path": "/app/onboarding",
+    "handler": "PersonalApplication.saveOnboardingDraft",
+    "result": "Проверено сохранение и повторное открытие ответа."
+  },
+  {
+    "id": "F-17.01",
+    "status": "PARTIAL",
+    "path": "/app/queue",
+    "handler": "DecisionQueueView.readAccessProjection",
+    "result": "Проверена карточка отдельно. Полный переход из отправленных анкет к списку очереди не проверен."
+  },
+  {
+    "id": "F-17.02",
+    "status": "WIRED",
+    "path": "/app/queue",
+    "handler": "AccessRequestDetailCard",
+    "result": "Проверена карточка с правами решения и только для чтения."
+  },
+  {
+    "id": "F-17.03",
+    "status": "WIRED",
+    "path": "/app/community → Отправленные анкеты",
+    "handler": "ApplicationReview.readOnboardingProjection",
+    "result": "Проверено чтение ранее отправленных ответов."
+  },
+  {
+    "id": "F-17.04",
+    "status": "WIRED",
+    "path": "/app/community → Отправленные анкеты",
+    "handler": "AcquisitionSource",
+    "result": "Источник привлечения показан отдельно от ответа участника."
+  },
+  {
+    "id": "F-17.05",
+    "status": "WIRED",
+    "path": "/app/queue",
+    "handler": "AccessRequestDetailCard",
+    "result": "Проверено одобрение через CR-07."
+  },
+  {
+    "id": "F-17.06",
+    "status": "WIRED",
+    "path": "/app/queue",
+    "handler": "AccessRequestDetailCard",
+    "result": "Проверен отказ с причиной."
+  },
+  {
+    "id": "F-17.07",
+    "status": "WIRED",
+    "path": "/app/queue",
+    "handler": "AccessRequestDetailCard",
+    "result": "Отказ без причины недоступен."
+  },
+  {
+    "id": "F-17.08",
+    "status": "WIRED",
+    "path": "/app/queue",
+    "handler": "AccessRequestDetailCard",
+    "result": "Проверен вывод истории рассмотрения."
+  },
+  {
+    "id": "F-17.09",
+    "status": "WIRED",
+    "path": "/app/queue",
+    "handler": "AccessRequestDetailCard",
+    "result": "Проверен пересмотр владельцем и обновление устаревшей карточки."
+  },
+  {
+    "id": "F-17.10",
+    "status": "WIRED",
+    "path": "/app/spaces",
+    "handler": "MembershipCheck",
+    "result": "Проверен запрос check_applicant_membership и отбрасывание устаревшего ответа."
+  },
+  {
+    "id": "F-17.11",
+    "status": "WIRED",
+    "path": "/app/onboarding",
+    "handler": "JoinResult",
+    "result": "Проверено отображение отказа и одобрения при неизвестном членстве."
+  },
+  {
+    "id": "F-18.01",
+    "status": "WIRED",
+    "path": "Проект → Боты и группы → Управление → Оформление участников",
+    "handler": "PersonalMigrationView",
+    "result": "В локальном сценарии выбрана тестовая группа."
+  },
+  {
+    "id": "F-18.02",
+    "status": "WIRED",
+    "path": "Проект → Боты и группы → Управление → Оформление участников",
+    "handler": "GroupCoverage.checkedCoverage",
+    "result": "Проверено отображение доступного охвата."
+  },
+  {
+    "id": "F-18.03",
+    "status": "WIRED",
+    "path": "Проект → Боты и группы → Управление → Оформление участников",
+    "handler": "PlanPreview.previewMigrationPlan",
+    "result": "Проверена подготовка и фиксация плана COMMIT."
+  },
+  {
+    "id": "F-18.04",
+    "status": "WIRED",
+    "path": "Проект → Боты и группы → Управление → Оформление участников",
+    "handler": "PlanPreview",
+    "result": "Проверен просмотр последствий до активации."
+  },
+  {
+    "id": "F-18.05",
+    "status": "WIRED",
+    "path": "Проект → Боты и группы → Управление → Оформление участников",
+    "handler": "transitionMigration",
+    "result": "Проверена команда ACTIVATE на локальных данных с имитацией подтверждения."
+  },
+  {
+    "id": "F-18.06",
+    "status": "WIRED",
+    "path": "Проект → Боты и группы → Управление → Оформление участников",
+    "handler": "PlanStatus",
+    "result": "Прогресс прочитан из подтверждённого состояния плана."
+  },
+  {
+    "id": "F-18.07",
+    "status": "WIRED",
+    "path": "Проект → Боты и группы → Управление → Оформление участников",
+    "handler": "transitionMigration",
+    "result": "Проверена команда PAUSE."
+  },
+  {
+    "id": "F-18.08",
+    "status": "WIRED",
+    "path": "Проект → Боты и группы → Управление → Оформление участников",
+    "handler": "transitionMigration",
+    "result": "Проверена команда RESUME."
+  },
+  {
+    "id": "F-18.09",
+    "status": "WIRED",
+    "path": "Проект → Боты и группы → Управление → Оформление участников",
+    "handler": "transitionMigration",
+    "result": "Проверена команда CANCEL."
+  },
+  {
+    "id": "F-18.10",
+    "status": "PARTIAL",
+    "path": "Проект → Боты и группы → Управление → Оформление участников",
+    "handler": "PlanStatus",
+    "result": "Проверена отмена. Требуется сверка итоговых данных завершённого плана COMPLETED с фактическим результатом."
+  },
+  {
+    "id": "F-22.01",
+    "status": "WIRED",
+    "path": "/app/participants",
+    "handler": "Directory.readParticipants",
+    "result": "Локально проверен список участников проекта."
+  },
+  {
+    "id": "F-22.02",
+    "status": "WIRED",
+    "path": "/app/participants",
+    "handler": "Directory",
+    "result": "Проверена фильтрация списка по поисковому запросу."
+  },
+  {
+    "id": "F-22.03",
+    "status": "WIRED",
+    "path": "/app/participants",
+    "handler": "ParticipantDetails",
+    "result": "Проверено раскрытие карточки выбранного участника."
+  },
+  {
+    "id": "F-22.04",
+    "status": "WIRED",
+    "path": "/app/participants",
+    "handler": "ParticipantDetails",
+    "result": "Проверено отображение статуса оформления."
+  },
+  {
+    "id": "F-22.05",
+    "status": "WIRED",
+    "path": "/app/participants",
+    "handler": "ParticipantDetails",
+    "result": "Проверен источник участника."
+  },
+  {
+    "id": "F-22.06",
+    "status": "WIRED",
+    "path": "/app/participants",
+    "handler": "ParticipantDetails",
+    "result": "Проверены интересы в карточке."
+  },
+  {
+    "id": "F-22.07",
+    "status": "WIRED",
+    "path": "/app/participants",
+    "handler": "ParticipantDetails.participantSpaces",
+    "result": "Проверено отображение выданных доступов."
+  },
+  {
+    "id": "F-22.08",
+    "status": "PARTIAL",
+    "path": "/app/participants",
+    "handler": "ParticipantDetails",
+    "result": "Проверено сокрытие данных при отказе в доступе. Нужна проверка видимых ограничений для уполномоченной роли."
+  },
+  {
+    "id": "F-22.09",
+    "status": "WIRED",
+    "path": "/app/participants",
+    "handler": "ParticipantDetails",
+    "result": "Проверен список обращений участника."
+  },
+  {
+    "id": "F-22.10",
+    "status": "WIRED",
+    "path": "/app/participants",
+    "handler": "ParticipantDetails",
+    "result": "Проверено отображение истории участника."
+  },
+  {
+    "id": "F-22.11",
+    "status": "WIRED",
+    "path": "/app/spaces",
+    "handler": "InitialSpacesPolicyPanel.handleToggleSpace",
+    "result": "Проверены выбор пространства и состав передаваемой политики."
+  },
+  {
+    "id": "F-22.12",
+    "status": "WIRED",
+    "path": "/app/spaces",
+    "handler": "CreateInternalSpace",
+    "result": "Проверен запрос create_space."
+  },
+  {
+    "id": "F-22.13",
+    "status": "WIRED",
+    "path": "/app/spaces",
+    "handler": "requestAdditionalSpaceAccess",
+    "result": "Проверена отправка запроса дополнительного доступа."
+  },
+  {
+    "id": "F-22.14",
+    "status": "WIRED",
+    "path": "/app/spaces",
+    "handler": "cancelAccessRequest",
+    "result": "Проверена отмена своего запроса."
+  },
+  {
+    "id": "F-22.15",
+    "status": "WIRED",
+    "path": "/app/spaces",
+    "handler": "SpaceAssignments.grantSpaceAccess",
+    "result": "Локально проверены выдача и одобрение с обновлением данных."
+  },
+  {
+    "id": "F-22.16",
+    "status": "WIRED",
+    "path": "/app/spaces",
+    "handler": "SpaceAssignments.decideAccessRequest",
+    "result": "Проверен отказ с причиной."
+  },
+  {
+    "id": "F-22.17",
+    "status": "WIRED",
+    "path": "/app/spaces",
+    "handler": "SpaceAssignments.revokeSpaceAccess",
+    "result": "Проверен отзыв выбранного назначения."
+  },
+  {
+    "id": "F-22.18",
+    "status": "PARTIAL",
+    "path": "/app/spaces",
+    "handler": "SpaceAssignments.expireSpaceAccess",
+    "result": "Проверено ручное завершение. Не подтверждено автоматическое ограничение по сроку тарифа."
+  },
+  {
+    "id": "F-22.19",
+    "status": "WIRED",
+    "path": "/app/spaces",
+    "handler": "SpaceAssignments",
+    "result": "Проверено чтение действующих назначений после изменений."
+  },
+  {
+    "id": "F-22.20",
+    "status": "WIRED",
+    "path": "/app/spaces",
+    "handler": "saveSpaceInterests",
+    "result": "Проверено изменение интересов участника."
+  },
+  {
+    "id": "F-22.21",
+    "status": "PARTIAL",
+    "path": "/app/spaces",
+    "handler": "InitialSpacesPolicyPanel.publishInitialSpacesPolicy",
+    "result": "Проверен выбор. Требуются подтверждение устройства и чтение опубликованной версии политики."
+  },
+  {
+    "id": "F-24.01",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "SupportWorkspace.createSupportTicket",
+    "result": "Проверены создание жалобы и чтение истории обращений."
+  },
+  {
+    "id": "F-24.02",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "ProjectQueue",
+    "result": "Проверена очередь проекта через CR-11.ticket.list.v1."
+  },
+  {
+    "id": "F-24.03",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "assignSupportTicket",
+    "result": "Проверена смена исполнителя."
+  },
+  {
+    "id": "F-24.04",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "replySupportTicket",
+    "result": "Проверен публичный ответ."
+  },
+  {
+    "id": "F-24.05",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "replySupportTicket",
+    "result": "Внутренняя заметка скрыта от участника."
+  },
+  {
+    "id": "F-24.06",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "escalateSupportTicket",
+    "result": "Проверена эскалация обращения."
+  },
+  {
+    "id": "F-24.07",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "SupportWorkspace",
+    "result": "Проверена публичная история переписки."
+  },
+  {
+    "id": "F-24.08",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "closeSupportTicket",
+    "result": "Проверено закрытие обращения."
+  },
+  {
+    "id": "F-24.09",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "reopenSupportTicket",
+    "result": "Проверено повторное открытие."
+  },
+  {
+    "id": "F-24.10",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "createSupportTicket",
+    "result": "Проверена отправка жалобы COMPLAINT."
+  },
+  {
+    "id": "F-24.11",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "createSupportTicket",
+    "result": "Проверена подача APPEAL и защита от дублирования."
+  },
+  {
+    "id": "F-24.12",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "SupportSchedule.save",
+    "result": "Проверены запись и повторное чтение графика."
+  },
+  {
+    "id": "F-24.13",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "HoursEditor",
+    "result": "Проверен часовой пояс в запросе графика."
+  },
+  {
+    "id": "F-24.14",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "getSupportAvailability",
+    "result": "Проверены нерабочее время и ошибка получения графика."
+  },
+  {
+    "id": "F-24.15",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "ProjectQueue",
+    "result": "Проверены выбор кандидата и пустой список."
+  },
+  {
+    "id": "F-24.16",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "assignSupportTicket",
+    "result": "Проверено назначение на себя."
+  },
+  {
+    "id": "F-24.17",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "reviewSupportAppeal",
+    "result": "Проверено сохранение решения по апелляции."
+  },
+  {
+    "id": "F-24.18",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "linkTicketDiagnostic",
+    "result": "Проверена привязка диагностики и защита от повтора."
+  },
+  {
+    "id": "F-25.01",
+    "status": "WIRED",
+    "path": "/app/community",
+    "handler": "CommunityPage",
+    "result": "Проверено открытие приглашения и несовпадение группы."
+  },
+  {
+    "id": "F-25.02",
+    "status": "WIRED",
+    "path": "/app/community",
+    "handler": "CommunityText",
+    "result": "Проверены сведения о сообществе и правила."
+  },
+  {
+    "id": "F-25.05",
+    "status": "WIRED",
+    "path": "/app/spaces",
+    "handler": "saveSpaceInterests",
+    "result": "Проверен выбор интересов участником."
+  },
+  {
+    "id": "F-25.08",
+    "status": "WIRED",
+    "path": "/app/onboarding",
+    "handler": "JoinResult",
+    "result": "Проверены решение и причина отказа."
+  },
+  {
+    "id": "F-25.09",
+    "status": "PARTIAL",
+    "path": "/app/community",
+    "handler": "MemberGroupEntry.enter",
+    "result": "Проверены сведения о доступе и запасной переход в пространства. Открытие доступной группы через Telegram не подтверждено."
+  },
+  {
+    "id": "F-25.10",
+    "status": "WIRED",
+    "path": "/app/spaces",
+    "handler": "SpacesView.visibleSpaces",
+    "result": "Проверено отображение доступных пространств."
+  },
+  {
+    "id": "F-25.12",
+    "status": "WIRED",
+    "path": "/app/spaces",
+    "handler": "OwnRestrictions.matches",
+    "result": "Проверены собственные ограничения и сокрытие чужих."
+  },
+  {
+    "id": "F-25.15",
+    "status": "WIRED",
+    "path": "/app/support",
+    "handler": "SupportView.appealDecision",
+    "result": "Проверено отображение решения по апелляции в своей истории."
+  }
+]
