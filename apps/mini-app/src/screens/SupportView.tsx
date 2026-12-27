@@ -1,3 +1,4 @@
+import { R3Title } from "../components/R3";
 import "../components/s4.css";
 /**
  * DEV-36 S3 Support Tickets, Appeals & OP Escalation Workspace (`/app/support`).
@@ -1482,7 +1483,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
           marginInline: "auto",
         }}
       >
-        <h1>{text.support}</h1>
+        {props.communityId ? <R3Title title={text.support} help={locale === "ru" ? "Здесь обращения в команду выбранного сообщества. Внутренние заметки видит только команда." : "These tickets go to the selected community. Internal notes are visible only to its team."} /> : <h1>{text.support}</h1>}
         {props.projectName && <p style={{ overflowWrap: "anywhere" }}>{props.projectName}</p>}
         {projectQueue}
         <section className="at-box">

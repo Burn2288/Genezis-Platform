@@ -1,3 +1,4 @@
+import { R3Title } from "../components/R3";
 import "../components/s4.css";
 /**
  * DEV-31 S3 Spaces & Access Workspace (`/app/spaces`).
@@ -573,9 +574,7 @@ function ScopedSpaces({
       <header className="card stack-sm" style={{ minWidth: 0, boxSizing: "border-box" }}>
         <div className="row-between row-wrap" style={{ gap: "10px", minWidth: 0 }}>
           <div className="stack-xs" style={{ minWidth: 0 }}>
-            <h1 style={{ margin: 0, fontSize: "1.25rem", overflowWrap: "anywhere" }}>
-              {copy.title}
-            </h1>
+            <R3Title title={copy.title} help={locale === "ru" ? "Проверьте статус доступа перед подачей заявки. Доступ в проекте и участие в группе учитываются отдельно." : "Check access before requesting it. Project access and group membership are tracked separately."} />
             <p className="text-sm text-muted" style={{ margin: 0 }}>
               {copy.subtitle}
             </p>

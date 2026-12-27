@@ -1,3 +1,4 @@
+import { R3Title } from "../components/R3";
 import "../components/s4.css";
 /**
  * DEV-30 S3 Access Decision Queue Workspace (`/app/queue`).
@@ -354,9 +355,9 @@ export function DecisionQueueView({
       <header className="card stack-sm" style={{ minWidth: 0, boxSizing: "border-box" }}>
         <div className="row-between row-wrap" style={{ gap: "10px", minWidth: 0 }}>
           <div className="stack-xs" style={{ minWidth: 0 }}>
-            <h1 style={{ margin: 0, fontSize: "1.25rem", overflowWrap: "anywhere" }}>
+            {session.operatorUI ? <R3Title title={locale === "ru" ? "Заявки на вступление" : copy.title} help={locale === "ru" ? "Откройте карточку, проверьте ответы и доступные решения. После решения обновите статус допуска." : "Open a request to review answers and available decisions. Check admission after deciding."} /> : <h1 style={{ margin: 0, fontSize: "1.25rem", overflowWrap: "anywhere" }}>
               {session.operatorUI && locale === "ru" ? "Заявки на вступление" : copy.title}
-            </h1>
+            </h1>}
             {phase !== "FORBIDDEN" && !(owner && readOnly) && <p className="text-sm text-muted" style={{ margin: 0 }}>
               {session.operatorUI && locale === "ru" ? "Выберите заявку, чтобы посмотреть анкету и принять решение." : copy.subtitle}
             </p>}
