@@ -1,0 +1,492 @@
+[
+  {
+    "id": "F-11.01",
+    "status": "WIRED",
+    "path": "Проекты → Создать проект",
+    "handler": "PersonalProjects / FT.projects create",
+    "result": "draft 360/430 — создан и повторно открыт отдельный STAGED"
+  },
+  {
+    "id": "F-11.02",
+    "status": "WIRED",
+    "path": "Проекты → Карточка → Редактировать",
+    "handler": "PersonalProjectCard → PersonalProjects edit",
+    "result": "check — изменённое имя передано с версией проекта"
+  },
+  {
+    "id": "F-11.03",
+    "status": "WIRED",
+    "path": "Проекты → Карточка → Редактировать",
+    "handler": "PersonalProjectCard → PersonalProjects edit",
+    "result": "check — передано новое описание"
+  },
+  {
+    "id": "F-11.04",
+    "status": "WIRED",
+    "path": "Проекты → Карточка → Сохранить",
+    "handler": "PersonalProjects edit",
+    "result": "check — оба поля и expected_version в одном вызове"
+  },
+  {
+    "id": "F-11.05",
+    "status": "WIRED",
+    "path": "Проекты → Поиск → Карточка",
+    "handler": "PersonalProjects projectRow",
+    "result": "search 360/430 — фильтр, пустой результат, открытие выбранного проекта"
+  },
+  {
+    "id": "F-11.06",
+    "status": "WIRED",
+    "path": "Проекты → Все проекты → Выбрать",
+    "handler": "PersonalProjects switch → activate",
+    "result": "search — переключение через черновик с возвратом на шаг группы"
+  },
+  {
+    "id": "F-11.07",
+    "status": "WIRED",
+    "path": "Проекты → Создать проект → Список",
+    "handler": "PersonalProjects create",
+    "result": "draft — только create и switch, без активации"
+  },
+  {
+    "id": "F-11.08",
+    "status": "WIRED",
+    "path": "Проекты → Управление → Назад",
+    "handler": "PersonalProjects / ProjectConnection",
+    "result": "search — восстановлено значение поля группы после возврата"
+  },
+  {
+    "id": "F-11.09",
+    "status": "WIRED",
+    "path": "Проекты → Команда → Вы → Права",
+    "handler": "TeamPersonal",
+    "result": "operator_team — видно действие «Смотреть команду»"
+  },
+  {
+    "id": "F-11.10",
+    "status": "WIRED",
+    "path": "Проекты → Настройки → Обзор",
+    "handler": "SetupView / ProjectsSetupPanel",
+    "result": "operator_setup — активный проект и подтверждённые права"
+  },
+  {
+    "id": "F-11.11",
+    "status": "WIRED",
+    "path": "Проекты → Карточка → Статистика",
+    "handler": "PersonalProjectCard",
+    "result": "events — 4 ресурса, 2 проблемы"
+  },
+  {
+    "id": "F-11.12",
+    "status": "WIRED",
+    "path": "Проекты → Карточка → Последние события",
+    "handler": "PersonalProjectCard recent_events",
+    "result": "events — открыты две записи с датами"
+  },
+  {
+    "id": "F-11.13",
+    "status": "WIRED",
+    "path": "Проекты → Статистика → Проблемные ресурсы",
+    "handler": "PersonalProjectCard connection",
+    "result": "events — разные причины и переход к подключению группы"
+  },
+  {
+    "id": "F-11.14",
+    "status": "WIRED",
+    "path": "Проекты → Настройки → Дополнительные настройки",
+    "handler": "SetupView",
+    "result": "compact — вкладки, другие настройки и возврат на 360/430"
+  },
+  {
+    "id": "F-12.01",
+    "status": "WIRED",
+    "path": "Проекты → Подключение → Токен → Инструкция",
+    "handler": "ProjectConnection",
+    "result": "act5 — подсказка /newbot и предупреждение о токене"
+  },
+  {
+    "id": "F-12.02",
+    "status": "WIRED",
+    "path": "Проекты → Подключение → Открыть @BotFather",
+    "handler": "ProjectConnection href",
+    "result": "act5 — проверены адрес и rel ссылки без внешнего запроса"
+  },
+  {
+    "id": "F-12.03",
+    "status": "WIRED",
+    "path": "Проекты → Подключение → Токен → Подтверждение",
+    "handler": "ProjectConnection custody.intake",
+    "result": "act5 — пароль, скрытие при подтверждении, нет записи в хранилищах"
+  },
+  {
+    "id": "F-12.04",
+    "status": "WIRED",
+    "path": "Проекты → Подключение → Проверить токен",
+    "handler": "ProjectConnection custody.intake",
+    "result": "act5 — просроченная квитанция не допускает подготовки, действующая допускает"
+  },
+  {
+    "id": "F-12.05",
+    "status": "WIRED",
+    "path": "Проекты → Подключение → Подготовить привязку",
+    "handler": "ProjectConnection binding.stage",
+    "result": "act5 — идентификатор из квитанции соответствует карточке"
+  },
+  {
+    "id": "F-12.06",
+    "status": "WIRED",
+    "path": "Проекты → Подключение → Проверить права",
+    "handler": "ProjectConnection resource.control.verify",
+    "result": "act5 — активация только после подтверждения прав"
+  },
+  {
+    "id": "F-12.07",
+    "status": "WIRED",
+    "path": "Проекты → Подключение → Активировать привязку",
+    "handler": "ProjectConnection binding.activate",
+    "result": "act5 — переход к командам после активации"
+  },
+  {
+    "id": "F-12.08",
+    "status": "WIRED",
+    "path": "Проекты → Подключение → Бот → Связанные ресурсы",
+    "handler": "ConnectedBotCard",
+    "result": "act5 — ID, активное состояние и время проверки"
+  },
+  {
+    "id": "F-12.09",
+    "status": "WIRED",
+    "path": "Проекты → Подключение → Обновить подключения",
+    "handler": "ProjectConnection / listBindings",
+    "result": "act5 — повторное чтение без токена меняет доступность команд"
+  },
+  {
+    "id": "F-12.10",
+    "status": "WIRED",
+    "path": "Проекты → Подключение → Заменить токен",
+    "handler": "BotLifecycle custody.intake → binding.rotate",
+    "result": "check — подтверждены приём и замена на устройстве с локальным адаптером"
+  },
+  {
+    "id": "F-12.11",
+    "status": "WIRED",
+    "path": "Проекты → Подключение → Отключить бота от группы",
+    "handler": "BotLifecycle → ResourceDisconnect binding.disconnect",
+    "result": "check — подтверждено отключение единственной привязки"
+  },
+  {
+    "id": "F-12.12",
+    "status": "WIRED",
+    "path": "Проекты → Подключение → Передача бота",
+    "handler": "BotTransfer",
+    "result": "operator_bot_transfer — предложение и принятие второй стороной"
+  },
+  {
+    "id": "F-12.13",
+    "status": "WIRED",
+    "path": "Проекты → Подключение → Бот → Связанные ресурсы",
+    "handler": "ConnectedBotCard",
+    "result": "act5 — группа и канал одного бота, исключены чужие и отключённые"
+  },
+  {
+    "id": "F-12.14",
+    "status": "WIRED",
+    "path": "Проекты → Подключение → Статус приёма → Проверить последний запрос",
+    "handler": "BotIntakeStatus custody.status",
+    "result": "receipt — статус, выпуск квитанции и срок по исходному запросу"
+  },
+  {
+    "id": "F-13.01",
+    "status": "WIRED",
+    "path": "Проекты → Настройки → Подключение → Зарегистрировать группу",
+    "handler": "ProjectConnection resource.register",
+    "result": "act5 — регистрация, проверка и активация группы"
+  },
+  {
+    "id": "F-13.02",
+    "status": "WIRED",
+    "path": "Проекты → Настройки → Подключение → Супергруппа",
+    "handler": "ProjectConnection / ConnectedBotCard",
+    "result": "super — после проверки видна супергруппа и доступен экран команд"
+  },
+  {
+    "id": "F-13.03",
+    "status": "WIRED",
+    "path": "Проекты → Настройки → Ресурсы → Добавить канал",
+    "handler": "SecondaryGroup resource.register → resource.control.verify",
+    "result": "channel — регистрация SECONDARY, проверка того же ID чата, карточка «Канал · Проверено» после ответа CHANNEL"
+  },
+  {
+    "id": "F-13.04",
+    "status": "WIRED",
+    "path": "Проекты → Настройки → Боты и группы → Связанные ресурсы",
+    "handler": "ConnectedBotCard / ResourceDirectory",
+    "result": "act5 — две связи в проекте, исключена посторонняя привязка"
+  },
+  {
+    "id": "F-13.05",
+    "status": "WIRED",
+    "path": "Проекты → Настройки → Подключение → Инструкция",
+    "handler": "ProjectConnection BotPermissionSummary",
+    "result": "act5 — показан шаг добавления администратора в Telegram"
+  },
+  {
+    "id": "F-13.06",
+    "status": "WIRED",
+    "path": "Проекты → Настройки → Группа → Проверить права",
+    "handler": "ProjectConnection resource.control.verify",
+    "result": "act5 — ответ по ID чата, подтверждён администратор"
+  },
+  {
+    "id": "F-13.07",
+    "status": "WIRED",
+    "path": "Проекты → Настройки → Группа → Права бота",
+    "handler": "ProjectConnection resource.control.verify",
+    "result": "act5 — проверены оба флага для выбранного чата"
+  },
+  {
+    "id": "F-13.08",
+    "status": "WIRED",
+    "path": "Проекты → Настройки → Группа → Недостающие права",
+    "handler": "ProjectConnection BotPermissionSummary",
+    "result": "act5 — отдельные отказы администратора и приглашения, неизвестные не считаются отказом"
+  },
+  {
+    "id": "F-13.09",
+    "status": "WIRED",
+    "path": "Проекты → Настройки → Группа → Проверить права ещё раз",
+    "handler": "ProjectConnection resource.control.verify",
+    "result": "act5 — новая проверка разрешает активацию"
+  },
+  {
+    "id": "F-13.10",
+    "status": "WIRED",
+    "path": "Проекты → Настройки → Боты и группы → Открыть ресурс → Изменить название",
+    "handler": "ResourceDirectory → SecondaryGroup resource.update",
+    "result": "compact и check — выбор группы и изменение с сохранением политики. Нет API наследования"
+  },
+  {
+    "id": "F-13.11",
+    "status": "WIRED",
+    "path": "Проекты → Настройки → Группа → Обновить подключения",
+    "handler": "ProjectConnection / ConnectedBotCard",
+    "result": "act5 — ожидание, активная связь, повторное чтение статуса"
+  },
+  {
+    "id": "F-13.12",
+    "status": "WIRED",
+    "path": "Проекты → Настройки → Группа → Отключить бота",
+    "handler": "ResourceDisconnect binding.disconnect",
+    "result": "check — отключение единственного ресурса. CR-01 не поддерживает частичное отключение общей привязки"
+  },
+  {
+    "id": "F-14.01",
+    "status": "WIRED",
+    "path": "Проекты → Команда → Участники",
+    "handler": "TeamPersonal / roster",
+    "result": "operator_team · видны участники и собственная роль"
+  },
+  {
+    "id": "F-14.02",
+    "status": "WIRED",
+    "path": "Проекты → Команда → Пригласить → Создать код",
+    "handler": "TeamPersonal / invite",
+    "result": "operator_team · после подтверждения создано приглашение"
+  },
+  {
+    "id": "F-14.03",
+    "status": "WIRED",
+    "path": "Проекты → Команда → Пригласить → Роль",
+    "handler": "TeamPersonal / role",
+    "result": "operator_team · проверены MEMBER и MODERATOR"
+  },
+  {
+    "id": "F-14.04",
+    "status": "WIRED",
+    "path": "Проекты → Команда → Пригласить → Область доступа",
+    "handler": "TeamPersonal / resource scope",
+    "result": "operator_team · выбор конкретной группы"
+  },
+  {
+    "id": "F-14.05",
+    "status": "WIRED",
+    "path": "Проекты → Команда → Пригласить → Права",
+    "handler": "TeamPersonal / capabilities",
+    "result": "operator_team · выбор разрешённых действий и счётчик"
+  },
+  {
+    "id": "F-14.06",
+    "status": "WIRED",
+    "path": "Проекты → Команда → Код приглашения → Принять",
+    "handler": "TeamPersonal / accept",
+    "result": "operator_team · принято действующее адресное приглашение"
+  },
+  {
+    "id": "F-14.07",
+    "status": "WIRED",
+    "path": "Проекты → Команда → Приглашения → Отменить",
+    "handler": "TeamPersonal / cancel",
+    "result": "operator_team · подтверждение отмены"
+  },
+  {
+    "id": "F-14.08",
+    "status": "WIRED",
+    "path": "Проекты → Команда → Участник → Сменить роль",
+    "handler": "TeamPersonal / revoke → invite",
+    "result": "operator_team · отзыв и новое приглашение"
+  },
+  {
+    "id": "F-14.09",
+    "status": "WIRED",
+    "path": "Проекты → Команда → Участник → Ограничить доступ",
+    "handler": "TeamPersonal / revoke → invite",
+    "result": "operator_team · новое приглашение с ограничением группы"
+  },
+  {
+    "id": "F-14.10",
+    "status": "WIRED",
+    "path": "Проекты → Команда → Участник → Отозвать доступ",
+    "handler": "TeamPersonal / revoke",
+    "result": "operator_team · после подтверждения участник исключён"
+  },
+  {
+    "id": "F-14.11",
+    "status": "WIRED",
+    "path": "Проекты → Команда → История",
+    "handler": "TeamPersonal / activity",
+    "result": "operator_team · отображение журнала действий"
+  },
+  {
+    "id": "F-14.12",
+    "status": "WIRED",
+    "path": "Проекты → Команда → Передать владение",
+    "handler": "TeamPersonal / OwnerTransfer",
+    "result": "operator_team · operator_project_transfer — создано предложение"
+  },
+  {
+    "id": "F-14.13",
+    "status": "WIRED",
+    "path": "Проекты → Команда → Принять передачу",
+    "handler": "TeamPersonal / OwnerTransfer",
+    "result": "operator_team · operator_project_transfer — независимое подтверждение и принятие"
+  },
+  {
+    "id": "F-23.01",
+    "status": "WIRED",
+    "path": "Анкеты → Редактор → Ответы → YouTube",
+    "handler": "FormEditorPanel sourceOptions",
+    "result": "forms — два языка, повторное добавление запрещено"
+  },
+  {
+    "id": "F-23.02",
+    "status": "WIRED",
+    "path": "Анкеты → Моя анкета → Источник",
+    "handler": "OnboardingWorkspaceView",
+    "result": "operator_onboarding и forms — готовый ответ, свободный ввод и настройка вариантов"
+  },
+  {
+    "id": "F-23.03",
+    "status": "WIRED",
+    "path": "Анкеты → Моя анкета → Сохранить черновик",
+    "handler": "OnboardingWorkspaceView",
+    "result": "operator_onboarding — сохранение и отправка выбранного ответа"
+  },
+  {
+    "id": "F-23.04",
+    "status": "WIRED",
+    "path": "Анкеты → Отправленная анкета → Приглашение",
+    "handler": "OnboardingWorkspaceView submitted-source",
+    "result": "operator_onboarding — наличие и отсутствие перехода без закрытых полей"
+  },
+  {
+    "id": "F-23.05",
+    "status": "WIRED",
+    "path": "Анкеты → Аналитика → Кампании",
+    "handler": "CommunityAnalytics readAnalyticsProjection",
+    "result": "community_analytics — связь по кампании и версии, скрытие малых групп"
+  },
+  {
+    "id": "F-23.06",
+    "status": "WIRED",
+    "path": "Анкеты → Аналитика → Первичное касание",
+    "handler": "CommunityAnalytics FIRST",
+    "result": "community_analytics — 5 человек"
+  },
+  {
+    "id": "F-23.07",
+    "status": "WIRED",
+    "path": "Анкеты → Аналитика → Повторный вход",
+    "handler": "CommunityAnalytics REENTRY",
+    "result": "community_analytics — 3 человека отдельно от FIRST"
+  },
+  {
+    "id": "F-23.08",
+    "status": "WIRED",
+    "path": "Анкеты → Моя анкета → Исправить источник",
+    "handler": "ApplicationSourceControls",
+    "result": "operator_onboarding — сохранено уточнение"
+  },
+  {
+    "id": "F-23.09",
+    "status": "WIRED",
+    "path": "Анкеты → Моя анкета → Удалить ответ",
+    "handler": "ApplicationSourceControls",
+    "result": "operator_onboarding — отмена и подтверждение, ответ скрыт"
+  },
+  {
+    "id": "F-23.10",
+    "status": "WIRED",
+    "path": "Анкеты → Аналитика → Новые участники",
+    "handler": "CommunityAnalytics admissions",
+    "result": "community_analytics — 5 новых"
+  },
+  {
+    "id": "F-23.11",
+    "status": "WIRED",
+    "path": "Анкеты → Аналитика → Анкеты",
+    "handler": "CommunityAnalytics answered_count",
+    "result": "community_analytics — 9 заполненных"
+  },
+  {
+    "id": "F-23.12",
+    "status": "WIRED",
+    "path": "Анкеты → Аналитика → Источники",
+    "handler": "CommunityAnalytics source_groups",
+    "result": "community_analytics — 6 ответов «От друзей»"
+  },
+  {
+    "id": "F-23.13",
+    "status": "WIRED",
+    "path": "Анкеты → Аналитика → Неизвестный источник",
+    "handler": "CommunityAnalytics unknown_count",
+    "result": "community_analytics — 3 неизвестных"
+  },
+  {
+    "id": "F-23.14",
+    "status": "WIRED",
+    "path": "Анкеты → Аналитика → Завершение",
+    "handler": "CommunityAnalytics formatRatioPercent",
+    "result": "community_analytics — 9 из 12, 75%"
+  },
+  {
+    "id": "F-23.15",
+    "status": "WIRED",
+    "path": "Анкеты → Аналитика → Решения",
+    "handler": "CommunityAnalytics admissions",
+    "result": "community_analytics — 6 одобрений и 3 отказа"
+  },
+  {
+    "id": "F-23.16",
+    "status": "WIRED",
+    "path": "Анкеты → Аналитика → Период",
+    "handler": "CommunityAnalytics buildAnalyticsWindow",
+    "result": "community_analytics — 7 дней и сутки, скрыты малые группы"
+  },
+  {
+    "id": "F-23.17",
+    "status": "WIRED",
+    "path": "Анкеты → Моя анкета → История корректировок",
+    "handler": "ApplicationSourceControls",
+    "result": "operator_onboarding — две версии действий без удалённого текста"
+  }
+]
