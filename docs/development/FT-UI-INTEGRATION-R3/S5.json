@@ -1,0 +1,422 @@
+[
+  {
+    "id": "F-19.01",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Модерация → Нарушения",
+    "handler": "GroupViolations",
+    "result": "Chromium, имитация API. Список получен для выбранной группы."
+  },
+  {
+    "id": "F-19.02",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Модерация → Нарушения → Событие",
+    "handler": "GroupViolations",
+    "result": "Chromium, имитация API. Открыта карточка выбранного нарушения."
+  },
+  {
+    "id": "F-19.03",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Модерация → Событие → Мера",
+    "handler": "GroupViolations.apply",
+    "result": "Chromium, имитация API. Выбрана доступная мера из ответа сервера."
+  },
+  {
+    "id": "F-19.04",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Модерация → Событие → Причина",
+    "handler": "GroupViolations.apply",
+    "result": "Chromium, имитация API. Причина передана в запросе применения."
+  },
+  {
+    "id": "F-19.05",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Модерация → Событие → Срок",
+    "handler": "GroupViolations.withinMuteWindow",
+    "result": "Chromium, имитация API. Выбрана дата окончания временной меры."
+  },
+  {
+    "id": "F-19.06",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Модерация → Событие → Применить",
+    "handler": "GroupViolations.apply",
+    "result": "Chromium, имитация API. После записи CR-08 перечитаны ограничения."
+  },
+  {
+    "id": "F-19.07",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Модерация → Ограничение → Операция",
+    "handler": "RestrictionOperation / CR-10",
+    "result": "Chromium, имитация API. Неизвестный исход внешней операции показан отдельно от решения проекта."
+  },
+  {
+    "id": "F-19.08",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Модерация → Ограничения → Участник",
+    "handler": "GroupViolations",
+    "result": "Chromium, имитация API. Перед пересмотром видны действующие меры и история участника."
+  },
+  {
+    "id": "F-19.09",
+    "status": "PARTIAL",
+    "path": "Проект → Автоматизация → Группа → Модерация → Ограничение → Снять",
+    "handler": "GroupViolations.lift / requestLiftCheck",
+    "result": "Chromium, имитация API. Локально число активных мер снизилось с двух до одной. Для Telegram нужна отдельная проверка внешней операции, автоматическое снятие не подтверждено."
+  },
+  {
+    "id": "F-19.10",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Модерация → Участник → История",
+    "handler": "GroupViolations",
+    "result": "Chromium, имитация API. После снятия сохранена запись о предыдущей мере."
+  },
+  {
+    "id": "F-19.11",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Модерация → Участник → Действующие меры",
+    "handler": "GroupViolations",
+    "result": "Chromium, имитация API. Вторая мера осталась активной после снятия первой."
+  },
+  {
+    "id": "F-19.12",
+    "status": "WIRED",
+    "path": "Поддержка → Свои ограничения → Апелляция",
+    "handler": "OwnAppeal / SupportView",
+    "result": "Chromium, имитация API. Подана апелляция на собственную меру, повторная подача заблокирована."
+  },
+  {
+    "id": "F-19.13",
+    "status": "WIRED",
+    "path": "Поддержка → Очередь → Апелляция",
+    "handler": "SupportView / CR-11.appeal.review.v1",
+    "result": "Chromium, имитация API. Рецензент оставил меру в силе, решение перечитано."
+  },
+  {
+    "id": "F-20.01",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Шаблоны → Антиспам",
+    "handler": "RuleSimpleEditorPanel / handleRunPreview",
+    "result": "Chromium, имитация API. Проверен пример сообщения с тремя ссылками."
+  },
+  {
+    "id": "F-20.02",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Шаблоны → Антимат",
+    "handler": "RuleSimpleEditorPanel / handleSaveDraft",
+    "result": "Chromium, имитация API. Собственный список выражений сохранён и перечитан."
+  },
+  {
+    "id": "F-20.03",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Условия → Выражение",
+    "handler": "RuleSimpleEditorPanel",
+    "result": "Chromium, имитация API. Добавлено второе выражение, проверен отказ для некорректного шаблона."
+  },
+  {
+    "id": "F-20.04",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Антифлуд → Предпросмотр",
+    "handler": "RulesView.handleRunPreview",
+    "result": "Chromium, имитация API. Проверено условие счётчика больше пяти на тестовых фактах."
+  },
+  {
+    "id": "F-20.05",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Новички → Предпросмотр",
+    "handler": "RulesView.handleRunPreview",
+    "result": "Chromium, имитация API. Проверена реакция на признак новичка."
+  },
+  {
+    "id": "F-20.06",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Всплеск активности → Предпросмотр",
+    "handler": "RulesView.handleRunPreview",
+    "result": "Chromium, имитация API. Проверен порог от девяти событий."
+  },
+  {
+    "id": "F-20.07",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Условия → Изменить",
+    "handler": "RulesView.handleSimpleSpecChange",
+    "result": "Chromium, имитация API. Изменённый порог сохранился в черновике."
+  },
+  {
+    "id": "F-20.08",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Группа → Выбрать",
+    "handler": "RuleAutomation / loadGroups",
+    "result": "Chromium, имитация API. Для bot2 загружена g2. Без привязки нет запроса правил."
+  },
+  {
+    "id": "F-20.09",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Исключения → Добавить",
+    "handler": "RuleSimpleEditorPanel / handleSaveDraft",
+    "result": "Chromium, имитация API. Исключение восстановлено после загрузки черновика."
+  },
+  {
+    "id": "F-20.10",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Действие → Ограничить",
+    "handler": "RuleSimpleEditorPanel",
+    "result": "Chromium, имитация API. Смена реакции отражена в спецификации."
+  },
+  {
+    "id": "F-20.11",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Ограничить → Срок",
+    "handler": "RulesView.handleSaveDraft",
+    "result": "Chromium, имитация API. Перечитан срок 600 секунд."
+  },
+  {
+    "id": "F-20.12",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Опубликованное предупреждение → Обработать следующее обновление",
+    "handler": "RulesView.pollPublishedWarning / WarningOperations",
+    "result": "Chromium, имитация API. Для факта вступления запрошена версия 1 и показана блокировка отправки после перечитывания. Только ручная обработка, без проверки живой доставки или автоматических уведомлений антифлуда."
+  },
+  {
+    "id": "F-20.13",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → История → Срабатывания",
+    "handler": "RulePreviewAndHistoryPanel",
+    "result": "Chromium, имитация API. Срабатывание связано с опубликованной версией, предпросмотр не добавил запись."
+  },
+  {
+    "id": "F-20.14",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Опубликованное правило → Отключить",
+    "handler": "RulesView.changeLifecycle",
+    "result": "Chromium, имитация API. После отключения прочитана версия 3."
+  },
+  {
+    "id": "F-20.15",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Срабатывание → Пересмотреть",
+    "handler": "RulePreviewAndHistoryPanel / handleSaveDraft",
+    "result": "Chromium, имитация API. Создана коррекция с исключением в версии 5."
+  },
+  {
+    "id": "F-21.01",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Создать правило → Простой",
+    "handler": "RuleSimpleEditorPanel / RuleSentence",
+    "result": "Chromium, имитация API. Условие сообщения показано фразой с введённым значением."
+  },
+  {
+    "id": "F-21.02",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Расширенный → Простой",
+    "handler": "RulesView.handleSwitchToAdvanced / handleSwitchToSimple",
+    "result": "Chromium, имитация API. Приоритет 51 сохранён при смене режимов в обе стороны."
+  },
+  {
+    "id": "F-21.03",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Создать правило → Шаблоны",
+    "handler": "RuleSimpleEditorPanel",
+    "result": "Chromium, имитация API. Выбраны шаблоны спама и словаря."
+  },
+  {
+    "id": "F-21.04",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Событие",
+    "handler": "RuleSimpleEditorPanel",
+    "result": "Chromium, имитация API. Вручную выбран JOIN_OBSERVED."
+  },
+  {
+    "id": "F-21.05",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Условия",
+    "handler": "RulesView.handleSimpleSpecChange",
+    "result": "Chromium, имитация API. Изменено условие счётчика и проверен результат."
+  },
+  {
+    "id": "F-21.06",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Условия → Добавить",
+    "handler": "RuleSimpleEditorPanel",
+    "result": "Chromium, имитация API. Сочетание выражений восстановлено из черновика."
+  },
+  {
+    "id": "F-21.07",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Исключения",
+    "handler": "RuleSimpleEditorPanel",
+    "result": "Chromium, имитация API. Проверено сохранение исключения вместе с фильтром."
+  },
+  {
+    "id": "F-21.08",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Приоритет",
+    "handler": "RulesView.handleAdvancedTextChange",
+    "result": "Chromium, имитация API. Значение 75 прошло через расширенный редактор."
+  },
+  {
+    "id": "F-21.09",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Действие",
+    "handler": "RuleSimpleEditorPanel",
+    "result": "Chromium, имитация API. Проверено переключение на действие команды."
+  },
+  {
+    "id": "F-21.10",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Проверка → Сохранить",
+    "handler": "RulesView.handleSaveDraft",
+    "result": "Chromium, имитация API. Невалидное выражение отклонено до записи."
+  },
+  {
+    "id": "F-21.11",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Предпросмотр → Примеры",
+    "handler": "RulesView.handleRunPreview",
+    "result": "Chromium, имитация API. Получены MATCH и NO_MATCH без исполнения действий."
+  },
+  {
+    "id": "F-21.12",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Сохранить черновик",
+    "handler": "RulesView.handleSaveDraft",
+    "result": "Chromium, имитация API. Черновик перечитан без публикации."
+  },
+  {
+    "id": "F-21.13",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Черновик → Опубликовать",
+    "handler": "RulesView.changeLifecycle / signAndSend",
+    "result": "Chromium, имитация API. Проверены подтверждение устройства и переход к публикации."
+  },
+  {
+    "id": "F-21.14",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Версия → Изменить",
+    "handler": "RulesView.handleSaveDraft",
+    "result": "Chromium, имитация API. Правка создана отдельной версией с последующей публикацией."
+  },
+  {
+    "id": "F-21.15",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Опубликовано → Отключить",
+    "handler": "RulesView.changeLifecycle",
+    "result": "Chromium, имитация API. Для версии 2 оформлено отключение в версии 3."
+  },
+  {
+    "id": "F-21.16",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → История → Версии",
+    "handler": "RulePreviewAndHistoryPanel",
+    "result": "Chromium, имитация API. Проверены состояния версий до и после отключения."
+  },
+  {
+    "id": "F-21.17",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → История → Вернуть версию",
+    "handler": "RulesView.handleRollback",
+    "result": "Chromium, имитация API. Версия 1 восстановлена как новая версия 4."
+  },
+  {
+    "id": "F-21.18",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → История → Срабатывания",
+    "handler": "RulePreviewAndHistoryPanel",
+    "result": "Chromium, имитация API. Записи публикации отделены от результатов предпросмотра."
+  },
+  {
+    "id": "F-21.19",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Группа → Список",
+    "handler": "RulesView.loadWorkspace",
+    "result": "Chromium, имитация API. Загружена проекция CR-09 для g2, выбрано правило filter."
+  },
+  {
+    "id": "F-21.20",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Правила → Проверить сообщение → Загрузить историю",
+    "handler": "FT.commands.v1 / review_group_message / group_review_history / mark_group_reviewed",
+    "result": "Chromium, имитация API. Для ссылки получено совпадение с версией 1, событие отмечено рассмотренным."
+  },
+  {
+    "id": "F-27.01",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Команды → Создать команду",
+    "handler": "Editor.run / save",
+    "result": "Chromium, имитация API. Создана /hello, до включения неактивна."
+  },
+  {
+    "id": "F-27.02",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Команды → Текст ответа",
+    "handler": "Editor.run / save",
+    "result": "Chromium, имитация API. Ответ изменён и перечитан в новой редакции."
+  },
+  {
+    "id": "F-27.03",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Команды → Группа → Выбрать",
+    "handler": "RuleAutomation / loadGroups",
+    "result": "Chromium, имитация API. Запрос списка привязан к g2 и b2 выбранного бота."
+  },
+  {
+    "id": "F-27.04",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Команды → Команда → Включить",
+    "handler": "Editor.run / enable",
+    "result": "Chromium, имитация API. Проверена ожидаемая версия при включении и повторное чтение."
+  },
+  {
+    "id": "F-27.05",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Команды → Команда → Изменить ответ",
+    "handler": "Editor.run / save",
+    "result": "Chromium, имитация API. Для /hello сохранена вторая редакция."
+  },
+  {
+    "id": "F-27.06",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Команды → Создать команду → Ключевое слово",
+    "handler": "Editor.run / save",
+    "result": "Chromium, имитация API. Сохранён автоответ keyword:слово."
+  },
+  {
+    "id": "F-27.07",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Команды → Создать команду → Приветствие",
+    "handler": "Editor.run / save / enable",
+    "result": "Chromium, имитация API. Приветствие сохранено, включено и перечитано."
+  },
+  {
+    "id": "F-27.08",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Команды → Приветствие → Кнопки",
+    "handler": "Editor.run / save",
+    "result": "Chromium, имитация API. Добавлена кнопка /help, затем удалена без изменения текста."
+  },
+  {
+    "id": "F-27.09",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Команды → Команда → Отключить",
+    "handler": "Editor.run / disable",
+    "result": "Chromium, имитация API. Команда отключена перед удалением."
+  },
+  {
+    "id": "F-27.10",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Команды → Команда → Удалить → Подтвердить",
+    "handler": "Editor.run / delete",
+    "result": "Chromium, имитация API. После подтверждения список перечитан без удалённой команды."
+  },
+  {
+    "id": "F-27.11",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Команды → Команда → История",
+    "handler": "Editor.run / list",
+    "result": "Chromium, имитация API. Отображены три операции ответа для редакции 3."
+  },
+  {
+    "id": "F-27.12",
+    "status": "WIRED",
+    "path": "Проект → Автоматизация → Группа → Команды → Проверить результат доставки",
+    "handler": "Editor.run / list",
+    "result": "Chromium, имитация API. Повторно запрошены статусы PENDING, UNKNOWN и SUCCESS. Прочтение получателем не устанавливается."
+  }
+]
