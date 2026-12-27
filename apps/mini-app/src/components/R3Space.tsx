@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { R3Icon } from "./R3";
 import { SafeDialog } from "./SafeDialog";
 
@@ -91,6 +91,85 @@ export function PersonalOptions({ ru, prefs, admin, switchSpace, settings }: {
         {admin ? (ru ? "Перейти в пользовательский интерфейс" : "Switch to user view")
           : (ru ? "Перейти в админ-панель" : "Switch to admin view")}
       </button>}
+    </SafeDialog>
+  </>;
+}
+
+import { callContract, newRequestId } from "../api/client";
+import { personalProjects, type ProjectEventKind } from "../api/ftProjects";
+import { PlatformNotifications } from "./PlatformNotifications";
+
+const eventLabels: Record<ProjectEventKind, [string, string]> = {
+  created: ["Проект создан", "Project created"],
+  edited: ["Карточка обновлена", "Project details updated"],
+  activated: ["Проект активирован", "Project activated"],
+  registered: ["Ресурс зарегистрирован", "Resource registered"],
+  verified: ["Права бота подтверждены", "Bot permissions verified"],
+  unconfirmed: ["Права бота не подтверждены", "Bot permissions unconfirmed"],
+  staged: ["Привязка подготовлена", "Binding staged"],
+  connected: ["Бот подключён", "Bot connected"],
+  disconnected: ["Бот отключён", "Bot disconnected"],
+};
+
+type Feed =
+  | { events: { name: string; at: number; kind: ProjectEventKind }[] }
+  | { tickets: boolean; failures: boolean }
+  | "error";
+
+async function notices(subject: string, admin: boolean, signal: AbortSignal): Promise<Feed> {
+  if (!admin) {
+    const { projects } = await personalProjects({ op: "list" }, signal);
+    return { events: projects.flatMap(p => (p.recent_events ?? []).map(e => ({
+      ...e, name: p.name,
+    }))).sort((a, b) => b.at - a.at).slice(0, 10) };
+  }
+  const { result } = await callContract<{
+    subject_id: string; notification_sources?: string[];
+    settings: { defaults?: { notify_tickets: boolean; notify_failures: boolean } };
+  }>("FT.platform.admin.v1", {
+    request_id: newRequestId("platform-settings"), operation: "settings_read",
+  }, { mutation: true });
+  const sources = result.notification_sources;
+  const defaults = result.settings.defaults;
+  if (result.subject_id !== subject || !Array.isArray(sources) || !defaults) return "error";
+  return {
+    tickets: defaults.notify_tickets === true && sources.includes("ticket_history"),
+    failures: defaults.notify_failures === true && sources.includes("failed_operations"),
+  };
+}
+
+export function NoticeBell({ subject, admin, ru }: {
+  subject: string; admin: boolean; ru: boolean;
+}) {
+  const [open, show] = useState(false);
+  const [feed, set] = useState<Feed>();
+  const [attempt, retry] = useState(0);
+  const title = ru ? "Уведомления" : "Notifications";
+  useEffect(() => {
+    if (!open) return;
+    const controller = new AbortController();
+    const receive = (value: Feed) => { if (!controller.signal.aborted) set(value); };
+    void notices(subject, admin, controller.signal).then(receive, () => receive("error"));
+    return () => controller.abort();
+  }, [open, admin, subject, attempt]);
+  return <>
+    <button type="button" className="r3-bell" aria-label={title} aria-haspopup="dialog"
+      onClick={() => { set(undefined); show(true); }}><R3Icon name="bell" /></button>
+    <SafeDialog title={title} open={open} onClose={() => show(false)}>
+      {open && (!feed ? <p role="status">{ru ? "Загрузка…" : "Loading…"}</p>
+        : feed === "error" ? <>
+          <p role="alert">{ru ? "Уведомления недоступны" : "Notifications unavailable"}</p>
+          <button className="r3-primary" type="button" onClick={() => {
+            set(undefined); retry(n => n + 1);
+          }}>{ru ? "Повторить" : "Retry"}</button>
+        </> : "events" in feed ? feed.events.length ? feed.events.map((e, i) =>
+          <article className="r3-card" key={i}>
+            <strong><bdi>{e.name}</bdi></strong>
+            <p>{eventLabels[e.kind][ru ? 0 : 1]}</p>
+            <small>{new Date(e.at * 1000).toLocaleString(ru ? "ru-RU" : "en-GB")}</small>
+          </article>) : <p>{ru ? "Нет недавних событий проектов" : "No recent project events"}</p>
+        : feed.tickets || feed.failures ? <PlatformNotifications ru={ru} {...feed} />
+        : <p>{ru ? "Нет включённых источников" : "No sources enabled"}</p>)}
     </SafeDialog>
   </>;
 }

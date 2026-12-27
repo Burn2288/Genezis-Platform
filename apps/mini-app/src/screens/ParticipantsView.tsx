@@ -1,3 +1,4 @@
+import "../components/s4.css";
 import { MembershipCheck } from "./MembershipCheck";
 import { useEffect, useState } from "react";
 import { isApiError } from "../api/client";
@@ -24,6 +25,7 @@ function Directory({ tenantId, communityId, locale, withObservations, openConnec
   const ru = locale === "ru";
   const [rows, setRows] = useState<Participant[]>();
   const [error, setError] = useState<"denied" | "failed">();
+  const [pendingOnly, filterPending] = useState(false);
   const [query, search] = useState("");
   const [expanded, expand] = useState<Participant>();
   const [version, refresh] = useState(0);
@@ -72,12 +74,13 @@ function Directory({ tenantId, communityId, locale, withObservations, openConnec
     const observed = join?.resource == null ? undefined : p.access.get(join.resource);
     return { p, joinLabel, explain: join?.request === "APPROVED" && (observed ?? "UNKNOWN") === "UNKNOWN" };
   }).filter(({ p, joinLabel }) =>
+    (!pendingOnly || p.history.some(h => h.request === "PENDING")) &&
     [name(p), status[p.onboarding], joinLabel, p.history.length ? decision[p.history[0].request] : "",
       ...Array.from(p.access.values(), state => presence[state])].some(value =>
       value.toLowerCase().includes(query.trim().toLowerCase())));
   const loading = !rows && !error;
   return (
-    <section className="at-box" aria-busy={loading}>
+    <section className="at-box s4-panel" aria-busy={loading}>
       <h2>{ru ? "Известные участники" : "Known participants"}</h2>
       <p>{ru ? "Заявки и участие в Telegram учитываются отдельно. Список может быть неполным."
         : "Requests and Telegram membership are tracked separately. This list may be incomplete."}</p>
@@ -99,6 +102,14 @@ function Directory({ tenantId, communityId, locale, withObservations, openConnec
           <input type="search" value={query} autoComplete="off" style={{ minWidth: 0 }}
             onChange={e => { expand(undefined); search(e.currentTarget.value); }} />
         </label>
+        <div className="s4-controls">
+          <button type="button" aria-pressed={pendingOnly} onClick={() => { expand(undefined); filterPending(!pendingOnly); }}>
+            {ru ? "Ожидают решения" : "Pending requests"}
+          </button>
+          {(pendingOnly || query) && <button type="button" onClick={() => { expand(undefined); filterPending(false); search(""); }}>
+            {ru ? "Сбросить" : "Reset"}
+          </button>}
+        </div>
         <p role="status">{visible.length ? (ru ? "Найдено" : "Found") + " · " + visible.length
           : (ru ? "Ничего не найдено" : "No matches")}</p>
         {visible.map(({ p, joinLabel, explain }) => (

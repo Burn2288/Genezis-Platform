@@ -80,7 +80,8 @@ export function SafeDialog({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       const dialogEl = dialogRef.current;
-      if (!dialogEl) {
+      // The browser manages focus and Escape in a nested native detail dialog.
+      if (!dialogEl || dialogEl.querySelector("dialog[open]")) {
         return;
       }
       trapFocusKeyDown(event, dialogEl, () => onCloseRef.current());

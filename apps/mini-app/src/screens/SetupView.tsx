@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { ResourceDirectory } from "./ResourceDirectory";
+import { ResourceConnectionContext } from "../components/ResourceConnectionContext";
+import { useContext, useRef, useCallback, useEffect, useMemo, useState } from "react";
 import {
   listBindings,
   readCustodyStatus,
@@ -23,6 +25,7 @@ import { BotBindingPanel } from "./BotBindingPanel";
 import { BindingLifecyclePanel } from "./BindingLifecyclePanel";
 
 export type SetupTabId =
+  | "links"
   | "projects"
   | "resources"
   | "custody"
@@ -48,7 +51,7 @@ const operatorCopy: Record<
     title: string;
     sections: string;
     tabs: Record<SetupTabId, string>;
-    actions: Record<Exclude<SetupTabId, "projects" | "resources">, string>;
+    actions: Record<Exclude<SetupTabId, "projects" | "resources" | "links">, string>;
     refreshing: string;
     refresh: string;
   }
@@ -57,8 +60,9 @@ const operatorCopy: Record<
     title: "Настройки проекта",
     sections: "Разделы настроек",
     tabs: {
+      links: "Боты и группы",
       projects: "Обзор",
-      resources: "Группа",
+      resources: "Управление ресурсами",
       custody: "Токен бота",
       binding: "Привязка бота",
       lifecycle: "Управление ботом",
@@ -75,8 +79,9 @@ const operatorCopy: Record<
     title: "Project settings",
     sections: DEV26_SHELL_COPY_EN.setupTabsLabel,
     tabs: {
+      links: "Bots and groups",
       projects: "Overview",
-      resources: "Group",
+      resources: "Manage resources",
       custody: "Bot token",
       binding: "Bot connection",
       lifecycle: "Manage bot",
@@ -92,6 +97,7 @@ const operatorCopy: Record<
 };
 
 export interface SetupViewProps {
+  readonly onOpenRules?: (botId: string) => void;
   readonly initialTab?: SetupTabId;
   readonly onOpenBootstrap?: () => void;
   readonly onBackHome?: () => void;
@@ -107,6 +113,7 @@ export interface SetupViewProps {
  * ever storing raw tokens, cookies, or proofs in browser storage.
  */
 export function SetupView({
+  onOpenRules,
   initialTab = "projects",
   onOpenBootstrap,
   onBackHome,
@@ -115,7 +122,15 @@ export function SetupView({
   const { locale } = useI18n();
   const shellCopy = locale === "ru" ? DEV26_SHELL_COPY_RU : DEV26_SHELL_COPY_EN;
   const home = useHome();
-  const operator = useSession().operatorUI;
+  const session = useSession();
+  const operator = session.operatorUI;
+  const connection = useContext(ResourceConnectionContext);
+  const serial = useRef(0);
+  const [directory, setDirectory] = useState<{
+    scope: string; resources: readonly ManagedResourceItem[] | null;
+    bindings: readonly BotBindingItem[] | null; partial: boolean;
+  }>();
+  const [selectedGroup, selectGroup] = useState<{scope: string; id: string}>();
   const [revision, refresh] = useState(0);
 
   const [activeTab, setActiveTab] = useState<SetupTabId>(initialTab);
@@ -138,8 +153,17 @@ export function SetupView({
   const availableProjects: readonly HomeProjectSummary[] =
     home.homeContext?.projects ?? [];
 
+  const scope = JSON.stringify([session.sessionKey, tenantId, communityId]);
+  const ftOwner = operator && tenantId?.startsWith("ft-project-") &&
+    home.activeProject?.project_id === tenantId && home.activeProject.community_id === communityId &&
+    home.activeProject.state === "ACTIVE" && home.activeProject.presentation_role === "OWNER" &&
+    !!session.subjectId && home.homeContext?.subject_id === session.subjectId &&
+    !home.lastError && home.viewState === "READY" && !home.isOffline;
   const syncSharedSetupState = useCallback(async () => {
+    const request = ++serial.current;
+    setDirectory(undefined);
     if (!tenantId) {
+      setSyncing(false);
       setResources([]);
       setReceipts([]);
       setBindings([]);
@@ -152,6 +176,17 @@ export function SetupView({
         readCustodyStatus(tenantId),
         listBindings(tenantId),
       ]);
+      if (request !== serial.current) return;
+      const res = resResult.status === "fulfilled" ? resResult.value.result : null;
+      const bots = bindResult.status === "fulfilled" ? bindResult.value.result : null;
+      setDirectory({
+        scope,
+        resources: Array.isArray(res?.items) ? res.items.filter(r => r.community_id === communityId &&
+          (r.resource_type === "GROUP" || r.resource_type === "CHANNEL")) : null,
+        bindings: Array.isArray(bots?.items) && bots.items.every(b => b.project_id === tenantId &&
+          !!b.bot_id && Array.isArray(b.rights)) ? bots.items : null,
+        partial: !!(res?.next_cursor || bots?.next_cursor),
+      });
       if (resResult.status === "fulfilled") {
         setResources(resResult.value.result.items);
       }
@@ -162,12 +197,13 @@ export function SetupView({
         setBindings(bindResult.value.result.items);
       }
     } finally {
-      setSyncing(false);
+      if (request === serial.current) setSyncing(false);
     }
-  }, [tenantId]);
+  }, [tenantId, scope, communityId]);
 
   useEffect(() => {
     void syncSharedSetupState();
+    return () => { serial.current++; };
   }, [syncSharedSetupState]);
 
   const handleFullRefresh = useCallback(async () => {
@@ -213,6 +249,7 @@ export function SetupView({
     readonly label: string;
   }> = [
     { id: "projects", label: shellCopy.tabProjects },
+    ...(ftOwner ? [{ id: "links" as const, label: operatorCopy[locale].tabs.links }] : []),
     { id: "resources", label: shellCopy.tabResources },
     { id: "custody", label: shellCopy.tabCustody },
     { id: "binding", label: shellCopy.tabBinding },
@@ -226,6 +263,16 @@ export function SetupView({
       aria-labelledby={`setup-tab-${activeTab}`}
       className="stack-md"
     >
+      {activeTab === "links" && ftOwner && (
+        directory?.scope === scope ? <ResourceDirectory key={scope} {...directory}
+          onOpenRules={onOpenRules} manageGroups={id => {
+            selectGroup(id ? {scope, id} : undefined);
+            setActiveTab("resources");
+          }}
+          connectBot={connection?.project === tenantId && connection?.community === communityId &&
+            directory.bindings?.length === 0 && !directory.partial ? connection.open : undefined} />
+        : <p role="status">{operatorCopy[locale].refreshing}</p>
+      )}
       {activeTab === "projects" &&
         (operator ? (
           home.activeProject && (
@@ -257,6 +304,7 @@ export function SetupView({
 
       {activeTab === "resources" && tenantId && (
         <ResourcesPanel
+          selectedId={ftOwner && selectedGroup?.scope === scope ? selectedGroup.id : undefined}
           tenantId={tenantId}
           communityId={communityId}
           onResourcesChanged={handleFullRefresh}
@@ -339,14 +387,14 @@ export function SetupView({
                     : "var(--bg-surface)",
                   color: selected ? "var(--accent-ink)" : "var(--ink-primary)",
                 }}
-                onClick={() => setActiveTab(id)}
+                onClick={() => { selectGroup(undefined); setActiveTab(id); }}
               >
                 {copy.tabs[id]}
               </button>
             );
           })}
         </div>
-        {activeTab === "projects" || activeTab === "resources" ? (
+        {activeTab === "links" || activeTab === "projects" || activeTab === "resources" ? (
           panel
         ) : (
           <details

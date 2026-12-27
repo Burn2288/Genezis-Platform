@@ -191,7 +191,8 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
 
   const handleBack = useCallback(() => {
     // A native Back press must not navigate away beneath a modal.
-    const dialog = document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]');
+    const dialog = document.querySelector("dialog[open]") ??
+      document.querySelector('[role="dialog"][aria-modal="true"]');
     if (dialog) {
       if (dialog instanceof HTMLDialogElement) {
         if (dialog.dispatchEvent(new Event("cancel", { cancelable: true }))) dialog.close();
@@ -572,6 +573,17 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     case "setup":
       screen = (
         <SetupView
+          key={JSON.stringify([resolvedTenantId, resolvedCommunityId, route.links])}
+          initialTab={route.links && session.operatorUI && home.viewState === "READY" &&
+            home.activeProject?.presentation_role === "OWNER" &&
+            home.activeProject.state === "ACTIVE" && resolvedTenantId.startsWith("ft-project-")
+            ? "links" : "projects"}
+          onOpenRules={rulesPermitted && session.sessionKey ? (id) => {
+            if (!id || !session.sessionKey || !resolvedTenantId || !resolvedCommunityId) return;
+            goTo({ kind: "rules", fromBot: {
+              id, project: resolvedTenantId, community: resolvedCommunityId, session: session.sessionKey,
+            } });
+          } : undefined}
           onOpenBootstrap={handleGoBootstrap}
           onBackHome={handleGoHome}
           onAuthorityRefresh={handleAuthorityRefresh}
@@ -694,6 +706,10 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     case "rules":
       screen = (
         <RulesView
+          initialBotId={rulesPermitted && route.fromBot &&
+            route.fromBot.project === resolvedTenantId &&
+            route.fromBot.community === resolvedCommunityId &&
+            route.fromBot.session === session.sessionKey ? route.fromBot.id : undefined}
           locale={locale}
           activeTenantId={resolvedTenantId}
           communityId={resolvedCommunityId}

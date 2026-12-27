@@ -1,5 +1,6 @@
-import { PlatformNotifications } from "./PlatformNotifications";
-import { useRef, useState } from "react";
+import { PlatformNotifications, type NoticeLink } from "./PlatformNotifications";
+import { R3Row, R3Title } from "./R3";
+import { useEffect, useRef, useState } from "react";
 import { callContract, newRequestId } from "../api/client";
 
 type Presentation = {
@@ -91,7 +92,9 @@ function sameDefaults(a: Defaults, b: Defaults) {
   return a.timezone_minutes === b.timezone_minutes && a.support_email === b.support_email &&
     a.support_handle === b.support_handle && [...flags, ...quotas].every(([key]) => a[key] === b[key]);
 }
-function DefaultFields({ d, cap, ru, disabled, change }: {
+type Panel = "access" | "notifications" | "info" | "modules" | "limits";
+function DefaultFields({ d, cap, ru, disabled, change, panel }: {
+  panel: Panel;
   d: Defaults; cap: Ceiling; ru: boolean; disabled: boolean; change: (next: Defaults) => void;
 }) {
   const style = { minWidth: 0, width: "100%", boxSizing: "border-box" as const };
@@ -100,6 +103,7 @@ function DefaultFields({ d, cap, ru, disabled, change }: {
       onChange={e => change({...d, [key]:e.target.checked})} /> {ru ? label : en}</label>);
   return <fieldset className="ft-command" style={{minWidth:0}} disabled={disabled}>
     <legend>{ru ? "Настройки по умолчанию" : "Platform defaults"}</legend>
+    {panel === "info" && <>
     <label>{ru ? "Часовой пояс" : "Time zone"}
       <select value={d.timezone_minutes} onChange={e => change({...d, timezone_minutes:Number(e.target.value)})}>
         {offsets.map(n => <option key={n} value={n}>{zone(n)}</option>)}
@@ -114,12 +118,15 @@ function DefaultFields({ d, cap, ru, disabled, change }: {
       <input style={style} maxLength={33} value={d.support_handle}
         onChange={e => change({...d, support_handle:e.target.value})} />
     </label>
-    <h3>{ru ? "Доступные модули" : "Available modules"}</h3>
-    {toggles(0,3)}
-    <h3>{ru ? "Уведомления" : "Notifications"}</h3>
+    </>}
+    {panel === "modules" && <>
+    {toggles(0,3)}</>}
+    {panel === "notifications" && <>
     {toggles(3,5)}
     <p>{ru ? "Переключатели меняют только ленту уведомлений после сохранения. История и ошибки действий остаются видны. Рассылок нет."
       : "Saved changes affect only the notification feed. History and action errors stay visible. No messages are sent."}</p>
+    </>}
+    {panel === "limits" && <>
     <h3>{ru ? "Ограничения по умолчанию" : "Default limits"}</h3>
     <p>{ru ? "Пустое поле сохраняет лимит тарифа. Действует меньшее из двух значений."
       : "Leave blank to inherit the plan limit. The lower limit applies."}</p>
@@ -127,17 +134,20 @@ function DefaultFields({ d, cap, ru, disabled, change }: {
       <input type="number" style={style} min={1} step={1} max={cap[key]} value={d[key] ?? ""}
         placeholder={ru ? "По тарифу" : "Plan limit"}
         onChange={e => change({...d, [key]:e.target.value === "" ? null : Number(e.target.value)})} />
-    </label>)}
+    </label>)}</>}
     {!validDefaults(d,cap) && <p role="alert">{ru ? "Проверьте формат контактов и диапазоны лимитов."
       : "Check the contact details and quota ranges."}</p>}
   </fieldset>;
 }
 
-export function PlatformSettings({ subject, owner, locale }: {
+export function PlatformSettings({ subject, owner, locale, plans, related, back }: {
+  back?: () => void;
+  related?: NoticeLink;
+  plans?: () => void;
   subject: string; owner: boolean; locale: "ru" | "en";
 }) {
   const ru = locale === "ru";
-  const [open, expand] = useState(false);
+  const [panel, pick] = useState<Panel>();
   const [snapshot, set] = useState<Snapshot>();
   const [draft, edit] = useState<Presentation>();
   const [defaults, setDefaults] = useState<Defaults>();
@@ -180,6 +190,9 @@ export function PlatformSettings({ subject, owner, locale }: {
           (save && accessChanged && (!result.settings.access || !access || !sameAccess(access, result.settings.access))) ||
           !valid(result.settings.presentation) || (save && (!version || !draft || !result.can_edit ||
             result.settings.version !== version + 1 || !same(result.settings.presentation, draft)))) throw Error();
+      if ((panel === "access" && !result.settings.access) ||
+        (panel && panel !== "info" && panel !== "access" && (!result.settings.defaults || !result.settings.ceiling)))
+        pick(undefined);
       setDefaults(result.settings.defaults);
       setAccess(result.settings.access);
       confirm(false);
@@ -188,6 +201,7 @@ export function PlatformSettings({ subject, owner, locale }: {
       notify(save);
     } catch (e) {
       set(undefined);
+      pick(undefined);
       setDefaults(undefined); setAccess(undefined);
       edit(undefined);
       const status = (e as { httpStatus?: number })?.httpStatus;
@@ -200,17 +214,41 @@ export function PlatformSettings({ subject, owner, locale }: {
       wait(false);
     }
   }
-  return <>
-    <button className="at-link" type="button" disabled={busy} aria-expanded={open}
-      onClick={() => { expand(!open); if (!open) void load(); else { set(undefined); edit(undefined); setDefaults(undefined); setAccess(undefined); confirm(false); } }}>
-      {ru ? "Настройки платформы" : "Platform settings"} <span aria-hidden="true">{open ? "−" : "+"}</span>
-    </button>
-    {open && <section className="at-box ft-command" data-testid="platform-settings">
+  useEffect(() => { void load(); }, []);
+  const options: [Panel, string, string, string][] = [
+    ["access", "shield", ru ? "Доступ" : "Access", ru ? "Регистрация, допуск и обслуживание" : "Registration, allowlist and maintenance"],
+    ["notifications", "bell", ru ? "Уведомления" : "Notifications", ru ? "Обращения и ошибки" : "Tickets and failures"],
+    ["info", "home", ru ? "Основная информация" : "Basic information", ru ? "Запуск, язык, время и контакты" : "Launch, language, time and contacts"],
+    ["modules", "box", ru ? "Модули" : "Modules", ru ? "Доступные функции" : "Feature availability"],
+    ["limits", "graph", ru ? "Лимиты" : "Limits", ru ? "Ограничения по умолчанию" : "Platform defaults"],
+  ];
+  const menu = options.map(([id, icon, title, detail]) => {
+    if (id === "access" ? !editable || !access : id !== "info" && (!defaults || !snapshot?.settings.ceiling)) return null;
+    return <R3Row key={id} icon={icon} title={title} detail={detail} disabled={busy || dirty}
+      onClick={() => { pick(panel === id ? undefined : id); notify(false); }} />;
+  });
+  const current = options.find(([id]) => id === panel);
+  return <section className="stack-sm" data-testid="platform-settings">
+      {(panel || back) && <button type="button" disabled={busy || dirty}
+        onClick={() => { if (panel) { pick(undefined); notify(false); } else back?.(); }}>
+        {ru ? "← Назад" : "← Back"}
+      </button>}
+      <R3Title title={current?.[2] ?? (ru ? "Настройки платформы" : "Platform settings")}
+        help={current?.[3] ?? (ru ? "Настройки действуют на всю платформу. Изменения доступны владельцу."
+          : "Platform-wide settings. Only the owner can edit them.")} />
+      {dirty && <small>{ru ? "Перед выходом сохраните или отмените изменения." : "Save or discard changes before leaving."}</small>}
+      {!panel && <div className="s2-links">
+        {menu[0]}
+        {plans && <R3Row icon="graph" title={ru ? "Тарифы" : "Plans"} detail={ru ? "Возможности и ограничения" : "Features and limits"}
+          disabled={busy || dirty} onClick={plans} />}
+        {menu.slice(1)}
+      </div>}
       {busy && <p role="status">{ru ? "Проверяем настройки…" : "Checking settings…"}</p>}
       {error && <p role="alert">{error}</p>}
-      {draft && snapshot && <form className="ft-command" onSubmit={e => { e.preventDefault(); void load(true); }}>
-        <h2>{ru ? "Основная информация" : "Basic information"} · v{snapshot.settings.version}</h2>
+      {panel && draft && snapshot && <form className="ft-command" onSubmit={e => { e.preventDefault(); void load(true); }}>
+        <small>{ru ? "Версия" : "Version"} · {snapshot.settings.version}</small>
         {!editable && <p>{ru ? "Только просмотр" : "Read only"}</p>}
+        {panel === "info" && <>
         {fields.map(([key, label, english, max]) => {
           const props = {
             value: draft[key], disabled: busy || !editable, maxLength: max, required: key !== "description",
@@ -234,9 +272,10 @@ export function PlatformSettings({ subject, owner, locale }: {
           <p>{draft.description}</p><p>{draft.greeting}</p>
           <span className="at-link">{draft.launch_label}</span>
         </div>
-        {defaults && snapshot.settings.ceiling && <DefaultFields d={defaults} cap={snapshot.settings.ceiling}
+        </>}
+        {panel !== "access" && defaults && snapshot.settings.ceiling && <DefaultFields panel={panel} d={defaults} cap={snapshot.settings.ceiling}
           ru={ru} disabled={busy || !editable} change={next => { setDefaults(next); notify(false); }} />}
-        {editable && access && <fieldset className="ft-command" disabled={busy} style={{ minWidth: 0 }}>
+        {panel === "access" && editable && access && <fieldset className="ft-command" disabled={busy} style={{ minWidth: 0 }}>
           <legend>{ru ? "Доступ к платформе" : "Platform access"}</legend>
           <label><input type="checkbox" checked={access.registration_open}
             onChange={e => changeAccess({ ...access, registration_open: e.target.checked })} />
@@ -276,19 +315,18 @@ export function PlatformSettings({ subject, owner, locale }: {
         {editable && !valid(draft) && <p role="alert">{ru
           ? "Заполните обязательные поля простым текстом без разметки и пробелов по краям."
           : "Complete required fields with plain text and remove leading or trailing spaces."}</p>}
-        {editable && <button disabled={busy || !dirty || !accessReady || !defaultsReady || !valid(draft)}>{ru ? "Сохранить настройки" : "Save settings"}</button>}
+        {editable && <button className="r3-primary" disabled={busy || !dirty || !accessReady || !defaultsReady || !valid(draft)}>{ru ? "Сохранить настройки" : "Save settings"}</button>}
         {dirty && <button disabled={busy} type="button" onClick={() => { change(snapshot.settings.presentation); setDefaults(snapshot.settings.defaults); setAccess(snapshot.settings.access); confirm(false); }}>
           {ru ? "Отменить изменения" : "Discard changes"}
         </button>}
         {saved && <p role="status">{ru ? "Настройки сохранены" : "Settings saved"}</p>}
       </form>}
-      {!busy && snapshot?.settings.defaults && Array.isArray(snapshot.notification_sources) &&
-        <PlatformNotifications ru={ru}
+      {panel === "notifications" && !busy && snapshot?.settings.defaults && Array.isArray(snapshot.notification_sources) &&
+        <PlatformNotifications related={related} ru={ru}
           tickets={snapshot.settings.defaults.notify_tickets && snapshot.notification_sources.includes("ticket_history")}
           failures={snapshot.settings.defaults.notify_failures && snapshot.notification_sources.includes("failed_operations")} />}
       {!dirty && <button disabled={busy} type="button" onClick={() => void load()}>
         {ru ? "Обновить настройки" : "Reload settings"}
       </button>}
-    </section>}
-  </>;
+    </section>;
 }

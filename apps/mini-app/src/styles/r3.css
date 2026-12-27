@@ -1,4 +1,12 @@
-.atlas[data-mode] {
+:root .atlas[data-mode] {
+  --surface-elevated: #1a1c23;
+  --accent-ink: #12131a;
+  --bg-subtle: #24262e;
+  --border-hairline: #383b45;
+  --border-strong: #717687;
+  --border-subtle: #343641;
+  --danger: #ffacae;
+  --warning: #ffd291;
   color-scheme: dark;
   --r3-accent: #93e4f6;
   --r3-soft: #1c2026;
@@ -16,7 +24,7 @@
   color: var(--ink-primary);
   background: var(--bg-canvas);
 }
-.atlas[data-mode=user] {
+:root .atlas[data-mode=user] {
   --r3-accent: #c6aaff;
   --r3-soft: #242034;
   padding-bottom: calc(96px + max(var(--safe-bottom,0px),env(safe-area-inset-bottom)));
@@ -88,3 +96,30 @@
   .atlas[data-mode] > header {padding-inline:8px}
   .atlas[data-mode] > header .r3-options {padding-inline:7px}
 }
+
+.atlas[data-mode] > header .r3-bell {margin-left:auto;flex:0 0 36px;justify-content:center}
+.atlas[data-mode] > header .r3-bell ~ .r3-options {margin-left:0}
+.atlas[data-mode] .r3-card {overflow-wrap:anywhere}
+.atlas[data-mode] .r3-card p {margin:5px 0 0}
+.atlas[data-mode] .r3-grid:empty {display:none}
+.atlas[data-mode=admin] .r3-tile:first-child {background:#1c2026;color:var(--r3-accent)}
+.atlas[data-lite=true] :is(.r3-row,.r3-tile):enabled small {display:none}
+.atlas[data-mode] .r3-row .r3-icon {flex-shrink:0}
+@media(max-width:390px) {
+  .atlas[data-mode] > header:has(.at-back) .r3-brand svg {display:none}
+  .atlas[data-mode] > header .r3-options {line-height:1.2}
+}
+
+:root .atlas[data-mode=entry] {padding: max(24px,env(safe-area-inset-top)) 12px;--r3-accent:#c6aaff}
+.atlas[data-mode=entry] .at-brand {max-width:406px;color:var(--r3-accent)}
+.atlas[data-mode] .at-hero {background:linear-gradient(130deg,#292337,#191a22);border:1px solid #393346;border-radius:14px}
+.atlas[data-mode] .at-hero button {background:var(--r3-accent);color:var(--accent-ink)}
+.atlas[data-mode] .at-hero p {color:var(--r3-muted)}
+.atlas[data-mode] .at-profile-details summary {cursor:pointer;min-height:44px;padding:12px 0}
+.atlas[data-mode] :is(summary,a):focus-visible {outline:2px solid var(--r3-accent);outline-offset:2px}
+.atlas[data-mode] .safe-dialog {max-width:406px!important}
+.atlas[data-mode] :is(.personal-data,.plans-view,.safe-dialog) .card,
+.atlas[data-mode] details.card {background:var(--bg-surface);color:var(--ink-primary);border:1px solid var(--border-subtle);border-radius:13px;padding:14px}
+.atlas[data-mode] :is(.personal-data,.plans-view,.safe-dialog) .text-muted {color:var(--r3-muted)}
+.atlas[data-mode] .r3-row > svg {flex:none;color:var(--r3-muted)}
+.atlas[data-mode] .r3-segment button {min-height:44px}

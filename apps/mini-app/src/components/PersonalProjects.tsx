@@ -1,3 +1,4 @@
+import { ResourceConnectionContext } from "./ResourceConnectionContext";
 import { useHome } from "../state/homeContext";
 import { FtProjectQuota } from "./FtProjectQuota";
 import { useSession } from "../state/sessionContext";
@@ -180,7 +181,7 @@ export function PersonalProjects({
   resumeWizard?: { id: string; community: string } | null;
   onActivated?: (projectId: string, communityId: string) => void;
   resumeProfile?: { project: string; community: string; destination?: "support" };
-  setup?: { project: string; community: string; heading: string; advanced: string; resume: boolean };
+  setup?: { links?: boolean; project: string; community: string; heading: string; advanced: string; resume: boolean };
   home?: (next: ProjectEntry) => void;
   initial?: ProjectEntry | null;
   create: boolean;
@@ -200,7 +201,8 @@ export function PersonalProjects({
   const [details, show] = useState(initial?.details ?? false);
   const [opened, setOpened] = useState<string | null>(initial?.opened ?? null);
   const [activating, setActivating] = useState(false);
-  const [advancedOpened, setAdvancedOpened] = useState(false);
+  const [query, setQuery] = useState("");
+  const [advancedOpened, setAdvancedOpened] = useState(!!setup?.links);
   const connectionPanel = useRef<HTMLElement>(null);
   const inFlight = useRef<AbortController | null>(null);
   async function run(cmd: Command, restore = false) {
@@ -405,6 +407,11 @@ export function PersonalProjects({
         </section>
       );
     if (target.connection_assurance !== "DEVICE_ED25519_V1") return <>{shared}</>;
+    const connect = () => void run({op: "activate", project_id: target.project_id, expected_version: data.version});
+    const advanced = <ResourceConnectionContext.Provider value={{
+      project:target.project_id, community:target.community_id, open:connect,
+    }}>{shared}</ResourceConnectionContext.Provider>;
+    if (setup.links && !setup.resume) return advanced;
     return (
       <>
         <h1>{setup.heading}</h1>
@@ -414,7 +421,7 @@ export function PersonalProjects({
             <p>{locale === "ru" ? "Проверьте подключение или продолжите с последнего шага." :
               "Check the connection or pick up where you left off."}</p>
             <button data-testid="setup-open-connection" disabled={busy}
-              onClick={() => void run({op: "activate", project_id: target.project_id, expected_version: data.version})}>
+              onClick={connect}>
               {busy ? copy.opening : copy.groupBot}
             </button>
           </section>
@@ -423,7 +430,7 @@ export function PersonalProjects({
           if (event.currentTarget.open) setAdvancedOpened(true);
         }}>
           <summary style={{cursor: "pointer", paddingBlock: 12}}>{setup.advanced}</summary>
-          {advancedOpened && shared}
+          {advancedOpened && advanced}
         </details>
       </>
     );
@@ -639,12 +646,17 @@ export function PersonalProjects({
       </>
     );
   }
+  const filtered = data.projects.filter(p => p.name.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale)));
+  const search = locale === "ru" ? "Найти проект по названию" : "Find a project by name";
   return (
     <>
       <button onClick={open}>＋ {copy.create}</button>
       <h2>{copy.personal}</h2>
       {data.projects.length === 0 && <p>{copy.empty}</p>}
-      {data.projects.map(projectRow)}
+      {data.projects.length > 0 && <input type="search" aria-label={search} placeholder={search}
+        style={{width:"100%", minHeight:44, boxSizing:"border-box"}} value={query} onChange={e => setQuery(e.target.value)} />}
+      {!!data.projects.length && !filtered.length && <p role="status">{locale === "ru" ? "Проекты не найдены" : "No projects found"}</p>}
+      {filtered.map(projectRow)}
       <button
         className="at-link"
         disabled={busy}
