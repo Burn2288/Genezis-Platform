@@ -260,7 +260,7 @@ export function SetupView({
     <div
       id={`setup-tabpanel-${activeTab}`}
       role="tabpanel"
-      aria-labelledby={`setup-tab-${activeTab}`}
+      aria-labelledby={operator && activeTab === "links" ? "setup-view-heading" : `setup-tab-${activeTab}`}
       className="stack-md"
     >
       {activeTab === "links" && ftOwner && (
@@ -352,32 +352,24 @@ export function SetupView({
   if (operator) {
     const project = home.activeProject;
     const copy = operatorCopy[locale];
-    return (
-      <section
-        className="stack-md"
-        data-testid="setup-view"
-        aria-labelledby="setup-view-heading"
-      >
-        <h1 id="setup-view-heading" data-route-heading="true" tabIndex={-1}>
-          {copy.title}
-        </h1>
-        {project && activeTab !== "projects" && <strong>{project.name}</strong>}
+    const showLinks = activeTab === "links";
+    const navigation = (
         <div
           className="setup-tabs"
-          role="tablist"
+          role={showLinks ? "group" : "tablist"}
           aria-label={copy.sections}
           data-testid="setup-tabs"
         >
-          {tabs.map(({ id }) => {
+          {tabs.filter(({id}) => !showLinks || id !== "links").map(({ id }) => {
             const selected = activeTab === id;
             return (
               <button
                 key={id}
                 type="button"
-                role="tab"
+                role={showLinks ? undefined : "tab"}
                 id={`setup-tab-${id}`}
-                aria-selected={selected}
-                aria-controls={`setup-tabpanel-${id}`}
+                aria-selected={showLinks ? undefined : selected}
+                aria-controls={selected ? `setup-tabpanel-${id}` : undefined}
                 className="setup-tab"
                 data-testid={`setup-tab-${id}`}
                 style={{
@@ -394,7 +386,30 @@ export function SetupView({
             );
           })}
         </div>
-        {activeTab === "links" || activeTab === "projects" || activeTab === "resources" ? (
+    );
+    return (
+      <section
+        className="stack-md"
+        data-testid="setup-view"
+        aria-labelledby="setup-view-heading"
+      >
+        <h1 id="setup-view-heading" data-route-heading="true" tabIndex={-1}>
+          {showLinks ? copy.tabs.links : copy.title}
+        </h1>
+        {project && !showLinks && activeTab !== "projects" && <strong>{project.name}</strong>}
+        {showLinks ? (
+          <>
+            {panel}
+            <details className="at-box">
+              <summary style={{ minHeight: 44, cursor: "pointer", fontWeight: 600 }}>
+                {locale === "ru" ? "Другие настройки" : "Other settings"}
+              </summary>
+              {project && <p>{project.name}</p>}
+              {navigation}
+            </details>
+          </>
+        ) : navigation}
+        {activeTab === "links" ? null : activeTab === "projects" || activeTab === "resources" ? (
           panel
         ) : (
           <details

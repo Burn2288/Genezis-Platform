@@ -62,11 +62,15 @@ with sync_playwright() as pw:
         days = (datetime.fromisoformat(data['to']) - datetime.fromisoformat(data['from'])).days
         calls.append(days)
         group = dict(choice_label='От друзей' if days == 7 else 'hidden-source',
-                     form_version=2, completed_count=6, suppressed=False)
+                     campaign_id="promo", campaign_revision=1, form_version=2, completed_count=6, suppressed=False)
         return ok(dict(view='ANALYTICS', analytics=dict(
             tenant_id=TENANT, community_id=COMMUNITY, coverage_start=data['from'],
             coverage_end=data['to'], as_of=data['as_of'], coverage_complete=True,
             eligible_count=12, answered_count=9, unknown_count=3, suppressed=days == 1,
+            campaign_touches=dict(suppressed=False, rows=[
+                dict(kind="FIRST", campaign_id="promo", revision=1, people=5),
+                dict(kind="REENTRY", campaign_id="promo", revision=1, people=3),
+            ]),
             admissions=dict(new_members=5, approved=6, declined=3),
             source_groups=[group], suppressed_groups_count=0, next_cursor=None)))
 
@@ -74,10 +78,15 @@ with sync_playwright() as pw:
     page.route('**/*', serve)
     page.goto(BASE + 'analytics')
     for value in ['Новые участники · 5', '75%', '9', '6', '3', 'Неизвестный источник · 3',
-                  'От друзей · Версия 2 — 6']:
+                  'От друзей · Версия 2 · Кампания promo (1) — 6']:
         expect(page.get_by_text(value, exact=True)).to_be_visible()
+    touches = page.get_by_test_id("campaign-touches")
+    for title, people in [("Первичное касание", 5), ("Повторный вход", 3)]:
+        section = touches.locator("section").filter(has_text=title)
+        expect(section.locator("li")).to_have_text(f"promo · Версия 1 — {people}")
     page.get_by_role('combobox', name='Период').select_option('cohort_24h')
     expect(page.get_by_text('Статистика скрыта', exact=False)).to_be_visible()
+    expect(touches).to_have_count(0)
     assert 'hidden-source' not in page.content() and '75%' not in page.content()
     assert calls == [7, 1] and not errors, (calls, errors)
     browser.close()
