@@ -12,6 +12,7 @@ import { StaffQueue } from "../screens/SupportView";
 import { PersonalProjects, type ProjectEntry } from "./PersonalProjects";
 import { ProjectEntryControl } from "../screens/ProjectEntryControl";
 import { TeamInvitationEntry } from "../screens/TeamPersonal";
+import { ApplicantForm } from "./ApplicantForm";
 import { ApplicantEntry, InviteApplicant } from "./ApplicantEntry";
 import { LegacyAccess } from "./LegacyAccess";
 import { OwnerWorkspace } from "./OwnerWorkspace";
@@ -910,6 +911,15 @@ function AtlasContent({
           }}
           sessionKey={session.sessionKey} locale={locale} />
       ) : unavailable;
+  else if (kind === "onboarding" && personalMember && active && session.subjectId)
+    content = (
+      <section className="at-box stack-sm">
+        <h1>{copy.application}</h1>
+        <strong><bdi>{active.name}</bdi></strong>
+        <ApplicantForm key={JSON.stringify([session.sessionKey, session.subjectId, active.project_id, active.community_id])}
+          projectId={active.project_id} communityId={active.community_id} locale={locale} />
+      </section>
+    );
   else if ((kind === "community" || kind === "onboarding") && !community)
     content =
       home.viewState === "LOADING" ? (
