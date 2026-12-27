@@ -151,6 +151,8 @@ function ScopedSpaces({
   const [loadError, setLoadError] = useState<ApiError | null>(null);
 
   // Catalog filters
+  const [editingInterests, editInterests] = useState(false);
+  const [requestedOnly, showRequested] = useState(false);
   const [kindFilter, setKindFilter] = useState<KindFilterValue>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
@@ -175,7 +177,7 @@ function ScopedSpaces({
   useEffect(() => {
     if (prevTenantRef.current !== activeTenantId) {
       prevTenantRef.current = activeTenantId;
-      setKindFilter("ALL");
+      setKindFilter("ALL"); showRequested(false);
       setSearchQuery("");
       setInterestsFeedback(null);
       setInterestsError(null);
@@ -311,6 +313,8 @@ function ScopedSpaces({
     }
     const q = searchQuery.trim().toLowerCase();
     return projection.spaces.filter((sp) => {
+      if (requestedOnly && !projection.pending_access_requests.some(r =>
+        r.resource_id === sp.resource_id && r.state === "PENDING")) return false;
       if (kindFilter !== "ALL" && sp.kind !== kindFilter) {
         return false;
       }
@@ -325,7 +329,7 @@ function ScopedSpaces({
       }
       return true;
     });
-  }, [projection, kindFilter, searchQuery]);
+  }, [projection, kindFilter, searchQuery, requestedOnly]);
 
   const policySpaceOptions = useMemo<PolicySpaceOption[]>(() => {
     if (!projection) {
@@ -560,7 +564,7 @@ function ScopedSpaces({
     }
   };
 
-  const isFiltered = kindFilter !== "ALL" || searchQuery.trim().length > 0;
+  const isFiltered = requestedOnly || kindFilter !== "ALL" || searchQuery.trim().length > 0;
   const pinnedStarter = projection?.pinned_starter ?? projection?.pinned_admission ?? null;
 
   return (
@@ -665,6 +669,9 @@ function ScopedSpaces({
       {(phase === "READY" || (phase === "OFFLINE_LIMITED" && projection !== null)) &&
         projection !== null && (
           <div className="spaces-layout stack-md" style={{ minWidth: 0, maxWidth: "100%" }}>
+            {canEditInterests && !editingInterests && <button type="button" className="r4-secondary"
+              onClick={() => editInterests(true)}>{locale === "ru" ? "Изменить интересы" : "Edit interests"}</button>}
+            <div hidden={canEditInterests && editingInterests}>
             {/* Active moderation sanction warning */}
             {projection.has_blocking_sanction && (
               <div
@@ -707,7 +714,11 @@ function ScopedSpaces({
               </div>
             )}
 
-            {canEditInterests && (
+            </div>
+            {canEditInterests && editingInterests && (
+            <div data-r4-level="interests">
+            <button type="button" data-r4-back className="r4-back" onClick={() => editInterests(false)}>
+              {locale === "ru" ? "К пространствам" : "Back to spaces"}</button>
             <section
               className="card spaces-interests-card stack-sm"
               data-testid="spaces-interests-section"
@@ -815,9 +826,14 @@ function ScopedSpaces({
                 </div>
               )}
             </section>
-
+            </div>
             )}
 
+            <div hidden={canEditInterests && editingInterests}>
+            <button type="button" className="r4-secondary" aria-pressed={requestedOnly}
+              onClick={() => showRequested(!requestedOnly)}>
+              {locale === "ru" ? "Мои запросы" : "My requests"} · {projection.pending_access_requests.filter(r => r.state === "PENDING").length}
+            </button>
             {/* Filters + Catalog */}
             <section
               className="card spaces-catalog-card stack-sm"
@@ -832,7 +848,7 @@ function ScopedSpaces({
                     className="btn btn-ghost touch-target"
                     data-testid="spaces-reset-filters-btn"
                     onClick={() => {
-                      setKindFilter("ALL");
+                      setKindFilter("ALL"); showRequested(false);
                       setSearchQuery("");
                     }}
                     style={{ minHeight: "44px" }}
@@ -978,7 +994,7 @@ function ScopedSpaces({
                   onAction={
                     isFiltered
                       ? () => {
-                          setKindFilter("ALL");
+                          setKindFilter("ALL"); showRequested(false);
                           setSearchQuery("");
                         }
                       : undefined
@@ -1046,6 +1062,21 @@ function ScopedSpaces({
                           </p>
                         )}
 
+                        {!isTopic && (
+                          <div className="stack-xs">
+                            <strong className="text-sm">{copy.catalog.grantStateLabel}</strong>
+                            <div className="row-wrap" style={{ gap: "6px" }}>
+                              <StatusBadge
+                                tone={grantStateTone(displayGrantState)}
+                                label={copy.catalog.grantStates[displayGrantState]}
+                                testId={`space-grant-state-${space.resource_id}`}
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        <details className="r4-section">
+                          <summary>{locale === "ru" ? "Источник и участие" : "Source and membership"}</summary>
                         {/* Starter / Recommended badges */}
                         <div className="row-wrap" style={{ gap: "6px" }}>
                           {space.starter_included && (
@@ -1082,16 +1113,6 @@ function ScopedSpaces({
                           </div>
                         )}
 
-                        {!isTopic && (
-                          <div className="stack-xs">
-                            <strong className="text-sm">{copy.catalog.grantStateLabel}</strong>
-                            <div className="row-wrap" style={{ gap: "6px" }}>
-                              <StatusBadge
-                                tone={grantStateTone(displayGrantState)}
-                                label={copy.catalog.grantStates[displayGrantState]}
-                                testId={`space-grant-state-${space.resource_id}`}
-                              />
-                            </div>
                             {tracksMembership(space.kind) && (
                               <div className="row-wrap" style={{ gap: "6px" }}>
                                 <StatusBadge
@@ -1101,9 +1122,7 @@ function ScopedSpaces({
                                 />
                               </div>
                             )}
-                          </div>
-                        )}
-
+                        </details>
                         {/* ForumTopic navigation-only panel (NEVER private ACL / NEVER grantable) */}
                         {isTopic && (
                           <div
@@ -1151,6 +1170,7 @@ function ScopedSpaces({
                                 ? copy.catalog.requestingBtn
                                 : action === "request" ? copy.catalog.requestBtn
                                 : locale === "ru" ? "Отменить запрос" : "Cancel request"}
+                              {!isRequestingThis && <> · <bdi>{space.name}</bdi></>}
                             </button>
                           </div>
                         )}
@@ -1207,6 +1227,7 @@ function ScopedSpaces({
                 )}
               </div>
             )}
+            </div>
           </div>
         )}
     </section>
