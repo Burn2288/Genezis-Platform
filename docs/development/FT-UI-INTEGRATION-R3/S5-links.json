@@ -1,0 +1,149 @@
+[
+  {
+    "id": "F-04.01",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Browse.load",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. Загружены два проекта, включая второй проект для проверки фильтра."
+  },
+  {
+    "id": "F-04.02",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты → Поиск",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Browse.load",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. По названию Клуб и точному идентификатору владельца осталась одна карточка."
+  },
+  {
+    "id": "F-04.03",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты → Открыть проект",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Browse.navigate",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. Открыт проект club, проверены код и владелец."
+  },
+  {
+    "id": "F-04.04",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты → Карточка → Открыть владельца",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Browse",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. Из карточки открыт владелец с Telegram ID 123 и выполнен возврат."
+  },
+  {
+    "id": "F-04.05",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты → Карточка → Команда проекта",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ProjectTeam.open",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. В составе команды показан staff с ролью модератора."
+  },
+  {
+    "id": "F-04.06",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты → Карточка → Ресурсы",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Browse.navigate",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. В ресурсах проекта показана Группа клуба."
+  },
+  {
+    "id": "F-04.07",
+    "status": "PARTIAL",
+    "path": "ADMIN → Проекты → Карточка → Журнал → Команды на этой странице",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Browse",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. Раскрыта команда CR-04.entry.action.v1 на странице журнала. Для полного перечня функций проекта требуется серверная сводка за пределами текущей страницы."
+  },
+  {
+    "id": "F-04.08",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты → Ресурсы → Статус привязки",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ResourceFacts",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. Для ресурса проекта показан активный статус привязки."
+  },
+  {
+    "id": "F-04.09",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты → Карточка → Журнал",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Browse.load",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. Журнал выбранного проекта содержит операцию queued."
+  },
+  {
+    "id": "F-04.10",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты → Карточка → Диагностика",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ProjectDiagnostics.read",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. CR-10.diagnostics.read.v1 вызван для club, показана безопасная сводка."
+  },
+  {
+    "id": "F-04.11",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Боты",
+    "handler": "apps/mini-app/src/components/Platform.tsx#BotRegistry.filter",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. Открыта запись из реестра привязок."
+  },
+  {
+    "id": "F-04.12",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Боты → Открыть карточку бота",
+    "handler": "apps/mini-app/src/components/Platform.tsx#BotRegistry.open",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. Карточка перечитана по link, код бота 12345. При 403 в связанном переходе данные скрыты."
+  },
+  {
+    "id": "F-04.13",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Боты → Статус",
+    "handler": "apps/mini-app/src/components/Platform.tsx#BotRegistry",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. Активный статус привязки показан отдельно от результата «Только наблюдение»."
+  },
+  {
+    "id": "F-04.14",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Боты → История привязки",
+    "handler": "apps/mini-app/src/components/Platform.tsx#BotRegistry",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. При audit.read показаны четыре даты привязки."
+  },
+  {
+    "id": "F-04.15",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Группы и каналы",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ResourceRegistry.load",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. В одном реестре загружены группа и канал."
+  },
+  {
+    "id": "F-04.16",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Группы и каналы → Права при проверке",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ResourceFacts",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. Для группы видны администрирование и приглашения, для канала показано истечение срока проверки."
+  },
+  {
+    "id": "F-04.17",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Карточка → Связанные боты и группы → Открыть группу → Бот → Проект → Владелец, Действия пользователя в журнале → Карточка события → Получатель",
+    "handler": "apps/mini-app/src/components/Platform.tsx#DestinationCard.read",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. Пройдены четыре вложенные карточки до владельца и возврат, журнал проекта, событие 8 и получатель 456 с возвратом к пользователю 123."
+  },
+  {
+    "id": "F-04.18",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Операции платформы",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Operations.load",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. В списке найдены и открыты три разные операции."
+  },
+  {
+    "id": "F-04.19",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Операции платформы → Открыть операцию",
+    "handler": "apps/mini-app/src/components/Platform.tsx#OperationCard.run",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. Для readonly без control кнопка сверки отсутствует."
+  },
+  {
+    "id": "F-04.20",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Операции → Отмена",
+    "handler": "apps/mini-app/src/components/Platform.tsx#OperationCard.run",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. Отмена queued с версией 3 отправлена один раз после двойного подтверждения. Карточка и список отражают отмену."
+  },
+  {
+    "id": "F-04.21",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Операции → Сверка",
+    "handler": "apps/mini-app/src/components/Platform.tsx#OperationCard.run",
+    "result": "Chromium 320 px, локальный API, r3_s5_links.py. Сверка uncertain с версией 7 отправлена один раз. UNKNOWN сохранён, исходная команда не повторена."
+  }
+]
