@@ -316,6 +316,7 @@ export interface AssuranceApproveResult {
 }
 
 export interface TeamMemberGrantItem {
+  readonly work_access?: true;
   readonly grant_id: string;
   readonly version: number;
   readonly delegable: boolean;
