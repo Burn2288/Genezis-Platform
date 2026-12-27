@@ -1,3 +1,4 @@
+import "../components/s4.css";
 import { useEffect, useRef, useState } from "react";
 import { ftRequest } from "../api/ftRequest";
 
@@ -28,6 +29,7 @@ export function MemberSpaces({ projectId, communityId, locale }: Props) {
 
 function Catalog({ projectId, locale }: Pick<Props, "projectId" | "locale">) {
   const ru = locale === "ru";
+  const [filter, setFilter] = useState<Space["state"]>();
   const [spaces, setSpaces] = useState<Space[]>();
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<"denied" | "read" | "request">();
@@ -95,8 +97,9 @@ function Catalog({ projectId, locale }: Pick<Props, "projectId" | "locale">) {
     };
   }, []);
 
+  const visible = spaces?.filter(space => !filter || filter === space.state);
   return (
-    <section className="card-subtle stack-sm" style={{ overflowWrap: "anywhere" }}>
+    <section className="r3-card s4-panel stack-sm" style={{ overflowWrap: "anywhere" }}>
       <button type="button" disabled={busy} onClick={() => void refresh()}>
         {busy ? (ru ? "Подождите…" : "Please wait…") : (ru ? "Обновить" : "Refresh")}
       </button>
@@ -108,8 +111,20 @@ function Catalog({ projectId, locale }: Pick<Props, "projectId" | "locale">) {
           ? (ru ? "Статус заявки неизвестен. Обновите каталог перед повторной попыткой." : "Request status unknown. Refresh before retrying.")
           : (ru ? "Не удалось загрузить каталог. Попробуйте обновить." : "Could not load the catalog. Try refreshing.")}</p>}
       {spaces?.length === 0 && <p>{ru ? "Дополнительных разделов пока нет." : "No additional spaces yet."}</p>}
-      {spaces?.map(space => (
-        <div key={space.resource_id} className="stack-xs">
+      {!!spaces?.length && <div className="s4-controls">
+        {(["AVAILABLE","PENDING","GRANTED","REVOKED"] as const).map(state => {
+          const count = spaces.filter(s => s.state === state).length;
+          return count || state === filter ? <button type="button" key={state} disabled={busy || !!confirming}
+            aria-pressed={filter === state} onClick={() => setFilter(state === filter ? undefined : state)}>
+            {labels[state][locale]} · {count}
+          </button> : null;
+        })}
+        {filter && <button type="button" disabled={busy || !!confirming} onClick={() => setFilter(undefined)}>
+          {ru ? "Показать все" : "Show all"}
+        </button>}
+      </div>}
+      {visible?.map(space => (
+        <div key={space.resource_id} className="s4-item stack-xs">
           <strong><bdi>{space.name}</bdi></strong>
           <small>{labels[space.state][locale]}</small>
           {canCancel(space) && (confirming === space ? (

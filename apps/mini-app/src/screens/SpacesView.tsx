@@ -1,3 +1,4 @@
+import "../components/s4.css";
 /**
  * DEV-31 S3 Spaces & Access Workspace (`/app/spaces`).
  *
@@ -563,7 +564,7 @@ function ScopedSpaces({
 
   return (
     <section
-      className="spaces-workspace stack-md"
+      className="spaces-workspace s4-panel stack-md"
       data-testid="spaces-view"
       aria-label={copy.title}
       style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
@@ -1226,6 +1227,7 @@ function SpaceAssignments({ projection, ru, disabled, reload }: {
   disabled: boolean;
   reload: () => Promise<SpacesProjectionResult | undefined>;
 }) {
+  const [query, search] = useState("");
   const [resource, choose] = useState("");
   const [number, identify] = useState("");
   const [reason, explain] = useState("");
@@ -1239,6 +1241,7 @@ function SpaceAssignments({ projection, ru, disabled, reload }: {
   const spaces = projection.spaces.filter(s => !s.navigation_only && s.kind !== "FORUM_TOPIC");
   const findSpace = (id: string) => spaces.find(s => s.resource_id === id);
   const name = (id: string) => findSpace(id)?.name;
+  const matches = (row: {resource_id:string}) => (name(row.resource_id) ?? "").toLowerCase().includes(query.toLowerCase().trim());
   const person = (id: string) => /^subj-tg-[1-9]\d*$/.test(id) ? "Telegram № " + id.slice(8) : id;
   const labels = {
     grant: ru ? "Выдать доступ" : "Grant access",
@@ -1334,16 +1337,22 @@ function SpaceAssignments({ projection, ru, disabled, reload }: {
         {labels.grant}
       </button>
     </>}
+    {(reviews || grants) && <div className="s4-controls">
+      <input type="search" className="field-input" autoComplete="off" disabled={busy}
+        value={query} onChange={e => search(e.target.value)}
+        aria-label={ru ? "Поиск по пространству" : "Filter by space"}
+        placeholder={ru ? "Пространство в заявках и назначениях" : "Space in requests and assignments"} />
+    </div>}
     {reviews && <>
-      <h3>{ru ? "Заявки на дополнительный доступ" : "Additional requests"} · {reviews.length}</h3>
-      {reviews.map(row => <article key={row.request_id}>
+      <h3>{ru ? "Заявки на дополнительный доступ" : "Additional requests"} · {reviews.filter(matches).length} / {reviews.length}</h3>
+      {reviews.filter(matches).map(row => <article className="s4-item" key={row.request_id}>
         <strong>{name(row.resource_id)} · {person(row.subject_id)}</strong>
         <div>{button({ kind: "approve", row })}{button({ kind: "decline", row })}</div>
       </article>)}
     </>}
     {grants && <>
-      <h3>{ru ? "Действующие назначения" : "Active assignments"} · {grants.length}</h3>
-      {grants.map(row => <article key={row.grant_id}>
+      <h3>{ru ? "Действующие назначения" : "Active assignments"} · {grants.filter(matches).length} / {grants.length}</h3>
+      {grants.filter(matches).map(row => <article className="s4-item" key={row.grant_id}>
         <strong>{name(row.resource_id)} · {person(row.subject_id)}</strong>
         {tracksMembership(findSpace(row.resource_id)?.kind) &&
           <p>{SPACES_COPY[ru ? "ru" : "en"].catalog.observationStates[row.observation_state]}</p>}

@@ -1,4 +1,3 @@
-import "../components/s4.css";
 import { MembershipCheck } from "./MembershipCheck";
 import { useEffect, useState } from "react";
 import { isApiError } from "../api/client";
