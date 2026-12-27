@@ -22,6 +22,23 @@ export function ResourceDirectory({resources, bindings, onOpenRules, manageGroup
     VERIFIED: t("Проверено", "Verified"), DISABLED: t("Отключено", "Disabled"),
     REJECTED: t("Проверка не пройдена", "Check failed"),
   }[s] ?? t("Статус неизвестен", "Status unknown"));
+  function permission(code: string) {
+    switch (code.toLowerCase()) {
+      case "invite":
+      case "can_invite_users": return t("Приглашать участников", "Invite members");
+      case "is_administrator": return t("Администратор", "Administrator");
+      case "can_delete_messages": return t("Удалять сообщения", "Delete messages");
+      case "can_restrict_members": return t("Ограничивать участников", "Restrict members");
+      case "can_manage_chat": return t("Управлять чатом", "Manage chat");
+      case "can_post_messages": return t("Публиковать сообщения", "Post messages");
+      case "can_edit_messages": return t("Редактировать сообщения", "Edit messages");
+      case "can_pin_messages": return t("Закреплять сообщения", "Pin messages");
+      case "can_promote_members": return t("Назначать администраторов", "Promote members");
+      case "can_change_info": return t("Менять сведения о чате", "Change chat info");
+      case "can_manage_topics": return t("Управлять темами", "Manage topics");
+      default: return t("Неизвестное право", "Unknown permission") + " (" + code + ")";
+    }
+  }
   const links = bindings?.filter(b => b.binding_state === "ACTIVE" || b.binding_state === "STAGED");
   const ids = new Set(bindings?.map(b => b.bot_id));
   const enabled = new Set(links?.filter(b => b.binding_state === "ACTIVE").map(b => b.bot_id));
@@ -31,7 +48,7 @@ export function ResourceDirectory({resources, bindings, onOpenRules, manageGroup
     const rows = links?.filter(b => b.bot_id === id) ?? [];
     const related = rows.map(b => resources?.find(r => r.resource_id === b.primary_resource_id)?.name
       || t("Название недоступно", "Name unavailable"));
-    const rights = [...new Set(rows.flatMap(b => b.rights))];
+    const rights = [...new Set(rows.flatMap(b => b.rights ?? []).map(permission))];
     return {
       id, name: t("Бот ", "Bot ") + id,
       status: state(enabled.has(id) ? "ACTIVE" : rows[0]?.binding_state ?? bindings.find(b => b.bot_id === id)!.binding_state),
