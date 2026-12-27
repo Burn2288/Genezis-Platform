@@ -1,0 +1,835 @@
+[
+  {
+    "id": "F-02.01",
+    "status": "WIRED",
+    "path": "ADMIN → Обзор платформы → Текущие показатели → Подтверждённые пользователи",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Overview.metric",
+    "result": "Статическая проверка · Счётчик verified_users ведёт в реестр."
+  },
+  {
+    "id": "F-02.02",
+    "status": "WIRED",
+    "path": "ADMIN → Обзор платформы → Новые пользователи",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Overview.periodCount",
+    "result": "Статическая проверка · Проверка периода и переход к регистрациям на странице пользователей."
+  },
+  {
+    "id": "F-02.03",
+    "status": "WIRED",
+    "path": "ADMIN → Обзор платформы → Активные пользователи",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Overview.periodCount",
+    "result": "Статическая проверка · Активность за выбранный период, сравнение с числом подтверждённых пользователей."
+  },
+  {
+    "id": "F-02.04",
+    "status": "WIRED",
+    "path": "ADMIN → Обзор платформы → Текущие показатели → Активные проекты",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Overview.metric",
+    "result": "Статическая проверка · active_projects и staged_projects из overview, переход в реестр проектов."
+  },
+  {
+    "id": "F-02.05",
+    "status": "WIRED",
+    "path": "ADMIN → Обзор платформы → Текущие показатели → Боты",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Overview.registryCount",
+    "result": "Статическая проверка · Число ботов отделено от bot_bindings."
+  },
+  {
+    "id": "F-02.06",
+    "status": "WIRED",
+    "path": "ADMIN → Обзор платформы → Текущие показатели → Группы / Каналы",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Overview.registryCount",
+    "result": "Статическая проверка · Для каждого типа передан отдельный фильтр реестра."
+  },
+  {
+    "id": "F-02.07",
+    "status": "WIRED",
+    "path": "ADMIN → Обзор платформы → Известные участники",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Overview.registryCount",
+    "result": "Статическая проверка · Сервер считает уникальных активных участников команд. null выводится как отсутствие данных."
+  },
+  {
+    "id": "F-02.08",
+    "status": "WIRED",
+    "path": "ADMIN → Обзор платформы → Открытые обращения",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Overview.registryCount",
+    "result": "Статическая проверка · Счётчик исключает CLOSED. Переход только при support_available."
+  },
+  {
+    "id": "F-02.09",
+    "status": "WIRED",
+    "path": "ADMIN → Обзор платформы → Текущие показатели → Проблемные подключения",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Overview.registryCount",
+    "result": "Статическая проверка · Показан доступный серверный итог, без замены пропуска нулём."
+  },
+  {
+    "id": "F-02.10",
+    "status": "WIRED",
+    "path": "ADMIN → Обзор платформы → Текущие показатели → Активные правила",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Overview.registryCount",
+    "result": "Статическая проверка · Сервер отбирает опубликованные правила по RuleRead. Показан итог."
+  },
+  {
+    "id": "F-02.11",
+    "status": "WIRED",
+    "path": "ADMIN → Обзор платформы → Последние события → Запись",
+    "handler": "apps/mini-app/src/components/Platform.tsx#RecentEvents",
+    "result": "Статическая проверка · До пяти последних записей аудита с переходом в карточку."
+  },
+  {
+    "id": "F-02.12",
+    "status": "WIRED",
+    "path": "ADMIN → Обзор платформы → Период",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Overview",
+    "result": "Статическая проверка · Смена 7/30/1 очищает прежние данные и запрашивает overview."
+  },
+  {
+    "id": "F-02.13",
+    "status": "PARTIAL",
+    "path": "ADMIN → Обзор платформы → Показатель → Реестр",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Overview.metric",
+    "result": "Остаток · Переходы в доступные реестры есть. Сервер не отдаёт отдельные списки активных правил и расхождений. Фильтр дат пользователей ограничен загруженной страницей."
+  },
+  {
+    "id": "F-03.01",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Подтверждённые пользователи",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Directory",
+    "result": "Статическая проверка · Проверяются размер выдачи, идентичность записи и смещения."
+  },
+  {
+    "id": "F-03.02",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Telegram ID, @username или статус → Найти",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Directory.go",
+    "result": "Статическая проверка · Запрос users с q по ID или статусу."
+  },
+  {
+    "id": "F-03.03",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Поиск → Имя или @username GENEZIS / Telegram",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Directory.go",
+    "result": "Статическая проверка · Два режима поиска и проверка ответа на точное совпадение username."
+  },
+  {
+    "id": "F-03.04",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Роль на странице / За выбранный период",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Directory",
+    "result": "Статическая проверка · Фильтры по роли и доступным датам действуют на странице, область обозначена."
+  },
+  {
+    "id": "F-03.05",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Карточка пользователя",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Directory",
+    "result": "Статическая проверка · Выбор конкретной записи, сохранение поиска при возврате."
+  },
+  {
+    "id": "F-03.06",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Карточка → Регистрация",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Directory",
+    "result": "Статическая проверка · Время Unix проверяется перед выводом даты."
+  },
+  {
+    "id": "F-03.07",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Карточка → Последняя активность",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Directory",
+    "result": "Статическая проверка · Дата не может предшествовать регистрации."
+  },
+  {
+    "id": "F-03.08",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Карточка → Статус учётной записи",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Directory",
+    "result": "Статическая проверка · Статус идентичности выводится отдельно от статуса администратора."
+  },
+  {
+    "id": "F-03.09",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Карточка → Тарифы и лимиты",
+    "handler": "apps/mini-app/src/components/Platform.tsx#UserPlans.load",
+    "result": "Статическая проверка · Действующий тариф сверяется с допустимыми уровнями."
+  },
+  {
+    "id": "F-03.10",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Карточка → Тарифы и лимиты → Проект",
+    "handler": "apps/mini-app/src/components/Platform.tsx#UserPlans.usage",
+    "result": "Статическая проверка · Отображаются пары расхода и лимита по трём квотам."
+  },
+  {
+    "id": "F-03.11",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Карточка → Проекты пользователя",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Browse.load",
+    "result": "Статическая проверка · Запрос проектов владельца и проверка принадлежности ответа."
+  },
+  {
+    "id": "F-03.12",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Карточка → Участие в других проектах",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Directory",
+    "result": "Статическая проверка · Отдельный список и роль в каждом доступном проекте."
+  },
+  {
+    "id": "F-03.13",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Карточка → Боты и группы",
+    "handler": "apps/mini-app/src/components/Platform.tsx#LinkedResources.load",
+    "result": "Статическая проверка · Проверяются владелец, ресурс и привязка из users."
+  },
+  {
+    "id": "F-03.14",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Карточка → История обращений",
+    "handler": "apps/mini-app/src/components/Platform.tsx#TicketHistory.load",
+    "result": "Статическая проверка · Страницы обращений выбранного пользователя и переход к карточке."
+  },
+  {
+    "id": "F-03.15",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Карточка → История действий",
+    "handler": "apps/mini-app/src/components/Platform.tsx#UserActions.load",
+    "result": "Статическая проверка · Журнал по автору только с правом аудита."
+  },
+  {
+    "id": "F-03.16",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Карточка → Проверить ограничение → Ограничить доступ",
+    "handler": "apps/mini-app/src/components/Platform.tsx#UserAccess.submit",
+    "result": "Статическая проверка · Обязательная причина, подтверждение, сверка версии."
+  },
+  {
+    "id": "F-03.17",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Карточка → Проверить ограничение → Снять ограничение",
+    "handler": "apps/mini-app/src/components/Platform.tsx#UserAccess.submit",
+    "result": "Статическая проверка · Снятие по текущей версии, проверка смены состояния."
+  },
+  {
+    "id": "F-03.18",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Карточка → Тарифы и лимиты → Тестовый тариф проекта",
+    "handler": "apps/mini-app/src/components/Platform.tsx#CardPlanAccess",
+    "result": "Статическая проверка · Только активный разрешённый тестовый проект и совпадающий владелец. Смена на сервере не выполнялась."
+  },
+  {
+    "id": "F-03.19",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Карточка → История обращений → Заметки",
+    "handler": "apps/mini-app/src/components/Platform.tsx#TicketNotes.load",
+    "result": "Статическая проверка · Проверены признак допуска, внутренняя видимость и версия записи."
+  },
+  {
+    "id": "F-03.20",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Карточка → Связанный объект",
+    "handler": "apps/mini-app/src/components/Platform.tsx#DestinationCard.read",
+    "result": "Статическая проверка · Объект перечитывается и сверяется с запрошенными ключами."
+  },
+  {
+    "id": "F-04.01",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Browse.load",
+    "result": "Статическая проверка · Реестр возвращает страницы по 25."
+  },
+  {
+    "id": "F-04.02",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты → Поиск",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Browse.load",
+    "result": "Статическая проверка · Передаются текст и владелец. Позиции сохраняются по разделу."
+  },
+  {
+    "id": "F-04.03",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты → Открыть проект",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Browse.navigate",
+    "result": "Статическая проверка · Выбранный проект открывает его ресурсы."
+  },
+  {
+    "id": "F-04.04",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты → Карточка → Открыть владельца",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Browse",
+    "result": "Статическая проверка · Адресная ссылка на подтверждённого владельца."
+  },
+  {
+    "id": "F-04.05",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты → Карточка → Команда проекта",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ProjectTeam.open",
+    "result": "Статическая проверка · Сверены проект и владелец. Участник открывается по subject_id."
+  },
+  {
+    "id": "F-04.06",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты → Карточка → Ресурсы",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Browse.navigate",
+    "result": "Статическая проверка · Ресурсы выбранного проекта с данными о подключении."
+  },
+  {
+    "id": "F-04.07",
+    "status": "PARTIAL",
+    "path": "ADMIN → Проекты → Карточка → Журнал → Команды на этой странице",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Browse",
+    "result": "Остаток · Видны уникальные команды загруженной страницы и политика входа ресурса. Полного списка используемых функций сервер не возвращает."
+  },
+  {
+    "id": "F-04.08",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты → Ресурсы → Статус привязки",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ResourceFacts",
+    "result": "Статическая проверка · Состояние привязки отделено от срока наблюдения."
+  },
+  {
+    "id": "F-04.09",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты → Карточка → Журнал",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Browse.load",
+    "result": "Статическая проверка · Журнал выбранного проекта с правом аудита."
+  },
+  {
+    "id": "F-04.10",
+    "status": "WIRED",
+    "path": "ADMIN → Проекты → Карточка → Диагностика",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ProjectDiagnostics.read",
+    "result": "Статическая проверка · Только при совпадении diagnostics_project. Проверка безопасной сводки."
+  },
+  {
+    "id": "F-04.11",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Боты",
+    "handler": "apps/mini-app/src/components/Platform.tsx#BotRegistry.filter",
+    "result": "Статическая проверка · Точный ID бота и постраничный вывод."
+  },
+  {
+    "id": "F-04.12",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Боты → Открыть карточку бота",
+    "handler": "apps/mini-app/src/components/Platform.tsx#BotRegistry.open",
+    "result": "Статическая проверка · Повторное чтение по привязке и проверка версии."
+  },
+  {
+    "id": "F-04.13",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Боты → Статус",
+    "handler": "apps/mini-app/src/components/Platform.tsx#BotRegistry",
+    "result": "Статическая проверка · Состояние и наблюдение разделены."
+  },
+  {
+    "id": "F-04.14",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Боты → История привязки",
+    "handler": "apps/mini-app/src/components/Platform.tsx#BotRegistry",
+    "result": "Статическая проверка · История доступна при audit.read."
+  },
+  {
+    "id": "F-04.15",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Группы и каналы",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ResourceRegistry.load",
+    "result": "Статическая проверка · Серверный фильтр типа и поиск по текущей странице."
+  },
+  {
+    "id": "F-04.16",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Группы и каналы → Права при проверке",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ResourceFacts",
+    "result": "Статическая проверка · Просроченные сведения не показываются как текущие права."
+  },
+  {
+    "id": "F-04.17",
+    "status": "WIRED",
+    "path": "ADMIN → Пользователи → Проекты пользователя → Ресурсы → Бот → Журнал проекта",
+    "handler": "apps/mini-app/src/components/Platform.tsx#DestinationCard.read",
+    "result": "Статическая проверка · Повторные чтения карточек и возврат без размонтирования исходной карточки."
+  },
+  {
+    "id": "F-04.18",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Операции платформы",
+    "handler": "apps/mini-app/src/components/Platform.tsx#Operations.load",
+    "result": "Статическая проверка · Страница операций, поиск по q, проверка формата строк."
+  },
+  {
+    "id": "F-04.19",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Операции платформы → Открыть операцию",
+    "handler": "apps/mini-app/src/components/Platform.tsx#OperationCard.run",
+    "result": "Статическая проверка · Сверяются идентификатор, проект, ресурс и команда."
+  },
+  {
+    "id": "F-04.20",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Операции → Отмена",
+    "handler": "apps/mini-app/src/components/Platform.tsx#OperationCard.run",
+    "result": "Статическая проверка · Только control.cancel в очереди. Подтверждение и перечитывание."
+  },
+  {
+    "id": "F-04.21",
+    "status": "WIRED",
+    "path": "ADMIN → Боты и группы → Операции → Сверка",
+    "handler": "apps/mini-app/src/components/Platform.tsx#OperationCard.run",
+    "result": "Статическая проверка · Только control.reconcile для UNKNOWN или RUNNING. Исходная команда не повторяется."
+  },
+  {
+    "id": "F-05.01",
+    "status": "WIRED",
+    "path": "ADMIN → Администраторы → Реестр",
+    "handler": "apps/mini-app/src/components/Platform.tsx#PlatformWorkspace.load",
+    "result": "Статическая проверка · Проверяется структура назначений. Есть поиск по ID и фильтр статуса."
+  },
+  {
+    "id": "F-05.02",
+    "status": "WIRED",
+    "path": "ADMIN → Администраторы → Назначить администратора → Подтверждённые пользователи → Карточка",
+    "handler": "apps/mini-app/src/components/Platform.tsx#PlatformWorkspace.eligible",
+    "result": "Статическая проверка · Кандидат из реестра, исключены владелец и собственная запись."
+  },
+  {
+    "id": "F-05.03",
+    "status": "WIRED",
+    "path": "ADMIN → Администраторы → Назначить → Права → К сводке → Сохранить",
+    "handler": "apps/mini-app/src/components/Platform.tsx#PlatformWorkspace.save",
+    "result": "Статическая проверка · Выбор из разрешённых прав и сверка сохранённого назначения через list."
+  },
+  {
+    "id": "F-05.04",
+    "status": "WIRED",
+    "path": "ADMIN → Администраторы → Изменить права → К сводке → Сохранить",
+    "handler": "apps/mini-app/src/components/Platform.tsx#PlatformWorkspace.save",
+    "result": "Статическая проверка · Проверены различия, expected_version и повторно полученные права."
+  },
+  {
+    "id": "F-05.05",
+    "status": "WIRED",
+    "path": "ADMIN → Администраторы → Приостановить → К сводке → Сохранить",
+    "handler": "apps/mini-app/src/components/Platform.tsx#PlatformWorkspace.save",
+    "result": "Статическая проверка · Ожидается suspended и увеличение версии."
+  },
+  {
+    "id": "F-05.06",
+    "status": "WIRED",
+    "path": "ADMIN → Администраторы → Отозвать → К сводке → Сохранить",
+    "handler": "apps/mini-app/src/components/Platform.tsx#PlatformWorkspace.save",
+    "result": "Статическая проверка · Ожидается revoked и повторное чтение реестра."
+  },
+  {
+    "id": "F-05.07",
+    "status": "WIRED",
+    "path": "ADMIN → Администраторы → Сотрудник → Действия сотрудника",
+    "handler": "apps/mini-app/src/components/Platform.tsx#PlatformWorkspace.load",
+    "result": "Статическая проверка · Поиск по автору. После сохранения доступна история по получателю."
+  },
+  {
+    "id": "F-05.08",
+    "status": "WIRED",
+    "path": "ADMIN → Администраторы → Даты сотрудника → Дата назначения",
+    "handler": "apps/mini-app/src/components/Platform.tsx#assignmentDate",
+    "result": "Статическая проверка · Поиск исходного назначения по версиям. Возобновление не считается назначением."
+  },
+  {
+    "id": "F-05.09",
+    "status": "WIRED",
+    "path": "ADMIN → Администраторы → Даты сотрудника → Последняя активность",
+    "handler": "apps/mini-app/src/components/Platform.tsx#StaffDates",
+    "result": "Статическая проверка · Проверка совпадения ID, версии и статуса."
+  },
+  {
+    "id": "F-05.10",
+    "status": "WIRED",
+    "path": "ADMIN → Администраторы → Назначить администратора → Проверка кандидата",
+    "handler": "apps/mini-app/src/components/Platform.tsx#PlatformWorkspace.eligible",
+    "result": "Статическая проверка · Исключены изменение собственных полномочий и выдача owner_only."
+  },
+  {
+    "id": "F-05.11",
+    "status": "WIRED",
+    "path": "ADMIN → Администраторы → Изменить права → Выбор прав",
+    "handler": "apps/mini-app/src/components/Platform.tsx#PlatformWorkspace.choose",
+    "result": "Статическая проверка · Делегирование из assignable без передачи владения. Отметка аудита зависит от права чтения."
+  },
+  {
+    "id": "F-06.01",
+    "status": "WIRED",
+    "path": "ADMIN → Поддержка → Общая очередь",
+    "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue",
+    "result": "Статическая проверка · Очередь запрашивается только при support_available. Сверяется субъект ответа."
+  },
+  {
+    "id": "F-06.02",
+    "status": "WIRED",
+    "path": "ADMIN → Поддержка → Поиск → Применить",
+    "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.select",
+    "result": "Статическая проверка · Передаются фильтры темы, категории, статуса и назначения."
+  },
+  {
+    "id": "F-06.03",
+    "status": "WIRED",
+    "path": "ADMIN → Поддержка → Карточка обращения",
+    "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.navigate",
+    "result": "Статическая проверка · Проект и номер проверяются повторно при открытии."
+  },
+  {
+    "id": "F-06.04",
+    "status": "WIRED",
+    "path": "ADMIN → Поддержка → Карточка → Назначить",
+    "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.save",
+    "result": "Статическая проверка · Выбор из доступных сотрудников. Проверен вызов назначения."
+  },
+  {
+    "id": "F-06.05",
+    "status": "WIRED",
+    "path": "ADMIN → Поддержка → Карточка → Переназначить",
+    "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.save",
+    "result": "Статическая проверка · Проверяется новый исполнитель в ответе."
+  },
+  {
+    "id": "F-06.06",
+    "status": "WIRED",
+    "path": "ADMIN → Поддержка → Карточка → Ответ клиенту",
+    "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.save",
+    "result": "Статическая проверка · Публичная видимость, проверка сообщения и автора."
+  },
+  {
+    "id": "F-06.07",
+    "status": "WIRED",
+    "path": "ADMIN → Поддержка → Карточка → Заметка команде",
+    "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.save",
+    "result": "Статическая проверка · Внутренние заметки отделены от переписки, текст хранится отдельно от ответа."
+  },
+  {
+    "id": "F-06.08",
+    "status": "WIRED",
+    "path": "ADMIN → Поддержка → Карточка → Передать",
+    "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.save",
+    "result": "Статическая проверка · Проверяется доступная очередь и код причины."
+  },
+  {
+    "id": "F-06.09",
+    "status": "WIRED",
+    "path": "ADMIN → Поддержка → Карточка → Связанная диагностика",
+    "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue",
+    "result": "Статическая проверка · Вывод только разрешённой записи с датой и номером операции."
+  },
+  {
+    "id": "F-06.10",
+    "status": "WIRED",
+    "path": "ADMIN → Поддержка → Карточка → Действия по статусу",
+    "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.save",
+    "result": "Статическая проверка · Статус меняется штатными действиями назначения, передачи и закрытия. Карточка перечитывается."
+  },
+  {
+    "id": "F-06.11",
+    "status": "WIRED",
+    "path": "ADMIN → Поддержка → Карточка → Закрыть",
+    "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.save",
+    "result": "Статическая проверка · Проверка результата закрытия и текста итога."
+  },
+  {
+    "id": "F-06.12",
+    "status": "WIRED",
+    "path": "ADMIN → Поддержка → Карточка → Открыть повторно",
+    "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue.save",
+    "result": "Статическая проверка · Проверяется публичное сообщение при повторном открытии."
+  },
+  {
+    "id": "F-06.13",
+    "status": "WIRED",
+    "path": "ADMIN → Поддержка → Карточка → История переписки",
+    "handler": "apps/mini-app/src/components/PlatformSupport.tsx#Queue",
+    "result": "Статическая проверка · Отображаются автор, время и текст, заметки в отдельном блоке."
+  },
+  {
+    "id": "F-06.14",
+    "status": "WIRED",
+    "path": "ADMIN → Поддержка → Карточка → Часы поддержки проекта",
+    "handler": "apps/mini-app/src/components/PlatformSupport.tsx#ProjectHours",
+    "result": "Статическая проверка · Проверяются график, часовой пояс и следующее рабочее окно."
+  },
+  {
+    "id": "F-07.01",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Тарифы → Активный проект → Сравнение тарифов и квоты",
+    "handler": "apps/mini-app/src/components/PlansEntitlementsPanel.tsx#PlanComparison",
+    "result": "Статическая проверка · Список доступен в PlansView после portal.plan.read. Текущий уровень и другие варианты разделены."
+  },
+  {
+    "id": "F-07.02",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Тарифы → Активный проект → Сравнение тарифов",
+    "handler": "apps/mini-app/src/components/PlansEntitlementsPanel.tsx#PlanComparison",
+    "result": "Статическая проверка · Сравнение действующего тарифа с выбранным уровнем штатного каталога."
+  },
+  {
+    "id": "F-07.03",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Тарифы → Активный проект → Сравнение тарифов → Возможности",
+    "handler": "apps/mini-app/src/components/PlansEntitlementsPanel.tsx#PlanComparison",
+    "result": "Статическая проверка · Проверены строки возможностей и хранения в сравнении."
+  },
+  {
+    "id": "F-07.04",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Лимиты → Проекты на владельца",
+    "handler": "apps/mini-app/src/components/PlatformSettings.tsx#DefaultFields",
+    "result": "Статическая проверка · max_projects сверяется с серверным потолком. Тест диапазонов пройден."
+  },
+  {
+    "id": "F-07.05",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Лимиты → Ресурсы",
+    "handler": "apps/mini-app/src/components/PlatformSettings.tsx#DefaultFields",
+    "result": "Статическая проверка · max_resources проверяется по серверному потолку и отображается в сравнении."
+  },
+  {
+    "id": "F-07.06",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Лимиты → Сохранить настройки",
+    "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.load",
+    "result": "Статическая проверка · Передача изменённых квот по версии и сверка ответа."
+  },
+  {
+    "id": "F-07.07",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Тарифы → Найти клиента → Карточка → Тарифы и лимиты",
+    "handler": "apps/mini-app/src/components/Platform.tsx#UserPlans.usage",
+    "result": "Статическая проверка · Расход и предел действующих проектов владельца проверяются попарно."
+  },
+  {
+    "id": "F-07.08",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Тарифы → Активный проект → Тестовый тариф → Подтверждение",
+    "handler": "apps/mini-app/src/screens/PlansView.tsx#ScopedPlans.handleChangePlan",
+    "result": "Статическая проверка · Только допустимые тестовые проекты с правами portal.plan.manage и подтверждением. Запись не выполнялась."
+  },
+  {
+    "id": "F-07.09",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Тарифы → Активный проект → Изменить тариф",
+    "handler": "apps/mini-app/src/screens/PlansView.tsx#ScopedPlans.handleChangePlan",
+    "result": "Статическая проверка · Проверяется совпадение намерения, версия и повторное чтение."
+  },
+  {
+    "id": "F-07.10",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Тарифы → Активный проект → Проверка квоты",
+    "handler": "apps/mini-app/src/screens/PlansView.tsx#ScopedPlans.handleCheckQuota",
+    "result": "Статическая проверка · Проверка без списания. Предусмотрена обработка превышения."
+  },
+  {
+    "id": "F-07.11",
+    "status": "PARTIAL",
+    "path": "ADMIN → Настройки платформы → Тарифы → Активный проект → Что изменится при понижении тарифа?",
+    "handler": "apps/mini-app/src/components/PlansEntitlementsPanel.tsx#PlansEntitlementsPanel",
+    "result": "Остаток · Отображение гарантии зависит от ответа сервера. Реальное понижение и сохранность данных не проверялись."
+  },
+  {
+    "id": "F-08.01",
+    "status": "WIRED",
+    "path": "ADMIN → Журнал действий → История действий",
+    "handler": "apps/mini-app/src/components/Platform.tsx#readAudit",
+    "result": "Статическая проверка · Страницы событий назначений с проверкой версий. Остальные источники выбираются отдельно."
+  },
+  {
+    "id": "F-08.02",
+    "status": "WIRED",
+    "path": "ADMIN → Журнал действий → Раздел журнала → Регистрация пользователей",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ObjectHistory",
+    "result": "Статическая проверка · Источник registrations, связь с карточкой пользователя."
+  },
+  {
+    "id": "F-08.03",
+    "status": "WIRED",
+    "path": "ADMIN → Журнал действий → Раздел журнала → Создание проектов",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ObjectHistory",
+    "result": "Статическая проверка · Источник project_creations и переход к проекту."
+  },
+  {
+    "id": "F-08.04",
+    "status": "WIRED",
+    "path": "ADMIN → Журнал действий → Раздел журнала → Назначение сотрудников",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ObjectHistory",
+    "result": "Статическая проверка · Назначения отделены по действию grant."
+  },
+  {
+    "id": "F-08.05",
+    "status": "WIRED",
+    "path": "ADMIN → Журнал действий → Раздел журнала → Изменение полномочий",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ObjectHistory",
+    "result": "Статическая проверка · Отдельный источник rights_changes, проверка действия и номера."
+  },
+  {
+    "id": "F-08.06",
+    "status": "WIRED",
+    "path": "ADMIN → Журнал действий → Раздел журнала → Подключение ресурсов",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ObjectHistory",
+    "result": "Статическая проверка · Связь с ресурсом проверяется по проекту и ID."
+  },
+  {
+    "id": "F-08.07",
+    "status": "WIRED",
+    "path": "ADMIN → Журнал действий → Раздел журнала → Изменение настроек",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ActivityHistory",
+    "result": "Статическая проверка · Источник settings_changes показывает доступные изменения настроек проектов со статусом COMMITTED."
+  },
+  {
+    "id": "F-08.08",
+    "status": "WIRED",
+    "path": "ADMIN → Журнал действий → Раздел журнала → Публикация правил",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ActivityHistory",
+    "result": "Статическая проверка · Источник rule_publications. Отсекается публикация без положительной версии."
+  },
+  {
+    "id": "F-08.09",
+    "status": "WIRED",
+    "path": "ADMIN → Журнал действий → Раздел журнала → Выполнение операций",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ActivityHistory",
+    "result": "Статическая проверка · Источник operations и переход к операции."
+  },
+  {
+    "id": "F-08.10",
+    "status": "WIRED",
+    "path": "ADMIN → Журнал действий → Раздел журнала → Ошибки",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ActivityHistory",
+    "result": "Статическая проверка · Тест фильтра FAILED отверг подтверждённую операцию."
+  },
+  {
+    "id": "F-08.11",
+    "status": "WIRED",
+    "path": "ADMIN → Журнал действий → Раздел журнала → Обращения",
+    "handler": "apps/mini-app/src/components/Platform.tsx#ActivityHistory",
+    "result": "Статическая проверка · Переход по паре project и ticket с повторной проверкой допуска."
+  },
+  {
+    "id": "F-08.12",
+    "status": "WIRED",
+    "path": "ADMIN → Журнал действий → История действий → Поиск по всей истории → Период",
+    "handler": "apps/mini-app/src/components/Platform.tsx#auditParams",
+    "result": "Статическая проверка · Тест границ суток UTC пройден. Другие источники фильтруются по текущей странице."
+  },
+  {
+    "id": "F-08.13",
+    "status": "WIRED",
+    "path": "ADMIN → Журнал действий → История действий → Автор и получатель",
+    "handler": "apps/mini-app/src/components/Platform.tsx#AuditHistory",
+    "result": "Статическая проверка · Проверены audit_actor и audit_target. Для других источников действует поиск по загруженной странице."
+  },
+  {
+    "id": "F-08.14",
+    "status": "WIRED",
+    "path": "ADMIN → Журнал действий → История действий → Карточка события",
+    "handler": "apps/mini-app/src/components/Platform.tsx#EventCard",
+    "result": "Статическая проверка · Показаны автор и получатель, права до и после."
+  },
+  {
+    "id": "F-08.15",
+    "status": "WIRED",
+    "path": "ADMIN → Журнал действий → Карточка события → Открыть автора / получателя",
+    "handler": "apps/mini-app/src/components/Platform.tsx#EventCard",
+    "result": "Статическая проверка · Проверка registry.read при переходе в карточку."
+  },
+  {
+    "id": "F-09.01",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Основная информация → Название и описание",
+    "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.load",
+    "result": "Статическая проверка · Проверены обязательное название и сверка сохранённой версии."
+  },
+  {
+    "id": "F-09.02",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Основная информация → Приветствие",
+    "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.load",
+    "result": "Статическая проверка · Проверены обязательность приветствия и предпросмотр."
+  },
+  {
+    "id": "F-09.03",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Основная информация → Текст кнопки запуска",
+    "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.load",
+    "result": "Статическая проверка · Проверены обязательность подписи и предпросмотр."
+  },
+  {
+    "id": "F-09.04",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Основная информация → Язык по умолчанию",
+    "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.load",
+    "result": "Статическая проверка · Принимаются только ru и en."
+  },
+  {
+    "id": "F-09.05",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Доступ → Разрешить регистрацию",
+    "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.changeAccess",
+    "result": "Статическая проверка · Проверка допуска владельца и подтверждение изменения условий."
+  },
+  {
+    "id": "F-09.06",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Доступ → Закрытое тестирование",
+    "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.changeAccess",
+    "result": "Статическая проверка · Вывод предупреждения при пустом списке допуска."
+  },
+  {
+    "id": "F-09.07",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Доступ → Допущенные Telegram ID",
+    "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.changeAccess",
+    "result": "Статическая проверка · Тесты дубликатов, ведущего нуля и переполнения пройдены."
+  },
+  {
+    "id": "F-09.08",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Доступ → Техническое обслуживание",
+    "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.changeAccess",
+    "result": "Статическая проверка · Условия доступа требуют подтверждения."
+  },
+  {
+    "id": "F-09.09",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Доступ → Сообщение о технических работах",
+    "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.changeAccess",
+    "result": "Статическая проверка · При включённом обслуживании пустое сообщение отвергнуто валидатором."
+  },
+  {
+    "id": "F-09.11",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Основная информация → Часовой пояс",
+    "handler": "apps/mini-app/src/components/PlatformSettings.tsx#DefaultFields",
+    "result": "Статическая проверка · Проверены допустимый шаг и формат UTC+05:30."
+  },
+  {
+    "id": "F-09.12",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Основная информация → Контакты поддержки",
+    "handler": "apps/mini-app/src/components/PlatformSettings.tsx#DefaultFields",
+    "result": "Статическая проверка · Проверены поля контактов и отказ для некорректного адреса."
+  },
+  {
+    "id": "F-09.13",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Модули → Сохранить настройки",
+    "handler": "apps/mini-app/src/components/PlatformSettings.tsx#DefaultFields",
+    "result": "Статическая проверка · Флаги правил, пространств и экспорта. Тест строгого типа пройден."
+  },
+  {
+    "id": "F-09.14",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Уведомления → Сохранить настройки",
+    "handler": "apps/mini-app/src/components/PlatformSettings.tsx#DefaultFields",
+    "result": "Статическая проверка · Флаги обращений и ошибок определяют ленту после сохранения. Рассылки не добавлены."
+  },
+  {
+    "id": "F-09.15",
+    "status": "WIRED",
+    "path": "ADMIN → Настройки платформы → Лимиты → Сохранить настройки",
+    "handler": "apps/mini-app/src/components/PlatformSettings.tsx#PlatformSettings.load",
+    "result": "Статическая проверка · Тест превышения серверного потолка по каждому из четырёх лимитов пройден."
+  }
+]
