@@ -866,7 +866,8 @@ function ScopedSpaces({
                   }} />
               )}
 
-              {/* Filter controls */}
+              <details className="r4-section">
+                <summary>{locale === "ru" ? "Поиск и фильтры" : "Search and filters"}</summary>
               <div
                 className="spaces-filters-grid"
                 style={{
@@ -923,6 +924,7 @@ function ScopedSpaces({
                 </div>
               </div>
 
+              </details>
               {/* Additional request feedback banners */}
               {requestFeedback && (
                 <div

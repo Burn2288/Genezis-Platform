@@ -531,7 +531,6 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
       </details>
       {!rows.length && <p>{ru ? "Нет подходящих обращений" : "No matching tickets"}</p>}
       {rows.map(t => {
-        const age = Math.max(0, Math.floor((Date.now() - Date.parse(t.created_at)) / 60000));
         const operations = Array.isArray(t.diagnostic_operations)
           ? t.diagnostic_operations.filter(op => typeof op === "string" && op.trim()) : [];
         const basis = t.review_basis;
@@ -554,8 +553,7 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
             <small>{text.states.get(t.state) ?? text.unknown} · {ru ? "Ответственный" : "Assignee"} · {" "}
               {t.assignee_id ? staffLabel(t.assignee_id) : (ru ? "Не назначен" : "Unassigned")}</small>
           </summary>
-          <small>{formatTime(t.created_at, locale, zone)}
-            {Number.isFinite(age) && (ru ? ` · ${age} мин` : ` · ${age} min`)}</small>
+          <small>{formatTime(t.created_at, locale, zone)}</small>
           {t.escalated_queue_id === "ESCALATED" && <p>{ru ? "Вторая линия проекта" : "Project second line"}</p>}
           <p><strong>{ru ? "Автор" : "From"} · {staffLabel(t.author_subject_id)}</strong></p>
           <p>{t.body}</p>
@@ -618,7 +616,9 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
             t.linked_diagnostics?.filter(d => d.visibility === "OP_REDACTED").map(d =>
               <p key={d.operation_id}>{ru ? "Связанная операция" : "Linked operation"} · {d.operation_id}</p>)}
           {t.author_subject_id !== viewer && t.state !== "CLOSED" && operations.length > 0 &&
-            <form onSubmit={event => {
+            <details className="r4-section">
+              <summary>{ru ? "Диагностика обращения" : "Ticket diagnostics"}</summary>
+            <form className="r4-form" onSubmit={event => {
               event.preventDefault();
               const operation = String(new FormData(event.currentTarget).get("operation"));
               if (operations.includes(operation)) void refresh(t, {kind:"link", operation});
@@ -630,7 +630,8 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
                 </select>
               </label>
               <button className="at-link" disabled={disabled}>{ru ? "Связать диагностику с обращением" : "Link diagnostic"}</button>
-            </form>}
+            </form>
+            </details>}
           {t.can_review === true && t.kind === "APPEAL" && t.restriction_id && !t.appeal_decision &&
             t.assignee_id === viewer && t.author_subject_id !== viewer &&
             ["OPEN","ASSIGNED","REOPENED"].includes(t.state) && basis?.restriction_id === t.restriction_id &&
@@ -661,10 +662,14 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
               <button className="at-link" disabled={disabled}>{ru ? "Сохранить решение" : "Save decision"}</button>
             </form>}
           {t.author_subject_id !== viewer && t.escalation_target === "ESCALATED" && !t.escalated_queue_id &&
-            <form onSubmit={e => {
+            <details className="r4-section">
+              <summary>{ru ? "Передать на вторую линию" : "Escalate ticket"}</summary>
+            <form className="r4-form" onSubmit={e => {
               e.preventDefault();
               const data = new FormData(e.currentTarget);
-              if (data.get("target") === t.escalation_target && t.escalation_target)
+              if (data.get("target") === t.escalation_target && t.escalation_target &&
+                  window.confirm((ru ? "Передать обращение на вторую линию и снять назначение? " :
+                    "Transfer to second-line support and clear the assignee? ") + t.subject_title))
                 void refresh(t, {kind:"escalate", target:t.escalation_target, reason:String(data.get("reason"))});
             }}>
               <label>{ru ? "Очередь проекта для передачи" : "Project destination"}
@@ -681,7 +686,8 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
                 </select>
               </label>
               <button className="at-link" disabled={disabled}>{ru ? "Передать и снять назначение" : "Transfer and unassign"}</button>
-            </form>}
+            </form>
+            </details>}
           {["OPEN","REOPENED"].includes(t.state) && !t.assignee_id && options.includes(viewer) &&
             t.author_subject_id !== viewer &&
             <button className="at-link" type="button" disabled={disabled || pending}
@@ -689,10 +695,14 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
               {ru ? "Взять в работу" : "Assign to me"}
             </button>}
           {["OPEN","REOPENED","ASSIGNED"].includes(t.state) &&
-            (options.length ? <form onSubmit={e => {
+            (options.length ? <details className="r4-section">
+              <summary>{ru ? "Ответственный сотрудник" : "Assigned staff"}</summary>
+              <form className="r4-form" onSubmit={e => {
               e.preventDefault();
               const id = String(new FormData(e.currentTarget).get("staff"));
-              if (options.includes(id)) void refresh(t, {kind:"assign", subject:id});
+              if (options.includes(id) && (!t.assignee_id || window.confirm(
+                (ru ? "Сменить ответственного за обращение «" : "Reassign ticket “") + t.subject_title +
+                (ru ? "» на " : "” to ") + staffLabel(id) + "?"))) void refresh(t, {kind:"assign", subject:id});
             }}>
               <select name="staff" style={field} required defaultValue="" disabled={disabled}
                 aria-label={ru ? "Выберите сотрудника" : "Choose staff"}>
@@ -702,7 +712,7 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
               <button className="at-link" disabled={disabled} data-testid="ticket-assign-btn">
                 {t.assignee_id ? (ru ? "Сменить ответственного" : "Reassign") : (ru ? "Назначить" : "Assign")}
               </button>
-            </form> : page.assignees.includes(t.author_subject_id) && !t.assignee_id
+            </form></details> : page.assignees.includes(t.author_subject_id) && !t.assignee_id
               ? <p>{ru ? "Для ответа нужен другой сотрудник." : "Another staff member is needed to reply."}</p>
               : <p>{ru ? "Нет доступных кандидатов" : "No eligible candidates"}</p>)}
         </details>;

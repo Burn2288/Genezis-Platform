@@ -395,13 +395,19 @@ def support():
     button("Заметка").click()
     expect(panel.get_by_label("Внутренняя заметка")).to_have_value("Проверить доступ")
     active = panel.locator("details[open]").filter(has_text="Доступ к встречам")
+    active.get_by_text("Ответственный сотрудник", exact=True).click()
     active.get_by_label("Выберите сотрудника").select_option("Дежурный")
     shot(200)
+    active.get_by_text("Ответственный сотрудник", exact=True).click()
+    active.get_by_text("Диагностика обращения", exact=True).click()
     active.get_by_text("Связанная операция", exact=False).scroll_into_view_if_needed()
     shot(201)
+    active.get_by_text("Диагностика обращения", exact=True).click()
+    active.get_by_text("Передать на вторую линию", exact=True).click()
     active.get_by_label("Очередь проекта для передачи").select_option("ESCALATED")
     active.get_by_label("Причина передачи").select_option("COMPLEX_PERMISSION_CHECK")
     shot(203)
+    active.get_by_text("Передать на вторую линию", exact=True).click()
     active.get_by_role("button", name="Закрыть", exact=True).click()
     active.locator('[name="outcome"]').fill("Отправлена инструкция для входа.")
     page.once("dialog", lambda dialog: dialog.accept())
@@ -520,6 +526,7 @@ def spaces():
     button("Мои запросы · 1").click()
     expect(test("space-card-hall2")).to_have_count(0)
     expect(test("space-cancel-btn-hall")).to_contain_text("Встречи")
+    test("space-cancel-btn-hall").scroll_into_view_if_needed()
     shot(188)
 
 
@@ -564,7 +571,7 @@ with sync_playwright() as pw:
         tenant = "personal-book" if scenario in (application, spaces, invitation) else scope["tenant_id"]
         page = browser.new_page(locale="ru-RU", viewport=dict(width=WIDTH, height=844))
         page.context.add_cookies([dict(name="genezis_csrf", value="fixture", url=BASE)])
-        page.set_default_timeout(6000)
+        page.set_default_timeout(10000)
         page.route("**/*", serve)
         test = page.get_by_test_id
         try:

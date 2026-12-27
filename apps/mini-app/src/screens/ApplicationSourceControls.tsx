@@ -92,7 +92,7 @@ export function ApplicationSourceControls({ tenant, community, id, controls, bus
         "Corrections only change the form answer. Recorded entry details stay the same.")}
     </p>}
     {controls.can_correct && <button disabled={busy} onClick={() => open("correct")}>{change}</button>}
-    {controls.can_delete && <button disabled={busy} onClick={() => open("delete")}>{remove}</button>}
+    {controls.can_delete && <button className="r4-danger" disabled={busy} onClick={() => open("delete")}>{remove}</button>}
     <details>
       <summary>
         {t("История корректировок", "Correction history")}
@@ -110,7 +110,7 @@ export function ApplicationSourceControls({ tenant, community, id, controls, bus
           style={{ gridColumn: "1 / -1", lineHeight: 1.3, minHeight: "2.6em" }}>
           {reason}
         </div>
-        <button type="button" disabled={!!reason} aria-describedby={reason ? reasonId : undefined}
+        <button className={deleting ? "r4-danger" : "r4-primary"} type="button" disabled={!!reason} aria-describedby={reason ? reasonId : undefined}
           style={{ minHeight: 48 }} onClick={confirm}>
           {deleting ? t("Подтвердить удаление", "Confirm deletion") : t("Сохранить исправление", "Save correction")}
         </button>

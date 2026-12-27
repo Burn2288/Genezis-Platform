@@ -1566,8 +1566,8 @@ function ScopedFormEditor({
               {copy.choicesSectionHint}
             </p>
 
-            {operator && <section className="stack-sm">
-              <h3>{ru ? "Источники привлечения" : "Acquisition sources"}</h3>
+            {operator && <details className="r4-section">
+              <summary>{ru ? "Готовые варианты на двух языках" : "Bilingual presets"}</summary>
               <p>{ru ? "Добавьте готовый вариант на двух языках или создайте свой. Ответ участника хранится отдельно от сведений о приглашении."
                 : "Add a bilingual option or create your own. The answer is saved separately from invitation details."}</p>
               <div className="row-wrap">
@@ -1584,16 +1584,16 @@ function ScopedFormEditor({
                   </button>;
                 })}
               </div>
-            </section>}
+            </details>}
 
             <div className="stack-sm">
               {choices.map((choice, idx) => (
                 <div
                   key={choice.key}
-                  className="card-subtle stack-xs"
+                  className="stack-xs"
                   data-testid={`form-editor-choice-row-${idx}`}
                 >
-                  <button type="button" className="r4-secondary" aria-expanded={editingChoice === choice.key}
+                  <button type="button" className="btn btn-secondary r4-secondary" aria-expanded={editingChoice === choice.key}
                     data-testid={`choice-edit-${idx}`}
                     style={{width:"100%", textAlign:"start", minHeight:44, overflowWrap:"anywhere"}}
                     onClick={() => editChoice(editingChoice === choice.key ? null : choice.key)}>
