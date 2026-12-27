@@ -15,6 +15,7 @@ export type Participant = {
   subjectId: string;
   resourceIds: Map<number, string>;
   number: number;
+  displayName?: string;
   telegramNumber?: string;
   onboarding: "SUBMITTED" | "IN_PROGRESS" | "EXPIRED" | "UNKNOWN";
   history: RequestEntry[];
@@ -52,7 +53,10 @@ export function projectParticipants(data: AccessProjectionResult, tenant: string
     let person = people.get(row.subject_id);
     if (!person) {
       const status = row.onboarding_state;
+      const label = row.applicant_label?.trim();
       person = {
+        displayName: label && label !== row.subject_id && !label.includes(row.subject_id) &&
+          !/^(Applicant\s*\(|subj-|ID\s|Telegram\s*№)/i.test(label) ? label : undefined,
         subjectId: row.subject_id, resourceIds: new Map(),
         number: people.size + 1,
         telegramNumber: /^subj-tg-([1-9]\d{0,18})$/.exec(row.subject_id)?.[1],

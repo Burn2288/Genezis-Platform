@@ -26,6 +26,7 @@ function Directory({ tenantId, communityId, locale, withObservations, openConnec
   const [error, setError] = useState<"denied" | "failed">();
   const [pendingOnly, filterPending] = useState(false);
   const [query, search] = useState("");
+  const [tab, selectTab] = useState("access");
   const [expanded, expand] = useState<Participant>();
   const [version, refresh] = useState(0);
   useEffect(() => {
@@ -64,9 +65,7 @@ function Directory({ tenantId, communityId, locale, withObservations, openConnec
     UNKNOWN: ru ? "Нет подтверждения" : "Unconfirmed",
   };
   const resource = (n: number) => (ru ? "Ресурс № " : "Resource #") + n;
-  const name = (p: Participant) => p.telegramNumber
-    ? "Telegram № " + p.telegramNumber
-    : (ru ? "Участник № " : "Participant #") + p.number;
+  const name = (p: Participant) => p.displayName || (ru ? "Участник № " : "Participant #") + p.number;
   const visible = rows?.map(p => {
     const join = p.history.find(entry => entry.kind === "JOIN");
     const joinLabel = join ? (ru ? "Заявка на вступление" : "Join request") + " · " + decision[join.request] : "";
@@ -74,20 +73,20 @@ function Directory({ tenantId, communityId, locale, withObservations, openConnec
     return { p, joinLabel, explain: join?.request === "APPROVED" && (observed ?? "UNKNOWN") === "UNKNOWN" };
   }).filter(({ p, joinLabel }) =>
     (!pendingOnly || p.history.some(h => h.request === "PENDING")) &&
-    [name(p), status[p.onboarding], joinLabel, p.history.length ? decision[p.history[0].request] : "",
+    [name(p), p.telegramNumber ?? "", status[p.onboarding], joinLabel, p.history.length ? decision[p.history[0].request] : "",
       ...Array.from(p.access.values(), state => presence[state])].some(value =>
       value.toLowerCase().includes(query.trim().toLowerCase())));
   const loading = !rows && !error;
   return (
     <section className="at-box s4-panel" aria-busy={loading}>
+      <div hidden={!!expanded}>
       <h2>{ru ? "Известные участники" : "Known participants"}</h2>
       <p>{ru ? "Заявки и участие в Telegram учитываются отдельно. Список может быть неполным."
         : "Requests and Telegram membership are tracked separately. This list may be incomplete."}</p>
-      <button type="button" disabled={loading} onClick={() => {
+      <button className="r4-secondary" type="button" disabled={loading} onClick={() => {
         expand(undefined);
         setRows(undefined);
         setError(undefined);
-        search("");
         refresh(v => v + 1);
       }}>{ru ? "Обновить" : "Refresh"}</button>
       {loading && <p role="status">{ru ? "Загрузка…" : "Loading…"}</p>}
@@ -97,7 +96,7 @@ function Directory({ tenantId, communityId, locale, withObservations, openConnec
       {rows?.length === 0 && <p>{ru ? "Участников пока нет в списке" : "No known participants yet"}</p>}
       {rows && rows.length > 0 && visible && <>
         <label style={{ display: "grid", gap: 6, marginBlock: 12 }}>
-          {ru ? "Поиск по номеру или статусу" : "Search by number or status"}
+          {ru ? "Поиск по имени, номеру или статусу" : "Search by name, number or status"}
           <input type="search" value={query} autoComplete="off" style={{ minWidth: 0 }}
             onChange={e => { expand(undefined); search(e.currentTarget.value); }} />
         </label>
@@ -111,20 +110,36 @@ function Directory({ tenantId, communityId, locale, withObservations, openConnec
         </div>
         <p role="status">{visible.length ? (ru ? "Найдено" : "Found") + " · " + visible.length
           : (ru ? "Ничего не найдено" : "No matches")}</p>
-        {visible.map(({ p, joinLabel, explain }) => (
-          <details className="at-box" key={p.number} open={expanded === p}
-            onToggle={e => {
-              const open = e.currentTarget.open;
-              expand(current => open ? p : current === p ? undefined : current);
-            }}>
-            <summary style={{ cursor: "pointer", overflowWrap: "anywhere" }}>
+        {visible.map(({p, joinLabel}) => (
+          <button type="button" className="r4-card stack-xs" key={p.number} style={{width:"100%",textAlign:"start"}}
+            onClick={() => { selectTab("access"); expand(p); }}>
+            <strong>{name(p)}</strong>
+            <span>{joinLabel || status[p.onboarding]}</span>
+          </button>
+        ))}
+      </>}
+      </div>
+      {visible?.filter(({p}) => p === expanded).map(({p, joinLabel, explain}) => (
+        <section className="r4-card stack-sm" data-r4-level="participant" key={p.number}>
+          <button type="button" className="r4-back" data-r4-back onClick={() => expand(undefined)}>
+            {ru ? "К участникам" : "Back to participants"}
+          </button>
+          <header>
               <strong>{name(p)}</strong> · {p.history.length ? status[p.onboarding]
                 : (ru ? "Нет доступных заявок" : "No accessible requests")}
               {joinLabel && <><br /><strong>{joinLabel}</strong></>}
               {explain && <><br /><small>{ru
                 ? "Одобрение заявки не подтверждает вступление в группу Telegram."
                 : "Approval does not confirm that the participant joined the Telegram group."}</small></>}
-            </summary>
+          </header>
+          {p.telegramNumber && <details><summary>{ru ? "Идентификатор" : "Identifier"}</summary>
+            Telegram № {p.telegramNumber}</details>}
+          <div className="r4-tabs row-wrap">
+            {Object.entries({access:ru ? "Доступы" : "Access", interests:ru ? "Интересы" : "Interests",
+              tickets:ru ? "Обращения" : "Tickets", history:ru ? "История" : "History"}).map(([id,label]) =>
+              <button type="button" key={id} aria-pressed={tab === id} onClick={() => selectTab(id)}>{label}</button>)}
+          </div>
+          <div hidden={tab !== "access"}>
             {expanded === p && withObservations && p.membership && (
               <MembershipCheck
                 key={JSON.stringify([p.membership.submission, p.membership.version, p.membership.resource])}
@@ -145,8 +160,11 @@ function Directory({ tenantId, communityId, locale, withObservations, openConnec
             {Array.from(p.access, ([number, state]) => (
               <p key={number}>{resource(number)} · {presence[state]}</p>
             ))}
-            {expanded === p && p.resourceIds.size > 0 && <ParticipantDetails person={p} tenant={tenantId}
-              community={communityId} ru={ru} />}
+          </div>
+            {p.resourceIds.size > 0 ? <ParticipantDetails tab={tab} person={p} tenant={tenantId}
+              community={communityId} ru={ru} /> : tab !== "history" &&
+              <p>{ru ? "Нет доступных данных" : "No available data"}</p>}
+            <div hidden={tab !== "history"}>
             <h3>{ru ? "История заявок" : "Request history"}</h3>
             <p>{ru ? "Всего заявок" : "Total requests"} · {p.history.length}</p>
             <ol>
@@ -162,9 +180,9 @@ function Directory({ tenantId, communityId, locale, withObservations, openConnec
                 </li>
               ))}
             </ol>
-          </details>
-        ))}
-      </>}
+          </div>
+        </section>
+      ))}
     </section>
   );
 }

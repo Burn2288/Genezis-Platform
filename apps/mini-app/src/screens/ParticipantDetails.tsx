@@ -3,9 +3,9 @@ import { isApiError } from "../api/client";
 import type { Participant } from "../api/participantProjection";
 import { participantSpaces, restriction, tickets, type Restrictions, type TicketSummary } from "../api/participantDetails";
 
-type Props = { person: Participant; tenant: string; community: string; ru: boolean };
+type Props = { tab?: string; person: Participant; tenant: string; community: string; ru: boolean };
 
-export function ParticipantDetails({ person, tenant, community, ru }: Props) {
+export function ParticipantDetails({ tab, person, tenant, community, ru }: Props) {
   const [catalog, setCatalog] = useState<Awaited<ReturnType<typeof participantSpaces>> | null>();
   const [limits, setLimits] = useState<Restrictions>(new Map());
   const [denied, setDenied] = useState(false);
@@ -54,13 +54,18 @@ export function ParticipantDetails({ person, tenant, community, ru }: Props) {
     UNKNOWN_EXTERNAL: ru ? "Внешний статус неизвестен" : "External status unknown",
   };
   return <div style={{ overflowWrap: "anywhere" }}>
+    <div hidden={!!tab && tab !== "access"}>
     <h3>{ru ? "Выданные доступы" : "Assigned access"}</h3>
     <p>{catalog === undefined ? loading : !catalog?.assigned
       ? (ru ? "Не удалось получить назначения" : "Assignments unavailable")
       : catalog.assigned.join(" · ") || (ru ? "Нет назначений в каталоге" : "No catalog assignments")}</p>
+    </div>
+    <div hidden={!!tab && tab !== "interests"}>
     <h3>{ru ? "Интересы" : "Interests"}</h3>
     <p>{catalog === undefined ? loading : catalog === null ? unavailable :
       catalog.tags.join(" · ") || (ru ? "Интересы не выбраны" : "No interests selected")}</p>
+    </div>
+    <div hidden={!!tab && tab !== "access"}>
     <h3>{ru ? "Ограничения" : "Restrictions"}</h3>
     {!person.resourceIds.size && <p>{unavailable}</p>}
     {denied ? <p>{ru ? "Нет доступа к ограничениям. Нужны права на просмотр модерации."
@@ -69,6 +74,8 @@ export function ParticipantDetails({ person, tenant, community, ru }: Props) {
       return <p key={n}>{ru ? "Ресурс № " : "Resource #"}{n} · {
         value === undefined ? loading : value === null ? unavailable : effective[value]}</p>;
     })}
+    </div>
+    <div hidden={!!tab && tab !== "tickets"}>
     <h3>{ru ? "Обращения" : "Support tickets"}</h3>
     {!cases?.length && <p>{cases === undefined ? loading : cases === null ? unavailable :
       (ru ? "Нет доступных обращений" : "No visible tickets")}</p>}
@@ -76,5 +83,6 @@ export function ParticipantDetails({ person, tenant, community, ru }: Props) {
       {item.appeal ? (ru ? "Апелляция" : "Appeal") : (ru ? "Обращение" : "Ticket")} · {state[item.state]} · {" "}
       <time dateTime={new Date(item.created).toISOString()}>{new Date(item.created).toLocaleDateString(ru ? "ru" : "en")}</time>
     </p>)}
+    </div>
   </div>;
 }
