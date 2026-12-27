@@ -64,8 +64,13 @@ function Directory({ tenantId, communityId, locale, withObservations }: Omit<Pro
   const name = (p: Participant) => p.telegramNumber
     ? "Telegram № " + p.telegramNumber
     : (ru ? "Участник № " : "Participant #") + p.number;
-  const visible = rows?.filter(p =>
-    [name(p), status[p.onboarding], p.history.length ? decision[p.history[0].request] : "",
+  const visible = rows?.map(p => {
+    const join = p.history.find(entry => entry.kind === "JOIN");
+    const joinLabel = join ? (ru ? "Заявка на вступление" : "Join request") + " · " + decision[join.request] : "";
+    const observed = join?.resource == null ? undefined : p.access.get(join.resource);
+    return { p, joinLabel, explain: join?.request === "APPROVED" && (observed ?? "UNKNOWN") === "UNKNOWN" };
+  }).filter(({ p, joinLabel }) =>
+    [name(p), status[p.onboarding], joinLabel, p.history.length ? decision[p.history[0].request] : "",
       ...Array.from(p.access.values(), state => presence[state])].some(value =>
       value.toLowerCase().includes(query.trim().toLowerCase())));
   const loading = !rows && !error;
@@ -94,7 +99,7 @@ function Directory({ tenantId, communityId, locale, withObservations }: Omit<Pro
         </label>
         <p role="status">{visible.length ? (ru ? "Найдено" : "Found") + " · " + visible.length
           : (ru ? "Ничего не найдено" : "No matches")}</p>
-        {visible.map(p => (
+        {visible.map(({ p, joinLabel, explain }) => (
           <details className="at-box" key={p.number} open={expanded === p}
             onToggle={e => {
               const open = e.currentTarget.open;
@@ -103,6 +108,10 @@ function Directory({ tenantId, communityId, locale, withObservations }: Omit<Pro
             <summary style={{ cursor: "pointer", overflowWrap: "anywhere" }}>
               <strong>{name(p)}</strong> · {p.history.length ? status[p.onboarding]
                 : (ru ? "Нет доступных заявок" : "No accessible requests")}
+              {joinLabel && <><br /><strong>{joinLabel}</strong></>}
+              {explain && <><br /><small>{ru
+                ? "Одобрение заявки не подтверждает вступление в группу Telegram."
+                : "Approval does not confirm that the participant joined the Telegram group."}</small></>}
             </summary>
             <h3>{ru ? "Присутствие в Telegram" : "Telegram presence"}</h3>
             <p>{ru ? "Последние сведения по каждому ресурсу. Номера действуют в этом списке."
