@@ -73,8 +73,6 @@
 .s2-admin .s2-search button {padding-inline:8px}
 .s2-admin .s2-overview {padding:10px 12px;gap:4px}
 .s2-admin .s2-overview select {min-height:44px;padding:4px 8px}
-.s2-admin .s2-overview button[aria-label] {width:44px;font-size:22px}
-.s2-admin .s2-overview summary {min-height:44px}
 .s2-admin .s2-stat {padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between}
 .s2-admin .s2-stat small {line-height:1.25}
 .s2-admin .s2-risk button {margin:4px}
@@ -103,3 +101,50 @@
 .s2-admin .r4-tabs button[aria-pressed=true] {background:var(--r3-accent);color:#0d1217}
 .s2-admin [role=alert] {display:block}
 .s2-admin .r4-section[hidden] {display:none}
+
+/* R5: keep the return action and help in one header, including nested records. */
+.s2-admin .s2-head {
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;
+}
+.s2-admin .s2-head .r4-back {white-space:nowrap;width:auto;padding-inline:0 6px}
+.s2-admin .s2-head :is(h1,h2) {font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.s2-admin .s2-head .r3-title {display:flex;align-items:center;gap:4px;justify-content:space-between}
+.s2-admin .s2-head button.r3-question,.s2-admin .s2-line button.s2-question {
+  flex:0 0 44px;width:44px;height:44px;border-radius:50%;padding:0;font-size:17px;
+}
+.s2-admin .s2-overview .s2-line .r4-secondary {
+  color:var(--r3-accent);background:none;border:0;width:auto;font-size:14px;padding:0 4px;
+}
+.s2-admin .s2-overview h3 {margin:10px 0 4px}
+.s2-admin .s2-overview .s2-stats {gap:5px}
+.s2-admin .s2-overview .s2-stat small {font-size:12px;text-wrap:balance}
+.s2-admin .s2-overview .s2-trend {display:block;border-top:1px solid #ffffff17;padding-top:6px;margin-top:4px}
+.s2-admin .s2-head + .at-box:has(> .s2-search) {padding:8px}
+.s2-admin .s2-search:not(:has(> :nth-child(3))) {grid-template-columns:minmax(0,1fr) auto}
+.s2-admin .s2-search button,.s2-admin .s2-line button[aria-expanded] {
+  font-size:14px;padding-inline:8px;width:auto;white-space:nowrap;
+}
+.s2-admin .s2-line input[type=search],.s2-admin .s2-search input[type=search] {min-width:0;padding-inline:8px}
+.s2-admin .s2-binding,.s2-admin .s2-project,.s2-admin .s2-event {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;text-align:start;
+}
+.s2-admin button.s2-project,.s2-admin button.s2-event {
+  grid-template-columns:minmax(0,1fr) auto auto;width:100%;color:inherit;padding:10px 12px;
+}
+.s2-admin .s2-binding-hint {grid-column:1/-1}
+.s2-admin .s2-event small {grid-column:1/3}
+.s2-admin .s2-event span {grid-column:3;grid-row:1/3;color:var(--r3-accent)}
+.s2-admin .s2-event time {font-size:12px;color:var(--r3-muted)}
+.s2-admin .s2-badges {display:flex;flex-wrap:wrap;gap:5px;margin-block:4px}
+.s2-admin .s2-badges > span,.s2-admin .s2-badge {
+  font-size:12px;line-height:1.45;border-radius:10px;padding:3px 8px;background:#ffffff0d;color:#d2d6e0;
+}
+.s2-admin .s2-binding button.s2-badge {font-size:13px;width:auto;min-height:44px;padding:5px 10px}
+.s2-admin .s2-badge[data-state=ACTIVE] {background:#14352e;color:#8ce6c2}
+.s2-admin .s2-badge[data-state=DISABLED] {background:#412127;color:#ffb6bd}
+.s2-admin .s2-badge[data-state=PAUSED] {background:#292e35;color:#ccd0da}
+.s2-admin .s2-values {margin:0;display:grid;gap:10px}
+.s2-admin .s2-values dt {font-size:13px;color:var(--r3-muted)}
+.s2-admin .s2-values dd {margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.s2-admin .s2-badges > span {display:inline-flex;align-items:center;gap:4px}
+.s2-admin .s2-badges svg {flex:none}
