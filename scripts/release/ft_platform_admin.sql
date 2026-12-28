@@ -274,6 +274,8 @@ BEGIN
  IF (caps ? 'registry.read') IS NOT TRUE OR
     (req ? 'owner_subject_id' AND (op <> 'projects' OR jsonb_typeof(req->'owner_subject_id') <> 'string'
       OR length(req->>'owner_subject_id') NOT BETWEEN 1 AND 128 OR req->>'owner_subject_id' ~ '[[:cntrl:]]')) OR
+    (req ? 'project_status' AND (op <> 'projects'
+      OR coalesce(req->>'project_status','') NOT IN ('ACTIVE','STAGED'))) OR
     (op='timeline' AND (caps ? 'audit.read') IS NOT TRUE) OR
     op IS NULL OR op NOT IN ('projects','resources','timeline','users') OR
     (op IN ('resources','timeline') AND coalesce(pid,'')='') OR (op='users' AND pid IS NOT NULL) OR length(needle)>128 OR
@@ -310,6 +312,7 @@ BEGIN
  ), projects AS (
    SELECT project_id,p,current_owner FROM linked
    WHERE op='projects' AND (pid IS NULL OR project_id=pid)
+     AND (NOT (req ? 'project_status') OR p->>'status'=req->>'project_status')
      AND (NOT (req ? 'owner_subject_id') OR current_owner=req->>'owner_subject_id')
    UNION ALL
    SELECT key,value,NULL::text FROM jsonb_each(snapshot#>'{project_team,projects}')
