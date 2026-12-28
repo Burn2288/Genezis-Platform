@@ -1,5 +1,5 @@
 import { AdminPlanScope } from "./PlansEntitlementsPanel";
-import { R3Row, R3Title } from "./R3";
+import { R3Icon, R3Row, R3Title } from "./R3";
 import "./PlatformR3.css";
 import { PlatformSettings } from "./PlatformSettings";
 import { PlatformOp } from "./PlatformOp";
@@ -526,6 +526,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
   const [browse, showBrowse] = useState(false);
   const [history, showHistory] = useState(!registry);
   const [admins, setAdmins] = useState<Admin[]>([]);
+  const [staffFilters, toggleStaffFilters] = useState(false);
   const [adminSearch, searchAdmins] = useState("");
   const [adminStatus, filterAdmins] = useState("");
   const staffQuery = adminSearch.trim().toLowerCase();
@@ -549,6 +550,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
     op: Operation;
     row?: Admin;
     candidate?: VerifiedUser;
+    label?: string;
   } | null>(null);
   const [savedSubject, showSaved] = useState("");
   const [saved, store] = useDraft("adminRights");
@@ -608,7 +610,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
     showDirectory(true);
     if (owner) void load(false);
   }
-  function start(op: Operation, row?: Admin, candidate?: VerifiedUser) {
+  function start(op: Operation, row?: Admin, candidate?: VerifiedUser, label?: string) {
     if (
       !owner ||
       busy ||
@@ -623,7 +625,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
     review(false);
     allow(undefined);
     policyFailed(false);
-    select({ op, row, candidate });
+    select({ op, row, candidate, label });
     const [subject, version, draft] = saved ? JSON.parse(saved) : [];
     setRights(
       validRights(draft) && draft.every(r => Object.hasOwn(labels, r)) &&
@@ -732,12 +734,12 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
   }
   const root = section === "home" && !directory && !bots && !browse && !operations && resources === null && !edit && !plansOpen;
   useEffect(() => {
-    if (!root) origin.current = true;
-    if (root && origin.current) {
+    if (!root || totals) origin.current = true;
+    if (root && !totals && origin.current) {
       top.current?.scrollIntoView?.({ block: "start" });
       origin.current = false;
     }
-  }, [root]);
+  }, [root, totals]);
   const back = (to: Section = "home") => <button data-r4-back className="r4-back" type="button" disabled={busy || older}
     onClick={() => { if (to === "staff" && history) void load(false); navigate(to); }}>← {ru ? "Назад" : "Back"}</button>;
   if (root) {
@@ -758,30 +760,31 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
     });
     const placeholder = ru ? "Поиск по разделам" : "Search sections";
     return <>
-      <div className="s2-line" ref={top}>
+      {!totals && <><div className="s2-line" ref={top}>
         <input type="search" aria-label={placeholder} placeholder={placeholder} value={search}
           maxLength={96} onChange={e => find(e.target.value)} />
         <button type="button" className="s2-question" aria-label={ru ? "Помощь" : "Help"} aria-expanded={help} onClick={() => explain(!help)}>?</button>
       </div>
       {help && <p className="s2-box">{ru ? "Найдите раздел по названию или выберите показатель обзора. Доступные действия зависят от ваших прав."
         : "Search for a section or select an overview metric. Available actions depend on your permissions."}</p>}
+      </>}
       {busy && <p role="status">{t("Обновляем данные…")}</p>}
       {registry && !term && !busy && <Overview audit={audit} days={days} setDays={setDays} totals={totals} showTotals={showTotals}
         openBots={() => showBots(true)} openResources={showResources}
         users={openDirectory} projects={() => showBrowse(true)}
         staff={status => { searchAdmins(""); filterAdmins(status); openSection("staff"); }} operations={() => showOperations(true)}
         support={context.support_available === true ? () => openSection("support") : undefined} />}
-      <div className="s2-links">{matches.map(([icon,title,detail,onClick]) =>
+      {!totals && <><div className="s2-links">{matches.map(([icon,title,detail,onClick]) =>
         <R3Row key={icon} icon={icon} title={title} detail={detail} disabled={busy || older} onClick={onClick} />)}</div>
       {!matches.length && <p role="status">{ru ? "Разделы не найдены" : "No sections found"}</p>}
-      {registry && audit && !term && <RecentEvents />}
+      {registry && audit && !term && <RecentEvents />}</>}
     </>;
   }
   if (registry && section === "support" && context.support_available === true)
     return <PlatformSupport subjectId={context.subject_id} locale={locale} back={() => navigate("home")} />;
   if (registry && section === "connections" && !bots && resources === null && !operations)
-    return <section data-r4-level="connections" className="r4-section">{back()}<R3Title title={ru ? "Боты и группы" : "Bots and groups"}
-      help={ru ? "Откройте ресурс для проверки прав бота и диагностики." : "Open a resource to inspect bot permissions and diagnostics."} />
+    return <section data-r4-level="connections" className="r4-section"><div className="s2-head">{back()}<R3Title title={ru ? "Боты и группы" : "Bots and groups"}
+      help={ru ? "Откройте ресурс для проверки прав бота и диагностики." : "Open a resource to inspect bot permissions and diagnostics."} /></div>
       <div className="s2-links">
         <R3Row icon="bot" title={t("Боты")} onClick={() => showBots(true)} />
         <R3Row icon="team" title={t("Группы и каналы")} onClick={() => showResources("")} />
@@ -803,13 +806,13 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
       <button data-r4-back className="r4-back" onClick={() => viewActivePlan(false)}>{t("← Назад")}</button>
       <ActiveProjectPlans actor={context.subject_id} />
     </section>;
-    return <section className="r4-section" data-r4-level="plans">
+    return <section className="r4-section" data-r4-level="plans"><div className="s2-head">
       <button type="button" data-r4-back className="r4-back" onClick={() => showPlans(false)}>
         {t("← Назад")}
       </button>
       <R3Title title={t("Тарифы и ограничения")} help={ru
         ? "Тарифы проекта доступны по его правам. Для клиента выберите владельца проекта."
-        : "Project permissions govern plan access. Choose the project owner for customer usage."} />
+        : "Project permissions govern plan access. Choose the project owner for customer usage."} /></div>
       <ActiveProjectPlans actor={context.subject_id} enter={() => viewActivePlan(true)} />
       <div className="at-box stack-sm">
         <h2>{locale === "ru" ? "Проекты клиента" : "Customer projects"}</h2>
@@ -847,9 +850,9 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
           showDirectory(false);
         }}
         changeRow={(u) => !busy && !error && owner && !u.global_owner && u.subject_id !== context.subject_id &&
-          u.admin_status === "active" ? admins.find((a) => a.subject_id === u.subject_id &&
-            a.status === "active" && a.version === u.version) : undefined}
-        change={(row) => start("change", row)}
+          (u.admin_status === "active" || u.admin_status === "suspended") ? admins.find((a) => a.subject_id === u.subject_id &&
+            a.status === u.admin_status && a.version === u.version) : undefined}
+        change={(row, op, user) => start(op, row, undefined, personLabel(user))}
         canGrant={(u) => !busy && !error && owner && eligible(u)}
         grant={(u) => start("grant", undefined, u)}
       />
@@ -874,11 +877,11 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
   return (
     <section data-r4-level={history ? "audit" : "staff"} className="r4-section">
       {directoryView}
-      {!edit && (!history || error || busy) && back()}
+      {!edit && (error || busy) && back()}
       {notice && <p role="status">{t(notice)}</p>}
       {notice && savedSubject && audit && <button disabled={busy || older}
         onClick={() => void load(true, undefined, {...allEvents, recipient: savedSubject})}>
-        {ru ? "История изменения прав" : "Permission history"} · {savedSubject}
+        {ru ? "История изменения прав" : "Permission history"} · {readableSubject(savedSubject)}
       </button>}
       {error ? (
         <section className="at-box" role="alert">
@@ -913,7 +916,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
         >
           <h2>{t(actions[edit.op])}</h2>
           <small>{ru ? "Область доступа · Платформа" : "Scope · Platform"}</small>
-          <p>{edit.candidate?.display_name && <strong>{edit.candidate.display_name} · </strong>}{id}</p>
+          <p>{edit.candidate ? personLabel(edit.candidate) : edit.label || readableSubject(id)}</p>
           {!summary && permissions && (
             <fieldset>
               <legend>{t("Выберите хотя бы одно право")}</legend>
@@ -1011,8 +1014,8 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
         </form>
       ) : (
         <>
-          <R3Title title={t("Администраторы")} help={ru ? "Для назначения выберите подтверждённого пользователя. Перед сохранением проверьте сводку прав."
-            : "Choose a verified user to appoint. Review permissions before saving."} />
+          <div className="s2-head">{back()}<R3Title title={t("Администраторы")} help={ru ? "Для назначения выберите подтверждённого пользователя. Перед сохранением проверьте сводку прав."
+            : "Choose a verified user to appoint. Review permissions before saving."} /></div>
           {!owner && <p>{locale === "ru"
             ? "Только владелец платформы может назначать администраторов, менять их права и отзывать доступ."
             : "Only the platform owner can appoint administrators, change their permissions or revoke access."}</p>}
@@ -1024,16 +1027,18 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
           {!admins.length && <p>{t("В реестре пока нет назначений.")}</p>}
           {(admins.length > 1 || staffQuery || adminStatus) && (
             <section className="at-box stack-sm">
-              <label>{locale === "ru" ? "Поиск администратора по ID" : "Find administrator by ID"}
+              <div className="s2-line">
                 <input type="search" value={adminSearch} maxLength={128} autoComplete="off"
-                  style={{width:"100%",boxSizing:"border-box"}}
-                  onChange={e => searchAdmins(e.target.value)} />
-              </label>
+                  aria-label={ru ? "Поиск администратора по ID" : "Find administrator by ID"}
+                  placeholder={ru ? "ID администратора" : "Administrator ID"} onChange={e => searchAdmins(e.target.value)} />
+                <Filters count={Number(!!adminStatus)} expanded={staffFilters} toggle={() => toggleStaffFilters(!staffFilters)} />
+              </div>
+              {staffFilters &&
               <select value={adminStatus} onChange={e => filterAdmins(e.target.value)}
                 aria-label={locale === "ru" ? "Статус администратора" : "Administrator status"}>
                 <option value="">{locale === "ru" ? "Все статусы" : "All statuses"}</option>
                 {Object.entries(states).map(([value, label]) => <option value={value} key={value}>{t(label)}</option>)}
-              </select>
+              </select>}
               <small role="status">{locale === "ru" ? "Найдено" : "Found"} · {visibleAdmins.length} / {admins.length}</small>
               {(adminSearch || adminStatus) && <button type="button" onClick={clearAdminFilters}>
                 {locale === "ru" ? "Сбросить фильтры" : "Clear filters"}
@@ -1042,7 +1047,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
           )}
           {visibleAdmins.map((a) => (
             <section className="at-box" key={a.subject_id}>
-              <strong>{a.subject_id}</strong>
+              <strong>{readableSubject(a.subject_id)}</strong>
               <Related audit={audit} target={{ kind: "user", id: a.subject_id, label: "Карточка пользователя" }} />
               <p>{t(states[a.status])}</p>
               <p>
@@ -1224,19 +1229,50 @@ const botObservations: Record<string, TextKey> = {
   UNVERIFIED: "Не проверено", UNKNOWN: "нет данных",
 };
 
-function BotRegistry({ audit, back, linked, nested }: { nested?: boolean; audit: boolean; back: () => void; linked?: BotRow }) {
-  const { t } = usePlatformText();
+function BindingBadge({ status }: { status?: string }) {
+  const { t, locale } = usePlatformText();
+  const [tick, reveal] = useState(0);
+  useEffect(() => {
+    if (!tick) return;
+    const timer = window.setTimeout(() => reveal(0), 5000);
+    return () => window.clearTimeout(timer);
+  }, [tick, status]);
+  const key = status && Object.hasOwn(bindingStates,status) ? status as keyof typeof bindingStates : "UNKNOWN";
+  const text = t(bindingStates[key]);
+  const hint = key === "ACTIVE"
+    ? (locale === "ru" ? "Привязка бота активна" : "Bot binding is active")
+    : t("Статус привязки бота —") + " " + text;
+  return <>
+    <button type="button" className="s2-badge" data-state={key} aria-label={hint}
+      aria-expanded={!!tick} onClick={() => reveal(n => n+1)}>{text}</button>
+    {!!tick && <small className="s2-binding-hint" role="status">{hint}. {t("Статус в системе не подтверждает доступность бота.")}</small>}
+  </>;
+}
+
+function Filters({ count, expanded, toggle }: { count: number; expanded: boolean; toggle: () => void }) {
+  const { locale } = usePlatformText();
+  return <button type="button" aria-expanded={expanded} onClick={toggle}>
+    {locale === "ru" ? "Фильтры" : "Filters"} · {count}
+  </button>;
+}
+
+function BotRegistry({ audit, back, linked }: { nested?: boolean; audit: boolean; back: () => void; linked?: BotRow }) {
+  const { t, locale } = usePlatformText();
+  const [filters, toggleFilters] = useState(false);
+  const [bindingFilter, filterBinding] = useState("");
   const [search, typeId] = useState("");
   const [query, setQuery] = useState<{ offset: number; selected?: BotRow; botId?: string }>({ offset: 0, selected: linked });
   const [page, setPage] = useState<Page<BotRow>>();
   const [error, fail] = useState<TextKey | "">("");
   const { selected, offset, botId } = query;
+  const visible = page?.items.filter(b => selected || !bindingFilter || b.status === bindingFilter);
   function open(next: typeof query) {
     setPage(undefined);
     fail("");
     setQuery(next);
   }
   function filter(id: string) {
+    filterBinding("");
     typeId(id);
     open({ offset: 0, botId: id || undefined });
   }
@@ -1265,29 +1301,38 @@ function BotRegistry({ audit, back, linked, nested }: { nested?: boolean; audit:
     return () => { current = false; };
   }, [query]);
   return (
-    <section className="r4-section" data-r4-level={selected ? "bot" : "bots"}>
+    <section className="r4-section" data-r4-level={selected ? "bot" : "bots"}><div className="s2-head">
       <button data-r4-back className="r4-back" onClick={() => selected && !linked ? open({ offset, botId }) : back()}>
-        ← {nested ? t("Назад") : linked ? t("К группам и каналам") : selected ? t("К списку ботов") : t("Назад")}
+        {t("← Назад")}
       </button>
       <R3Title title={selected ? t("Карточка бота") : t("Доступные привязки ботов")}
-        help={t("Статус в системе не подтверждает доступность бота.")} />
+        help={t("Статус в системе не подтверждает доступность бота.")} /></div>
       {!selected && <form className="at-box" onSubmit={(event) => {
         event.preventDefault();
-        if (/^[0-9]{1,20}$/.test(search)) filter(search);
+        if (/^[0-9]{1,20}$/.test(search)) open({ offset: 0, botId: search });
       }}>
-        <label>{t("Поиск по точному ID бота")}
-          <input className="at-user-search" inputMode="numeric" pattern="[0-9]{1,20}"
-            required value={search} onChange={(event) => typeId(event.target.value)} />
-        </label>
-        <button disabled={!/^[0-9]{1,20}$/.test(search)}>{t("Найти")}</button>
+        <div className="s2-search">
+          <input type="search" aria-label={t("Поиск по точному ID бота")} placeholder={locale === "ru" ? "Точный ID бота" : "Exact bot ID"} inputMode="numeric"
+            pattern="[0-9]{1,20}" required value={search} onChange={event => typeId(event.target.value)} />
+          <button className="r4-primary" disabled={!/^[0-9]{1,20}$/.test(search)}>{t("Найти")}</button>
+          <Filters expanded={filters} count={Number(!!bindingFilter)} toggle={() => toggleFilters(!filters)} />
+        </div>
+
+        {filters && <label>{locale === "ru" ? "Привязка на этой странице" : "Binding on this page"}
+          <select value={bindingFilter} onChange={event => filterBinding(event.target.value)}>
+            <option value="">{locale === "ru" ? "Все статусы" : "All statuses"}</option>
+            {Object.entries(bindingStates).map(([code,text]) => <option key={code} value={code}>{t(text)}</option>)}
+          </select>
+        </label>}
         {botId && <button type="button" onClick={() => filter("")}>{t("Сбросить поиск")}</button>}
       </form>}
       {error ? <p role="alert">{t(error)}</p> : !page && <p role="status">{t("Загружаем…")}</p>}
       {page?.total === 0 && <p>{t("Нет доступных привязок.")}</p>}
-      {page?.items.map((b) => (
+      {!selected && page && page.total > 0 && !visible?.length &&
+        <p>{locale === "ru" ? "На этой странице нет совпадений." : "No matches on this page."}</p>}
+      {visible?.map((b) => (
         <article className="at-box" key={b.binding_id}>
-          <strong>{t("Бот")} · {b.bot_id}</strong>
-          <p>{t("Статус привязки бота —")} {t(bindingStates[b.status])}</p>
+          <div className="s2-binding"><strong>{t("Бот")} · {b.bot_id}</strong><BindingBadge status={b.status} /></div>
           <RecordDetails lines={[`${t("Код проекта —")} ${b.project_id}`, `${t("Код привязки —")} ${b.binding_id}`,
             `${t("Версия записи —")} ${b.version}`]} />
           {!selected ? (
@@ -1345,7 +1390,7 @@ function ResourceFacts({ item, audit }: { item: Item; audit: boolean }) {
   return (
     <>
       <p>{t("Ресурс —")} {label(item.resource_type)} · {item.resource_id}</p>
-      <p>{t("Статус привязки бота —")} {label(facts?.binding)}</p>
+
       {link && link.project_id === item.project_id && link.resource_id === item.resource_id &&
         link.status === facts?.binding && (link.status === "ACTIVE" || link.status === "STAGED") &&
         typeof link.binding_id === "string" && link.binding_id &&
@@ -1405,7 +1450,7 @@ function ProjectTeam({ project, audit }: { project: Item; audit: boolean }) {
       {page && <>
         {!page.items.length && <p>{t("Действующих участников нет.")}</p>}
         {page.items.map((m) => <article key={m.subject_id}>
-          <span>{m.subject_id} · {t(roles[m.role])}</span>
+          <span>{readableSubject(m.subject_id)} · {t(roles[m.role])}</span>
           <Related audit={audit} target={{ kind: "user", id: m.subject_id, label: "Карточка пользователя" }} />
         </article>)}
         {page.offset > 0 && <button onClick={() => open(page.offset - 25)}>{t("Предыдущая страница")}</button>}
@@ -1495,6 +1540,12 @@ function validOperation(row: OperationRow) {
   return [row.event_id, row.project_id, row.command_id, row.state].every(
     (v) => typeof v === "string" && v.trim() !== "",
   ) && (row.resource_id === null || typeof row.resource_id === "string") && timestamp(row.created_at);
+}
+
+function personLabel(user: VerifiedUser) {
+  const name = typeof user.display_name === "string" && user.display_name.trim();
+  const tag = typeof user.telegram_username === "string" && user.telegram_username ? "@" + user.telegram_username.replace(/^@/, "") : "";
+  return Array.from(new Set([name, tag || readableSubject(user.subject_id)].filter(Boolean))).join(" · ");
 }
 
 function readableSubject(value: string) {
@@ -1622,8 +1673,8 @@ function OperationCard({ initial, back, changed }: {
     }
   }
   return <section className="r4-section" data-r4-level="operation">
-    <button data-r4-back disabled={busy} onClick={back}>{t("← Назад")}</button>
-    <h2>{t("Карточка операции")}</h2>
+    <div className="s2-head"><button data-r4-back className="r4-back" disabled={busy} onClick={back}>{t("← Назад")}</button>
+      <h2>{t("Карточка операции")}</h2></div>
     {error ? <p role="alert">{t(error)}</p> : <>
       <OperationSummary row={row} />
       {notice && <p role="status">{t(notice)}</p>}
@@ -1667,15 +1718,16 @@ function Operations({ back }: { back: () => void }) {
     }).catch((err) => { if (current) fail(message(err)); });
     return () => { current = false; };
   }, [query]);
-  return <section className="r4-section" data-r4-level="operations">
+  return <section className="r4-section" data-r4-level="operations"><div className="s2-head">
     <button data-r4-back className="r4-back" onClick={back}>{t("← Назад")}</button>
-    <R3Title title={t("Операции платформы")} help={t("Открыть операцию")} />
+    <R3Title title={t("Операции платформы")} help={t("Открыть операцию")} /></div>
     <form className="at-box" onSubmit={(event) => { event.preventDefault(); load(search.trim()); }}>
-      <label>{t("Поиск по коду операции, проекту, ресурсу, команде или статусу")}
-        <input type="search" className="at-user-search" maxLength={128} value={search}
+      <div className="s2-line">
+        <input type="search" aria-label={t("Поиск по коду операции, проекту, ресурсу, команде или статусу")}
+          placeholder={t("Поиск по коду операции, проекту, ресурсу, команде или статусу")} maxLength={128} value={search}
           onChange={(event) => edit(event.target.value)} />
-      </label>
-      <button>{t("Найти")}</button>
+        <button className="r4-primary">{t("Найти")}</button>
+      </div>
       {query.q && <button type="button" onClick={() => load("")}>{t("Сбросить поиск")}</button>}
     </form>
     {error ? <p role="alert">{t(error)}</p> : !page && <p role="status">{t("Загружаем…")}</p>}
@@ -1783,7 +1835,7 @@ function DestinationCard({ target, audit, back }: { target: Destination; audit: 
           !(row.resource_type === "GROUP" || (!target.group && row.resource_type === "CHANNEL"))) return;
       return <>
         <button onClick={back}>{t("← Назад")}</button>
-        <h2>{row.name}</h2>
+        <div className="s2-binding"><h2>{row.name}</h2><BindingBadge status={row.facts?.binding} /></div>
         <ResourceFacts audit={audit} item={row} />
         <Related audit={audit} target={{ kind: "project", id: row.project_id }} />
         <Related audit={audit} target={{ kind: "project", id: row.project_id, timeline: true }} />
@@ -1806,6 +1858,7 @@ function ResourceRegistry({ audit, back, initialKind }: {
   initialKind: string;
 }) {
   const { t, locale } = usePlatformText();
+  const [filters, toggleFilters] = useState(false);
   const [term, search] = useState("");
   const [query, setQuery] = useState({ kind: initialKind, offset: 0 });
   const [page, setPage] = useState<Page<RegistryResource>>();
@@ -1860,25 +1913,30 @@ function ResourceRegistry({ audit, back, initialKind }: {
     row.project_id, row.facts?.bot?.bot_id].some(value => typeof value === "string" &&
       value.toLocaleLowerCase().includes(needle)));
   if (project) return <Browse initial={project} audit={audit} back={resume} />;
-  return <section className="r4-section" data-r4-level="resources">
+  return <section className="r4-section" data-r4-level="resources"><div className="s2-head">
     <button data-r4-back className="r4-back" onClick={back}>{t("← Назад")}</button>
-    <R3Title title={t("Группы и каналы")} help={locale === "ru" ? "Права показаны на момент последней проверки. Откройте привязку, чтобы увидеть историю." : "Permissions reflect the last check. Open the binding for its history."} />
-    <label>{locale === "ru" ? "Поиск на странице по группе, проекту или ID бота" : "Find group, project or bot ID on this page"}
-      <input type="search" value={term} maxLength={128} onChange={e => search(e.target.value)} />
-    </label>
+    <R3Title title={t("Группы и каналы")} help={locale === "ru" ? "Права показаны на момент последней проверки. Откройте привязку, чтобы увидеть историю." : "Permissions reflect the last check. Open the binding for its history."} /></div>
+    <div className="s2-line">
+      <input type="search" value={term} maxLength={128} onChange={e => search(e.target.value)}
+        aria-label={locale === "ru" ? "Поиск на странице" : "Search this page"}
+        placeholder={locale === "ru" ? "Группа, проект, ID бота" : "Group, project, bot ID"} />
+      <Filters expanded={filters} count={Number(!!query.kind)} toggle={() => toggleFilters(!filters)} />
+    </div>
+    <small>{locale === "ru" ? "Поиск на странице" : "Search this page"}{query.kind && " · " + t(query.kind === "GROUP" ? "Группа" : "Канал")}</small>
+    {filters &&
     <label>{t("Тип ресурса")}
       <select disabled={busy} value={query.kind} onChange={(e) => load(e.target.value)}>
         <option value="">{t("Все типы")}</option>
         <option value="GROUP">{t("Группа")}</option>
         <option value="CHANNEL">{t("Канал")}</option>
       </select>
-    </label>
+    </label>}
     {error ? <p role="alert">{t(error)}</p> : (!page || busy) && <p role="status">{t("Загружаем…")}</p>}
     {page?.total === 0 && <p>{t("Записей нет")}</p>}
     {needle && visible && <p role="status">{locale === "ru" ? "На странице" : "On this page"} · {visible.length}</p>}
     {visible?.map((row) => {
       return <article className="at-box" key={row.resource_id}>
-        <strong>{row.name}</strong>
+        <div className="s2-binding"><strong>{row.name}</strong><BindingBadge status={row.facts?.binding} /></div>
         <p>{t("Проект —")} {row.project_name}</p>
         <ResourceFacts audit={audit} item={row} />
         <Related audit={audit} target={{ kind: "project", id: row.project_id, timeline: true }} />
@@ -1893,7 +1951,6 @@ function ResourceRegistry({ audit, back, initialKind }: {
 
 function Browse({
   timeline,
-  nested,
   initial,
   audit,
   back,
@@ -1914,6 +1971,7 @@ function Browse({
   const [query, setQuery] = useState("");
   const [draft, saveDraft] = useDraft("search");
   const [search, setSearch] = useState(owner || initial ? "" : draft);
+  const [filters, toggleFilters] = useState(false);
   const [ownerInput, setOwnerInput] = useState("");
   const [ownerFilter, setOwnerFilter] = useState("");
   const positions = useRef(
@@ -2023,6 +2081,7 @@ function Browse({
   }, []);
   const captions: Record<string, string> = {
     ACTIVE: t("Активен"),
+    PAUSED: locale === "ru" ? "На паузе" : "Paused",
     QUEUED: t("В очереди"), RUNNING: t("Выполняется"), UNKNOWN: t("Результат неизвестен"),
     CONFIRMED: t("Подтверждено"), CANCELLED: t("Отменена"),
     STAGED: t("Подготовка"),
@@ -2034,29 +2093,22 @@ function Browse({
     SUCCEEDED: t("Выполнено"),
   };
   return (
-    <section className="r4-section" data-r4-level={project ? "project" : "projects"}>
+    <section className="r4-section" data-r4-level={project ? "project" : "projects"}><div className="s2-head">
       <button data-r4-back
         className="r4-back"
         onClick={() => (project && !initial ? navigate("projects", null) : back())}
         disabled={busy}
       >
-        ←{" "}
-        {nested ? t("Назад") : initial ? t("К группам и каналам") : project
-          ? owner
-            ? t("Проекты пользователя")
-            : t("Все проекты")
-          : owner
-            ? t("К карточке пользователя")
-            : t("Назад")}
+        {t("← Назад")}
       </button>
       <R3Title title={project?.name ?? (owner ? t("Проекты пользователя") : t("Проекты платформы"))}
         help={locale === "ru" ? "Откройте проект для просмотра команды и подключений. Журнал доступен с правом аудита."
-          : "Open a project for team and connection details. History requires audit access."} />
-      {owner && !project && <p>{t("Владелец —")} {owner}</p>}
+          : "Open a project for team and connection details. History requires audit access."} /></div>
+      {owner && !project && <p>{t("Владелец —")} {readableSubject(owner)}</p>}
       {project && (
         <section className="at-box">
 
-          <strong>{captions[project.status!] ?? project.status}</strong>
+          <strong>{captions[project.status ?? project.state!] ?? project.status ?? project.state ?? t("нет данных")}</strong>
           <p>{t("Владелец —")} {project.owner_subject_id ? readableSubject(project.owner_subject_id) : t("нет данных")}</p>
           {!team && page && !query && <small>{mode === "timeline" ? t("Журнал") : t("Ресурсы")} · {page.total}</small>}
           {project.owner_subject_id && <Related audit={audit} target={{
@@ -2101,8 +2153,7 @@ function Browse({
         <ProjectDiagnostics key={project.project_id + mode} projectId={project.project_id}
           events={mode === "timeline" ? page.items : []} />
       )}
-      <details open={mode === "projects"} key={mode} className="s2-search-panel">
-        <summary>{t("Поиск по названию, коду или статусу")}</summary>
+
       <form
         className="at-box"
         key={mode}
@@ -2117,9 +2168,9 @@ function Browse({
             );
         }}
       >
-        <label>
-          {t("Поиск по названию, коду или статусу")}
-          <input
+        <div className="s2-search">
+          <input aria-label={t("Поиск по названию, коду или статусу")}
+            placeholder={locale === "ru" ? "Название, код, статус" : "Name, code, status"}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -2129,15 +2180,20 @@ function Browse({
             type="search"
             maxLength={128}
           />
-        </label>
-        {mode === "projects" && !owner && (
+          <button className="r4-primary" disabled={busy}>{t("Найти")}</button>
+          {mode === "projects" && !owner && <Filters expanded={filters} count={Number(!!ownerFilter)} toggle={() => toggleFilters(!filters)} />}
+        </div>
+        {mode === "projects" && !owner && filters && <>
+          <small>{t("Поиск по названию, коду или статусу")}</small>
           <label>{t("Владелец проекта (точный идентификатор)")}
             <input maxLength={128} value={ownerInput} onChange={(e) => setOwnerInput(e.target.value)} />
           </label>
-        )}
-        <button disabled={busy}>{t("Найти")}</button>
+        </>}
+        {mode === "projects" && !owner && (ownerInput || ownerFilter) && <button type="button" disabled={busy}
+          onClick={() => { setOwnerInput(""); void load(mode, project, search.trim(), 0, ""); }}>
+          {locale === "ru" ? "Сбросить владельца" : "Clear owner"}
+        </button>}
       </form>
-      </details>
       {busy && <p role="status">{t("Загружаем…")}</p>}
       {error && (
         <section className="at-box" role="alert">
@@ -2152,12 +2208,19 @@ function Browse({
           <p role="status">
             {page.total ? t("Найдено записей — ") + page.total : t("Записей нет")}
           </p>
-          {page.items.map((i) => (
+          {page.items.map((i) => mode === "projects" ? (
+            <button className="s2-project" key={i.project_id} onClick={() => navigate("resources", i)}>
+              <strong>{i.name}</strong>
+              <span className="s2-badge" data-state={i.status ?? i.state}>{captions[i.status ?? i.state!] ?? i.status ?? i.state ?? t("нет данных")}</span>
+              <span aria-hidden="true">›</span>
+            </button>
+          ) : (
             <article
               className="at-box"
               key={i.event_id ?? i.resource_id ?? i.project_id}
             >
-              <strong>{mode === "timeline" ? <CommandName command={i.command_id!} /> : i.name}</strong>
+              {mode === "timeline" ? <strong><CommandName command={i.command_id!} /></strong>
+                : <div className="s2-binding"><strong>{i.name}</strong><BindingBadge status={i.facts?.binding} /></div>}
               <p>{captions[i.status ?? i.state!] ?? i.status ?? i.state}</p>
               {mode === "timeline" && <>
                 <RecordDetails lines={[i.command_id!,i.event_id!]} />
@@ -2165,25 +2228,14 @@ function Browse({
                 {i.resource_id && <p>{t("Ресурс —")} {i.resource_id}</p>}
               </>}
               {mode === "resources" && <ResourceFacts audit={audit} item={i} />}
-              {mode !== "projects" && i.resource_id && <Related audit={audit}
+              {i.resource_id && <Related audit={audit}
                 target={{ kind: "resource", project: i.project_id, id: i.resource_id }} />}
               {i.created_at !== null ? (
                 <p>
-                  {mode === "projects" ? t("Создан — ") : ""}
                   <DateLabel seconds={i.created_at} />
                 </p>
               ) : (
                 <p>{t("Дата создания не указана")}</p>
-              )}
-              {mode === "projects" && i.activated_at != null && (
-                <p>
-                  {t("Активирован —")} <DateLabel seconds={i.activated_at} />
-                </p>
-              )}
-              {mode === "projects" && (
-                <button onClick={() => navigate("resources", i)}>
-                  {t("Открыть проект")}
-                </button>
               )}
             </article>
           ))}
@@ -2288,36 +2340,51 @@ function Overview({ audit, days, setDays, totals, showTotals, openBots, openReso
   }
   const [explanation, explain] = useState("");
   const ru = locale === "ru";
-  function metric(title: string, value: string, open?: () => void) {
-    const text = <><small>{title}</small><strong>{value}</strong></>;
+  function metric(title: string, value: string, open?: () => void, short = title) {
+    const text = <><small title={title}>{short}</small><strong>{value}</strong></>;
     return value !== t("нет данных")
-      ? <button key={title} className="s2-stat" onClick={() => open ? open() : explain(title)}>{text}</button>
+      ? <button key={title} className="s2-stat" aria-label={title + " · " + value} onClick={() => open ? open() : explain(explanation === title ? "" : title)}>{text}</button>
       : <div key={title} className="s2-stat">{text}</div>;
   }
-  return <section className="s2-box s2-overview">
-    <div className="s2-line"><h2>{t("Обзор платформы")}</h2>
-      <button aria-label={t("Обновить обзор")} className="r4-secondary" disabled={!snapshot && !error}
-        onClick={() => { set(undefined); fail(""); bump(n => n+1); }}>↻</button>
-    </div>
-    <div className="s2-line"><small>{ru ? "Активность и регистрации" : "Activity and signups"}</small>
+  const period = days === 1 ? (ru ? "24 часа" : "24 hours") : days + (ru ? " дней" : " days");
+  return <section className="s2-box s2-overview" data-r4-level={totals ? "statistics" : undefined}>
+    {totals ? <>
+      <div className="s2-head">
+        <button data-r4-back className="r4-back" onClick={() => { explain(""); showTotals(false); }}>{t("← Назад")}</button>
+        <R3Title title={ru ? "Статистика" : "Statistics"} help={ru
+          ? "Активные и новые пользователи учитываются за выбранный период. Остальные значения текущие. Участники — уникальные активные участники команд. Учитываются опубликованные правила, расхождения в привязках и незакрытые обращения в пределах ваших прав."
+          : "Active and new users cover the selected period. Other totals are current. Members are distinct active team members. Counts include published rules, binding discrepancies and open tickets visible to you."} />
+      </div>
+      <div className="s2-line"><small>{ru ? "Активность и регистрации" : "Activity and signups"}</small>
       <select aria-label={t("Период")} value={days} onChange={e => {
-        set(undefined); fail(""); setDays(Number(e.target.value));
+        set(undefined); fail(""); explain(""); setDays(Number(e.target.value));
       }}>{[7,30,1].map(n => <option key={n} value={n}>{n === 1 ? (locale === "ru" ? "24 часа" : "24 hours")
         : n + (locale === "ru" ? " дней" : " days")}</option>)}</select>
-    </div>
+      </div>
+    </> : <div className="s2-line">
+      <h2>{ru ? "Активность" : "Activity"}</h2>
+      <button className="r4-secondary" onClick={() => { explain(""); showTotals(true); }}>
+        {ru ? "Подробнее →" : "Details →"}
+      </button>
+    </div>}
     {snapshot ? <>
       <div className="s2-stats" aria-live="polite">
-        {metric(t("Активные пользователи"), periodCount("active_users"), () => users("active"))}
-        {metric(t("Новые пользователи"), periodCount("new_users"), () => users("new"))}
-        {metric(t("Известные участники"), registryCount("known_members"))}
+        {metric(t("Активные пользователи"), periodCount("active_users"), () => users("active"), ru ? "Активные" : "Active users")}
+        {metric(t("Новые пользователи"), periodCount("new_users"), () => users("new"), ru ? "Новые" : "New users")}
+        {metric(t("Известные участники"), registryCount("known_members"), undefined, ru ? "Участники" : "Members")}
         {metric(t("Открытые обращения"), registryCount("open_tickets"), support)}
       </div>
       {explanation && <p role="status">{explanation} · {ru ? "Для этого показателя доступно только общее число." : "Only the total is available for this metric."}</p>}
-      <details open={totals} onToggle={e => showTotals(e.currentTarget.open)}><summary>{ru ? "Все показатели" : "All metrics"}</summary>
+      <small className="s2-trend">{period} · {ru ? "Нет данных для графика" : "No trend data"}</small>
+      {totals && <>
+        <h3>{ru ? "Пользователи и проекты" : "Users and projects"}</h3>
         <div className="s2-stats">
           {countKeys.map(k => metric(t(metrics[k]), snapshot.counts[k].toLocaleString(locale),
             k === "verified_users" ? users : k.endsWith("_admins") ? () => staff(k.split("_")[0]) :
             k === "resources" ? () => openResources("") : k === "operations" ? (audit ? operations : undefined) : projects))}
+        </div>
+        <h3>{ru ? "Подключения и правила" : "Connections and rules"}</h3>
+        <div className="s2-stats">
           {metric(t("Боты"), registryCount("bots"), openBots)}
           {metric(t("Привязки"), registryCount("bot_bindings"), openBots)}
           {metric(t("Группы"), registryCount("groups"), () => openResources("GROUP"))}
@@ -2325,10 +2392,13 @@ function Overview({ audit, days, setDays, totals, showTotals, openBots, openReso
           {metric(t("Проблемные подключения"), registryCount("problem_bindings"))}
           {metric(t("Активные правила"), registryCount("active_rules"))}
         </div>
-        <small>{t("Уникальные активные участники команд, опубликованные правила, привязки ботов с расхождениями в реестрах и незакрытые обращения. Каждый показатель учитывает только доступные вам данные.")}</small>
-        <small>{t("Данные получены")} · {snapshot.received.toLocaleString(locale)}</small>
-      </details>
+        <small>{ru ? "Обновлено" : "Updated"} · {snapshot.received.toLocaleString(locale, {
+          day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", timeZoneName:"short"
+        })}</small>
+      </>}
     </> : error ? <p role="alert">{t(error)}</p> : <p role="status">{t("Загружаем обзор…")}</p>}
+    {totals && <button className="r4-secondary" disabled={!snapshot && !error}
+      onClick={() => { set(undefined); fail(""); bump(n => n+1); }}>{t("Обновить обзор")}</button>}
   </section>;
 }
 
@@ -2724,7 +2794,7 @@ function UserActions({ subject }: { subject: string }) {
       {rows?.map((event) => (
         <article key={event.seq} style={{ overflowWrap: "anywhere" }}>
           <strong>{t(eventTitles[event.operation])} · #{event.seq}</strong>
-          <p>{t("Получатель —")} {event.target}</p>
+          <p>{t("Получатель —")} {readableSubject(event.target)}</p>
           <DateLabel seconds={Math.floor(Date.parse(event.occurred_at) / 1000)} />
           <Related audit target={{ kind: "event", event }} />
         </article>
@@ -2828,7 +2898,7 @@ function UserAccess({ subject }: { subject: string }) {
             <input required maxLength={256} disabled={confirm} value={reason} onChange={e => setReason(e.target.value)} />
           </label>}
         {confirm ? <>
-          <p>{action} · {subject}?</p>
+          <p>{action} · {readableSubject(subject)}?</p>
           <button className="r4-danger" disabled={busy} onClick={submit}>{ru ? "Подтвердить" : "Confirm"}</button>
           <button disabled={busy} onClick={() => preview(false)}>{ru ? "Отмена" : "Cancel"}</button>
         </> : <button className="r4-danger" disabled={!current.restricted && !reason.trim()} onClick={() => preview(true)}>{action}</button>}
@@ -2859,7 +2929,7 @@ function Directory({
   initial?: VerifiedUser;
   support: boolean;
   changeRow?: (user: VerifiedUser) => Admin | undefined;
-  change?: (row: Admin) => void;
+  change?: (row: Admin, op: "change" | "revoke", user: VerifiedUser) => void;
   canGrant?: (user: VerifiedUser) => boolean;
   grant?: (user: VerifiedUser) => void;
 }) {
@@ -2966,11 +3036,18 @@ function Directory({
     visible.sort((a, b) => b[key]! - a[key]!);
   }
   const verified = selected && /^subj-tg-[1-9][0-9]{0,19}$/.test(selected.subject_id);
-  const identity = selected?.display_name || (selected?.telegram_username && "@"+selected.telegram_username) ||
-    (verified ? "Telegram ID · " + selected.subject_id.slice(8) : selected?.subject_id);
+  const identity = selected && personLabel(selected);
+  function badges(u: VerifiedUser) {
+    return <span className="s2-badges">
+      <span><R3Icon name="user" size={14} />{t(role(u))}</span>
+      <span>{u.identity_state === "ESTABLISHED" ? <><R3Icon name="shield" size={14} />{ru ? "Подтверждён" : "Verified"}</>
+        : (ru ? "Подтверждение неизвестно" : "Verification unknown")}</span>
+      {u.admin_status && u.admin_status !== "active" && <span>{t(states[u.admin_status])}</span>}
+    </span>;
+  }
   if (selected && area) return <section className="r4-section" data-r4-level={area}>
-    <button className="r4-back" data-r4-back onClick={() => visit(undefined)}>{t("← Назад")}</button>
-    <h2>{identity}</h2>
+    <div className="s2-head"><button className="r4-back" data-r4-back onClick={() => visit(undefined)}>{t("← Назад")}</button>
+      <h2>{identity}</h2></div>
     {area === "participation" && <>
           <h2>{t("Участие в других проектах")}</h2>
           {selected.participation?.items.length
@@ -2993,28 +3070,21 @@ function Directory({
   </section>;
   return (
     <section className="r4-section" data-r4-level={selected ? "user" : "directory"}>
+      <div className="s2-head">
       <button data-r4-back
         className="r4-back"
         onClick={selected && !initial ? () => open(undefined) : back}
       >
-        ← {initial ? t("Назад") : selected ? t("К списку пользователей") : t(plansFirst ? "Тарифы и ограничения" : "Назад")}
+        {t("← Назад")}
       </button>
+      {selected ? <h1>{identity}</h1> : <R3Title title={hiring ? (ru ? "Выбор сотрудника" : "Choose staff member") : t(plansFirst ? "Найти клиента" : "Подтверждённые пользователи")}
+            help={locale === "ru" ? "Выберите поиск по Telegram или по опубликованному профилю. Откройте пользователя для просмотра проектов."
+              : "Search Telegram identities or published profiles. Open a user to view projects."} />}
+      </div>
       {selected ? (
         <section className="at-box" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-          <h1>{identity}</h1>
-          <p>{t("Роль —")} {t(role(selected))}</p>
-          {!selected.global_owner && (
-            <p>
-              {t("Доступ администратора —")}{" "}
-              {selected.admin_status
-                ? t(states[selected.admin_status])
-                : t("не назначен")}
-            </p>
-          )}
-          <p>
-            {t("Статус учётной записи —")}{" "}
-            {selected.identity_state === "ESTABLISHED" ? t("подтверждена") : t("нет данных")}
-          </p>
+          {badges(selected)}
+          <details><summary>{ru ? "Подробная информация" : "Detailed information"}</summary>
           <p>
             {t("Регистрация —")}{" "}
             {timestamp(selected.registered_at)
@@ -3028,18 +3098,16 @@ function Directory({
               ? <DateLabel seconds={selected.last_activity_at} />
               : t("нет данных")}
           </p>
-          <details><summary>{ru ? "Реквизиты" : "Details"}</summary>
-            <p>{selected.subject_id}</p>
             {verified && <p>Telegram ID · {selected.subject_id.slice(8)}</p>}
-            {selected.telegram_username && <p>Telegram · @{selected.telegram_username}</p>}
+            {typeof selected.telegram_username === "string" && selected.telegram_username && <p>Telegram · @{selected.telegram_username.replace(/^@/, "")}</p>}
             {selected.public_handle && <p>GENEZIS · {selected.public_handle}</p>}
-            <p>{t("Вход через Telegram подтверждён")}</p>
+            {verified && selected.identity_state === "ESTABLISHED" && <p>{t("Вход через Telegram подтверждён")}</p>}
           </details>
           {hasProfile(selected) && (
             <>
               <p>{t("Проектов во владении —")} {selected.owned_projects}</p>
               <button onClick={() => showProjects(true)}>
-                {t("Проекты пользователя")}
+                {ru ? "Собственные проекты" : "Owned projects"}
               </button>
             </>
           )}
@@ -3047,19 +3115,24 @@ function Directory({
             <R3Row icon="team" title={t("Участие в других проектах")} onClick={() => visit("participation")} />
             {verified && <>
               <R3Row icon="bot" title={t("Связанные боты и группы")} onClick={() => visit("links")} />
-              {support && <R3Row icon="chat" title={t("История обращений")} onClick={() => visit("tickets")} />}
+              {support && <R3Row icon="chat" title={ru ? "Обращения в поддержку" : "Support tickets"} onClick={() => visit("tickets")} />}
               {audit && <R3Row icon="log" title={t("Действия пользователя в журнале")} onClick={() => visit("history")} />}
               <R3Row icon="graph" title={t("Тарифы и лимиты")} onClick={() => visit("plans")} />
               {manageAccess && manageAccess !== selected.subject_id && !selected.global_owner &&
                 <R3Row icon="shield" title={ru ? "Доступ пользователя" : "User access"} onClick={() => visit("access")} />}
             </>}
           </div>
-          {changeRow?.(selected) && (
-            <button onClick={() => {
+          {changeRow?.(selected) && <details className="s2-risk">
+            <summary>{ru ? "Управление ролью" : "Manage role"}</summary>
+            {selected.admin_status === "active" && <button onClick={() => {
               const row = changeRow?.(selected);
-              if (row) change?.(row);
-            }}>{t("Изменить права")}</button>
-          )}
+              if (row) change?.(row, "change", selected);
+            }}>{t("Изменить права")}</button>}
+            <button className="r4-danger" onClick={() => {
+              const row = changeRow?.(selected);
+              if (row) change?.(row, "revoke", selected);
+            }}>{t(actions.revoke)}</button>
+          </details>}
           {canGrant?.(selected) && (
             <button onClick={() => grant?.(selected)}>
               {t("Назначить администратором")}
@@ -3068,9 +3141,7 @@ function Directory({
         </section>
       ) : (
         <>
-          <R3Title title={hiring ? (ru ? "Выбор сотрудника" : "Choose staff member") : t(plansFirst ? "Найти клиента" : "Подтверждённые пользователи")}
-            help={locale === "ru" ? "Выберите поиск по Telegram или по опубликованному профилю. Откройте пользователя для просмотра проектов."
-              : "Search Telegram identities or published profiles. Open a user to view projects."} />
+
           <form
             className="at-box"
             onSubmit={(e) => {
@@ -3205,13 +3276,9 @@ function Directory({
                   onClick={() => { open(u); if (plansFirst) visit("plans"); }}
                 >
                   <span className="ft-project-name">
-                    {!query.name && q.startsWith("@") && <strong>Telegram · @{u.telegram_username} · </strong>}
-                    {query.name && <strong>{u.display_name} · </strong>}{/^subj-tg-[1-9][0-9]{0,19}$/.test(u.subject_id) ? "Telegram ID · " + u.subject_id.slice(8) : u.subject_id}
-                    <small>
-                      {t(role(u))}
-                      {u.admin_status && ` · ${t(states[u.admin_status])}`}
-                      {hasProfile(u) && (locale === "en" ? ` · Projects: ${u.owned_projects}` : ` · Проектов: ${u.owned_projects}`)}
-                    </small>
+                    <strong>{personLabel(u)}</strong>
+                    {badges(u)}
+                    {hasProfile(u) && <small>{ru ? "Проектов" : "Projects"} · {u.owned_projects}</small>}
                   </span>
                   <span aria-hidden="true">›</span>
                 </button>
@@ -3314,7 +3381,8 @@ async function readAudit(criteria: AuditFilter, before?: number) {
   return rows;
 }
 
-function EventCard({ event, back, backLabel, registry }: {
+function EventCard({ event, back, backLabel, registry, children }: {
+  children?: React.ReactNode;
   registry: boolean;
   event: Event;
   back: () => void;
@@ -3323,8 +3391,8 @@ function EventCard({ event, back, backLabel, registry }: {
   const { t, locale } = usePlatformText();
   return (
     <article data-r4-level="event" className="at-box">
-      <button data-r4-back className="r4-back" onClick={back}>{t(backLabel)}</button>
-      <h2>{t("Карточка события")}</h2>
+      <div className="s2-head"><button data-r4-back className="r4-back" title={t(backLabel)} onClick={back}>{t("← Назад")}</button>
+        <h2>{t("Карточка события")}</h2></div>
       <p>{t("Номер события —")} {event.seq}</p>
       <strong>{t(eventTitles[event.operation])}</strong>
       <p><time dateTime={event.occurred_at}>{new Date(event.occurred_at).toLocaleString(locale)}</time></p>
@@ -3335,7 +3403,8 @@ function EventCard({ event, back, backLabel, registry }: {
       <p>{t("До изменения —")} {event.previous ? accessSummary(event.previous, t) : t("нет данных")}</p>
       <p>{t("После изменения —")} {accessSummary(event.result, t)}</p>
       <p>{t("Версия записи —")} {event.result.version}</p>
-      {event.reviewer && <p>{t("Проверил сотрудник —")} {event.reviewer}</p>}
+      {event.reviewer && <p>{t("Проверил сотрудник —")} {readableSubject(event.reviewer)}</p>}
+      {children}
     </article>
   );
 }
@@ -3363,7 +3432,7 @@ function RecentEvents() {
         : !rows.length ? <p>{t("Действий пока нет.")}</p>
         : rows.map((event) => (
           <button key={event.seq} onClick={() => select(event)} style={{ overflowWrap: "anywhere" }}>
-            {t(eventTitles[event.operation])} · {event.target} · #{event.seq}
+            {t(eventTitles[event.operation])} · {readableSubject(event.target)} · #{event.seq}
             <br />
             <time dateTime={event.occurred_at}>
               {new Date(event.occurred_at).toLocaleString(locale === "en" ? "en-US" : "ru-RU")}
@@ -3436,7 +3505,7 @@ function ActivityHistory({ include, source, offset, move }: {
         </> : <>
           <strong>{row.id}{row.version && ` · v${row.version}`}</strong>
           <p>{t("Код проекта —")} {row.project}</p>
-          {row.actor && <><p>{t("Автор —")} {row.actor}</p>
+          {row.actor && <><p>{t("Автор —")} {readableSubject(row.actor)}</p>
             <Related audit target={{ kind: "user", id: row.actor, label: "Открыть автора" }} /></>}
           {row.created && <p>{en ? "Created" : "Создано"} · <DateLabel seconds={row.created} /></p>}
           <p>{source === "ticket_history" && (en ? "Updated · " : "Обновлено · ")}<DateLabel seconds={row.at_secs} /></p>
@@ -3498,14 +3567,17 @@ function ObjectHistory({ include, source, offset, move, open }: {
     {visible?.map((row, index) => (
       <article className="at-box" key={index}>
         <strong>{row.action ? t(eventTitles[row.action]) : historySources[source][locale === "en" ? 1 : 0]}</strong>
-        <p><DateLabel seconds={row.at_secs} /></p>
-        {row.actor && <p>{t("Автор —")} {row.actor} · #{row.seq}</p>}
-        <p>{row.project && row.project + " / "}{row.id}</p>
+        {row.actor && <p>{t("Автор —")} {readableSubject(row.actor)}</p>}
+        <details><summary>{row.project && row.project + " / "}{readableSubject(row.id)} · <DateLabel seconds={row.at_secs} /></summary>
+        {source === "registrations" && !/^subj-tg-[1-9][0-9]{0,19}$/.test(row.id) &&
+          <p>{locale === "ru" ? "Карточка пользователя недоступна" : "User card unavailable"}</p>}
+        {row.seq && <p>{t("Номер события —")} {row.seq}</p>}
         {source === "registrations" && <Related audit target={{ kind: "user", id: row.id, label: "Карточка пользователя" }} />}
         {source === "project_creations" && <Related audit target={{ kind: "project", id: row.id }} />}
         {source === "connections" && row.project && <Related audit target={{ kind: "resource", project: row.project, id: row.id }} />}
         {row.actor && <Related audit target={{ kind: "user", id: row.actor, label: "Открыть автора" }} />}
         {row.action && <button onClick={() => open(row.id)}>{t("Текущая карточка администратора")}</button>}
+        </details>
       </article>
     ))}
     {offset > 0 && <button onClick={() => move(offset - 25)}>{t("Предыдущая страница")}</button>}
@@ -3557,8 +3629,8 @@ function AuditHistory({
     (!local.to || time * 1000 < Date.parse(local.to + "T00:00:00Z") + 86400000) &&
     values.some(value => value?.toLowerCase().includes(local.term.trim().toLowerCase()));
   const [offset, move] = useState(0);
-  const selector = <>{back}<R3Title title={locale === "ru" ? "Журнал действий" : "Activity log"}
-    help={locale === "ru" ? "В истории назначений поиск идёт по всему журналу. В остальных разделах фильтруется текущая страница." : "Assignment history searches the full log. Other sections filter the current page."} />{registry && <label className="at-box ft-command">
+  const selector = <><div className="s2-head">{back}<R3Title title={locale === "ru" ? "Журнал действий" : "Activity log"}
+    help={locale === "ru" ? "В истории назначений поиск идёт по всему журналу. В остальных разделах фильтруется текущая страница." : "Assignment history searches the full log. Other sections filter the current page."} /></div>{registry && <label className="at-box ft-command">
     {locale === "en" ? "History section" : "Раздел журнала"}
     <select value={source} onChange={e => { choose(e.target.value as HistorySource | ""); move(0); updateLocal({term:"",from:"",to:""}); }}>
       <option value="">{t("История действий")}</option>
@@ -3578,8 +3650,14 @@ function AuditHistory({
         e.target.toLowerCase().includes(needle)),
   );
   const event = events.find((row) => row.seq === detail);
-  if (event) {
-    return <EventCard registry={registry} event={event} back={() => showDetail(undefined)} backLabel="← К истории действий" />;
+  if (event && !target) {
+    return <EventCard registry={registry} event={event} back={() => showDetail(undefined)} backLabel="← К истории действий">
+      {!event.reviewer && reviewer && reviewer !== event.actor && reviewer !== event.target &&
+        <ReviewButton seq={event.seq} actor={reviewer} done={reviewed} />}
+      {registry && <button disabled={busy} onClick={() => open(event.target)}>
+        {t("Текущая карточка администратора")}
+      </button>}
+    </EventCard>;
   }
   if (registry && target) {
     const known = admins.find((a) => a.subject_id === target)?.version ?? 0;
@@ -3620,7 +3698,8 @@ function AuditHistory({
       <div className="s2-line">
         <small>{criteria.from || criteria.through ? [criteria.from || "…",criteria.through || "…"].join(" – ") + " UTC" :
           locale === "ru" ? "За всё время" : "All time"}</small>
-        <button aria-expanded={advanced} onClick={() => expand(!advanced)}>{locale === "ru" ? "Фильтры" : "Filters"}</button>
+        <Filters expanded={advanced} toggle={() => expand(!advanced)}
+          count={[...Object.values(criteria), search, operation].filter(Boolean).length} />
         {(filtered || search || operation || advanced) && <button disabled={busy} onClick={() => {
           setDraft(allEvents); setSearch(""); filter(""); expand(false); if (filtered) apply(allEvents);
         }}>{locale === "ru" ? "Сбросить" : "Reset"}</button>}
@@ -3686,23 +3765,14 @@ function AuditHistory({
       {!events.length && <p>{filtered ? t("Событий по запросу нет.") : t("Действий пока нет.")}</p>}
       {events.length > 0 && !visible.length && <p>{t("Событий по запросу нет.")}</p>}
       {visible.map((e) => (
-        <article className="at-box" key={e.seq}>
+        <button key={e.seq} className="s2-event" disabled={busy} onClick={() => showDetail(e.seq)}>
           <strong>{t(eventTitles[e.operation])}</strong>
-          <time dateTime={e.occurred_at}>
-            {new Date(e.occurred_at).toLocaleString(locale === "en" ? "en-US" : "ru-RU")}
-          </time>
-          <p>{readableSubject(e.actor)} → {readableSubject(e.target)}</p>
-          <button disabled={busy} onClick={() => showDetail(e.seq)}>{t("Карточка события")}</button>
-          {e.reviewer ? <p>{t("Проверил сотрудник —")} {e.reviewer}</p> :
-            reviewer && reviewer !== e.actor && reviewer !== e.target && (
-              <ReviewButton seq={e.seq} actor={reviewer} done={reviewed} />
-            )}
-          {registry && (
-            <button disabled={busy} onClick={() => open(e.target)}>
-              {t("Текущая карточка администратора")}
-            </button>
-          )}
-        </article>
+          <time dateTime={e.occurred_at}>{new Date(e.occurred_at).toLocaleString(locale, {
+            month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"
+          })}</time>
+          <small>{readableSubject(e.actor)} → {readableSubject(e.target)}</small>
+          <span aria-hidden="true">›</span>
+        </button>
       ))}
       {error && <p role="alert">{error && t(error)}</p>}
       {more && (
@@ -3756,12 +3826,12 @@ function CurrentAdmin({
   }, [revision, subject, minimum, versions]);
   return (
     <>
-      <button data-r4-back className="r4-back" onClick={back}>
-        {t("← К истории действий")}
-      </button>
-      <section className="at-box">
+      <div className="s2-head">
+        <button data-r4-back className="r4-back" onClick={back}>{t("← Назад")}</button>
         <h2>{t("Текущая карточка администратора")}</h2>
-        <strong>{subject}</strong>
+      </div>
+      <section className="at-box">
+        <strong>{readableSubject(subject)}</strong>
         {error ? (
           <p role="alert">{error && t(error)}</p>
         ) : row === undefined ? (
