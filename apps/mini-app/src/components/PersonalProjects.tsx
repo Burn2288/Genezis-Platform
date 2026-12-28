@@ -1,3 +1,4 @@
+import { DraftManagement } from "./DraftManagement";
 import { OwnerWorkspace } from "./OwnerWorkspace";
 import "./PersonalProjects.css";
 import "./R82Projects.css";
@@ -178,6 +179,7 @@ export function PersonalProjects({
   resumeWizard,
   home,
   onDraftSelection,
+  onDraftDeleted,
   setup,
   resumeProfile,
   onActivated,
@@ -188,12 +190,13 @@ export function PersonalProjects({
   shared,
 }: {
   onRouteBack?: () => void;
+  onDraftDeleted?: (id: string) => void;
   onDraftSelection?: (name: string | null) => void;
   managementLink?: (projectId: string, communityId: string) => ReactNode;
   resumeWizard?: { id: string; community: string } | null;
   onActivated?: (projectId: string, communityId: string) => void;
   resumeProfile?: { project: string; community: string; destination?: "support" };
-  setup?: { ownership?: boolean; onBackOwnership?: () => void; links?: boolean; project: string; community: string; heading: string; advanced: string; resume: boolean };
+  setup?: { resources?: () => void; ownership?: boolean; onBackOwnership?: () => void; links?: boolean; project: string; community: string; heading: string; advanced: string; resume: boolean };
   home?: (workspace: Workspace, invitations: ReactNode) => ReactNode;
   initial?: ProjectEntry | null;
   create: boolean;
@@ -209,6 +212,7 @@ export function PersonalProjects({
     [error, fail] = useState<ReturnType<typeof errorKey> | null>(null),
     [name, rename] = useDraft("projectName");
   const [description, describe] = useState("");
+  const [deleted, setDeleted] = useState(false);
   const [cardSaved, setCardSaved] = useState(false);
   const [details, show] = useState(initial?.details ?? false);
   const [opened, setOpened] = useState<string | null>(initial?.opened ?? null);
@@ -256,6 +260,7 @@ export function PersonalProjects({
     fail(null);
     setActivating(cmd.op === "activate");
     setCardSaved(false);
+    setDeleted(false);
     if (cmd.op !== "save" && cmd.op !== "edit") setOpened(null);
     try {
       let next = await personalProjects(cmd, controller.signal);
@@ -326,6 +331,15 @@ export function PersonalProjects({
         setCardSaved(true);
       }
       set(next);
+      if (cmd.op === "delete_draft") {
+        inspectProject(undefined);
+        listReturn = undefined;
+        offset.current = 0;
+        setQuery("");
+        show(false);
+        setDeleted(true);
+        onDraftDeleted?.(cmd.project_id);
+      }
       if (cmd.op === "create") {
         describe("");
         rename("");
@@ -451,6 +465,14 @@ export function PersonalProjects({
             </button>
           </section>
         {ownerButton}
+        {canOwn && <details className="at-box">
+          <summary>{locale === "ru" ? "Управление подключениями" : "Manage connections"}</summary>
+          <p>{locale === "ru"
+            ? "Активный проект нельзя удалить или архивировать. Можно отдельно отключить привязку бота. Бот и группы в Telegram сохранятся. Команда и анкеты останутся в проекте. Автоматизация через отключённую привязку перестанет работать."
+            : "Active projects cannot be deleted or archived. You can disconnect an individual bot binding. Telegram bots and groups are preserved. The team and forms stay in the project. Automation through the disconnected binding will stop."}</p>
+          {setup.resources && <button type="button" className="r4-secondary" disabled={busy}
+            onClick={setup.resources}>{locale === "ru" ? "Боты и группы" : "Bots and groups"}</button>}
+        </details>}
         <details className="at-box" onToggle={(event) => {
           if (event.currentTarget.open) setAdvancedOpened(true);
         }}>
@@ -638,6 +660,10 @@ export function PersonalProjects({
           )}
         </section>
 
+        {selected.state === "STAGED" && selected.can_delete_draft === true &&
+          <DraftManagement key={selected.project_id} name={selected.name} busy={busy} ru={locale === "ru"}
+            discard={() => void run({op:"delete_draft", project_id:selected.project_id,
+              expected_version:data.version})} />}
         {complete && inspect !== selected.project_id && <section className="r4-card">
           <h3>{locale === "ru" ? "Задачи проекта" : "Project tasks"}</h3>
           <p>{locale === "ru" ? "Основное подключение настроено" : "Primary connection configured"}</p>
@@ -698,6 +724,7 @@ export function PersonalProjects({
               : "Select a project for its overview and management. Roles and community links are below."} />
         </div>
       </div>
+      {deleted && <p role="status">{locale === "ru" ? "Черновик удалён." : "Draft deleted."}</p>}
       <section className="r5-projects" aria-busy={busy}>
         {!!data.projects.length && <input type="search" aria-label={search}
           placeholder={locale === "ru" ? "Название проекта" : "Project name"}

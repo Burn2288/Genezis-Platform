@@ -19,6 +19,7 @@ export type PersonalProject = {
   community_id: string;
   name: string;
   description?: string;
+  can_delete_draft?: boolean;
   state: "STAGED" | "ACTIVE" | "DISABLED";
   version: number;
   step: Step;
@@ -45,6 +46,7 @@ export type Command =
       op: "create";
       name: string;
       description?: string;
+  can_delete_draft?: boolean;
       expected_version: number;
       idempotency_key: string;
     }
@@ -55,7 +57,7 @@ export type Command =
       name: string;
       description: string;
     }
-  | { op: "switch" | "activate"; project_id: string; expected_version: number }
+  | { op: "switch" | "activate" | "delete_draft"; project_id: string; expected_version: number }
   | {
       op: "save";
       project_id: string;
@@ -126,6 +128,9 @@ export async function personalProjects(
     (command.op === "create" &&
       (!id(w.created_project_id) ||
         !w.projects.some((p) => p.project_id === w.created_project_id))) ||
+    (command.op === "delete_draft" &&
+      (w.version !== command.expected_version + 1 || w.selected_project_id !== null ||
+        w.projects.some(p => p.project_id === command.project_id))) ||
     (command.op === "edit" &&
       (current?.project_id !== command.project_id ||
         current.name !== command.name ||

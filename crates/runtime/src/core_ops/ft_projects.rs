@@ -6,6 +6,7 @@
 
 mod activation;
 mod card;
+mod discard;
 mod create_space;
 mod catalog;
 mod member_spaces;
@@ -378,6 +379,7 @@ enum Command {
     },
     Activate { project_id: String, expected_version: u64 },
     List {},
+    DeleteDraft { project_id: String, expected_version: u64 },
     Edit {
         project_id: String,
         expected_version: u64,
@@ -628,6 +630,7 @@ fn apply(
         | Command::UpgradeAccess { .. } | Command::SupportOffer { .. }
         | Command::UpgradeSupport { .. } => return Err(DENIED),
         Command::CreateSpace { .. } | Command::Activate { .. } | Command::Edit { .. } => return Err(DENIED),
+        Command::DeleteDraft { .. } => return Err(DENIED),
         Command::List {} => return Ok((view(state, owner, now), None)),
         Command::Create {
             name,
@@ -931,6 +934,10 @@ pub(crate) async fn execute(
                 project_id, clock.value()).map_err(|_| DENIED)?;
         }
         applicant::dispatch(&mut locked.state, current.subject_id(), audience, now, cmd)?
+    } else if let Command::DeleteDraft { project_id, expected_version } = cmd {
+        let result = discard::discard(&mut locked.state, current.subject_id(),
+            &current.record().audience, &project_id, expected_version, now)?;
+        (result, Some("ft.projects.delete_draft.v1"))
     } else if let Command::Activate { project_id, expected_version } = cmd {
         let owner = current.subject_id();
         let result = activate_personal(&mut locked.state, owner, &project_id, expected_version, now)?;

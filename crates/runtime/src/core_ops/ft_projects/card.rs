@@ -25,6 +25,11 @@ pub(super) fn project(state: &MfaState, owner: &str, audience: &str, now: i64, r
             continue;
         };
         if let Ok(home) = personal::card_home(state, owner, id, audience, now) {
+            if home.state == HomeProjectState::Staged && state.ft_projects.owners.get(owner)
+                .is_some_and(|ws| ws.selected.as_deref() == Some(id)
+                    && discard::eligible(state, owner, audience, id, ws.version, now).is_ok()) {
+                item["can_delete_draft"] = json!(true);
+            }
             item["description"] = json!(state.ux_home.communities[&home.community_id].description);
             activity(state, home, now, item);
         }
