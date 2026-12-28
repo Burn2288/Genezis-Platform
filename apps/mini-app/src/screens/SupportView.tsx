@@ -1605,7 +1605,13 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
         }}
       >
         {props.communityId ? <R3Title title={text.support} help={locale === "ru" ? "Здесь обращения в команду выбранного сообщества. Внутренние заметки видит только команда." : "These tickets go to the selected community. Internal notes are visible only to its team."} /> : <h1>{text.support}</h1>}
-        {props.projectName && <p style={{ overflowWrap: "anywhere" }}>{props.projectName}</p>}
+        <div className="r71-support-nav" role="navigation"
+          aria-label={ru ? "Навигация поддержки" : "Support navigation"}>
+          <button type="button" disabled={busy} onClick={props.openProjects}>
+            <span aria-hidden="true">←</span> {text.projects}
+          </button>
+          {props.projectName && <bdi>{props.projectName}</bdi>}
+        </div>
         {(projectQueue || hours) && <div className="r4-tabs row-wrap">
           <button type="button" aria-pressed={tab === "mine"} onClick={() => setArea("mine")}>{text.mine} · {mine.length}</button>
           {projectQueue && <button type="button" aria-pressed={tab === "queue"} onClick={() => setArea("queue")}>
@@ -1642,22 +1648,21 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
             setRestriction("");
             setComposing(true);
           }}>{locale === "ru" ? "Обжаловать ограничение" : "Appeal a restriction"}</button>}
-          <div className="s461-listbar">
-            {projectQueue || hours
-              ? <small>{ru ? "В списке" : "In list"} · {mine.length}</small>
-              : <h2>{text.mine} · {mine.length}</h2>}
-            {refreshHistory}
-          </div>
-          {!!mine.length && <label>
-            {ru ? "Статус" : "Status"}
-            <select value={historyState} onChange={e => filterHistory(e.target.value)}>
+          {!(projectQueue || hours) && <h2>{text.mine} · {mine.length}</h2>}
+          <div className="s461-listbar r71-history-tools">
+            {!!mine.length && <select
+              aria-label={ru ? "Статус обращения" : "Ticket status"}
+              value={historyState}
+              onChange={e => filterHistory(e.target.value)}>
               <option value="">{ru ? "Все статусы" : "All statuses"}</option>
               {Array.from(text.states, ([id,name]) =>
                 <option value={id} key={id}>{name}</option>)}
-            </select>
-          </label>}
+            </select>}
+            {refreshHistory}
+          </div>
           {historyState && !!mine.length && <small role="status">
-            {ru ? "Найдено" : "Found"} · {visible.length} / {mine.length}
+            {ru ? `Показано ${visible.length} из ${mine.length}`
+              : `Showing ${visible.length} of ${mine.length}`}
           </small>}
           {!!mine.length && !visible.length && <button type="button"
             className="r4-secondary" onClick={() => filterHistory("")}>
@@ -1776,7 +1781,8 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
               />
             </label>
             <small>{text.safety}</small>
-            <button disabled={disabled || !title.trim() || !body.trim() || (category === "APPEAL" && !appealId)}>
+            <button type="submit" className="r6-primary"
+              disabled={disabled || !title.trim() || !body.trim() || (category === "APPEAL" && !appealId)}>
               {ru ? "Отправить" : "Send"}
             </button>
             <button
@@ -1867,22 +1873,14 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
         )}
         </div>
         {tab === "mine" && !ticket && !composing && hasFAQ && <ProjectFAQ zone={zone} contacts={isOffline ? undefined : projection.support_contacts} />}
-        <div className="at-box">
-          {staff && (
-            <button
-              disabled={busy}
-              onClick={() => {
-                reset();
-                setAdvanced(true);
-              }}
-            >
-              {text.workspace}
-            </button>
-          )}
-          <button disabled={busy} onClick={props.openProjects}>
-            {text.projects}
-          </button>
-        </div>
+        {staff && !(tab === "mine" && composing && writable) && (
+          <div className="r71-support-nav">
+            <button type="button" disabled={busy} onClick={() => {
+              reset();
+              setAdvanced(true);
+            }}>{text.workspace}</button>
+          </div>
+        )}
       </section>
     );
   }

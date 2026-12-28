@@ -176,44 +176,54 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
         </span>}
       </div>
       <div className="at-box stack-sm r7-stat">
-        <div className="s2-line">
-          <div aria-live="polite" style={{minWidth:0}}>
-            <small className="r6-meta">{scope}</small>
-            <h3 style={{margin:"4px 0"}}>{label}</h3>
-            <strong style={{fontSize:"1.65rem",fontVariantNumeric:"tabular-nums"}}>
-              {value}
-            </strong>
-          </div>
+        <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) auto",
+          alignItems:"center",gap:10}}>
+          {selected === "new" && signedUp !== missing
+            ? <button type="button" onClick={() => users("new")}
+                style={{display:"flex",alignItems:"center",gap:6,
+                  minWidth:0,minHeight:48,width:"100%",padding:0,
+                  background:"transparent",border:0,color:"inherit",
+                  textAlign:"start",justifyContent:"space-between"}}>
+                <span style={{display:"grid",gap:4,minWidth:0}}>
+                  <small className="r6-meta">{scope}</small>
+                  <strong style={{fontSize:15,overflowWrap:"anywhere"}}>
+                    {label}
+                  </strong>
+                  <span style={{fontVariantNumeric:"tabular-nums",
+                    fontSize:15,overflowWrap:"anywhere"}}>
+                    {share === undefined ? value : <>
+                      {value}{ru ? " из " : " of "}{total}
+                      {ru ? " подтверждённых" : " verified users"}
+                      {" · "}{share.toLocaleString(locale,{
+                        style:"percent",maximumFractionDigits:2
+                      })}
+                    </>}
+                  </span>
+                </span>
+                <R3Icon name="go" size={16} />
+              </button>
+            : <div aria-live="polite" style={{minWidth:0}}>
+                <small className="r6-meta">{scope}</small>
+                <h3 style={{margin:"4px 0"}}>{label}</h3>
+                <strong style={{fontSize:20,fontVariantNumeric:"tabular-nums"}}>
+                  {value}
+                </strong>
+              </div>}
           <button type="button" className="r4-secondary"
+            style={{width:"auto",minWidth:0,padding:"6px 10px"}}
             onClick={() => select(selected === "new" ? "members" : "new")}
             aria-label={selected === "new"
               ? (ru ? "Показать участников проектов" : "Show project members")
               : (ru ? "Показать новых пользователей" : "Show new users")}>
-            {ru ? "Сменить" : "Switch"} ↻
+            {selected === "new"
+              ? (ru ? "Участники" : "Members")
+              : (ru ? "Новые" : "New users")} ↻
           </button>
         </div>
-        {share !== undefined && <>
-          <div role="img" aria-label={ru
-            ? "Доля новых среди подтверждённых пользователей"
-            : "New users as a share of verified users"}
-            style={{height:9,borderRadius:9,overflow:"hidden",
-              background:"color-mix(in srgb,currentColor 12%,transparent)"}}>
-            <div style={{height:"100%",borderRadius:9,width:(share*100)+"%",
-              background:"var(--r6-accent,#85e0ff)"}} />
-          </div>
-          <small className="r6-meta">
-            {ru ? "Из подтверждённых пользователей" : "Of verified users"}
-            {" · "}{share.toLocaleString(locale,{style:"percent",maximumFractionDigits:2})}
-          </small>
-        </>}
         {selected === "members" && <small className="r6-meta">
-          {ru ? "Уникальные участники действующих проектов. Каждый человек учтён один раз."
-            : "Unique members of active projects. Each person is counted once."}
+          {ru ? "Уникальные участники действующих проектов."
+            : "Unique members of active projects."}
         </small>}
-        {selected === "new" && signedUp !== missing &&
-          <button type="button" className="r4-secondary" onClick={() => users("new")}>
-            {ru ? "Новые пользователи →" : "New users →"}
-          </button>}
       </div>
       {!totals && <div className="r6-list">
         {metric(ru ? "Пользователи" : "Users", total, () => users())}

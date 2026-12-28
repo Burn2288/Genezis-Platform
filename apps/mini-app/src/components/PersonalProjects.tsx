@@ -171,6 +171,7 @@ function AvailableRoles({ compact = false }: { compact?: boolean }) {
 let listReturn: { session: string; marker: string; query: string; y: number } | undefined;
 
 export function PersonalProjects({
+  onRouteBack,
   managementLink,
   resumeWizard,
   home,
@@ -184,6 +185,7 @@ export function PersonalProjects({
   list,
   shared,
 }: {
+  onRouteBack?: () => void;
   onDraftSelection?: (name: string | null) => void;
   managementLink?: (projectId: string, communityId: string) => ReactNode;
   resumeWizard?: { id: string; community: string } | null;
@@ -392,11 +394,19 @@ export function PersonalProjects({
       context.activeProject.community_id === target.community_id && context.activeProject.state === "ACTIVE";
     const ownerLabel = locale === "ru" ? "Владение" : "Ownership";
     if (setup.ownership || ownership === target.project_id) return <section data-r4-level="ownership" className="r4-section">
-      <button data-r4-back className="r4-back" onClick={() => {
-        setOwnership(undefined);
-        if (setup.ownership) (setup.onBackOwnership ?? list)();
-      }}>← {setup.heading}</button>
-      <h1>{ownerLabel}</h1><strong>{target.name}</strong>
+      <div className="r71-heading">
+        <button type="button" data-r4-back className="r4-back r7-back"
+          aria-label={locale === "ru" ? "Назад" : "Back"}
+          title={setup.heading}
+          onClick={() => {
+            setOwnership(undefined);
+            if (setup.ownership) (setup.onBackOwnership ?? list)();
+          }}>
+          <span aria-hidden="true">‹</span>
+        </button>
+        <h1>{ownerLabel}</h1>
+      </div>
+      <strong>{target.name}</strong>
       {canOwn && subjectId ? <OwnerWorkspace key={JSON.stringify([target.project_id,subjectId])}
         tenant={target.project_id} actor={subjectId} name={target.name} en={locale === "en"} embedded
         onChanged={async () => { await context.refreshHome(); }} /> :
@@ -415,10 +425,15 @@ export function PersonalProjects({
     }}>{shared}</ResourceConnectionContext.Provider>;
     if (setup.links && !resume) return advanced;
     if (resume) return <section data-r4-level="connection" className="r4-section s3-scope">
-      <button data-r4-back className="r4-back" onClick={() => returnFromConnection(true)}>
-        ← {setup.links ? (locale === "ru" ? "Боты и группы" : "Bots and groups") : setup.heading}
-      </button>
-      <h1>{target.name}</h1>
+      <div className="r71-heading">
+        <button type="button" data-r4-back className="r4-back r7-back"
+          aria-label={locale === "ru" ? "Назад" : "Back"}
+          title={setup.links ? (locale === "ru" ? "Боты и группы" : "Bots and groups") : setup.heading}
+          onClick={() => returnFromConnection(true)}>
+          <span aria-hidden="true">‹</span>
+        </button>
+        <h1><bdi>{target.name}</bdi></h1>
+      </div>
       <ProjectConnection key={target.project_id} project={target} />
     </section>;
     return (
@@ -460,15 +475,29 @@ export function PersonalProjects({
         onClick={() => void run({op: "activate", project_id: selected.project_id, expected_version: data.version})}>
         <span className="ft-project-name">
           {support ? (locale === "ru" ? "Открыть обращения проекта" : "Open project tickets")
-            : (locale === "ru" ? "Открыть данные профиля" : "Open profile details")}
+            : (locale === "ru" ? "Открыть данные проекта" : "Open project details")}
           <small>{busy || (ready && !support) ? (locale === "ru" ? "Проверяем доступ…" : "Checking access…") : selected.name}</small>
         </span>
         <span aria-hidden="true">›</span>
       </button>
     );
   }
-  if (problem) return <>{problem}{home && shared}</>;
-  if (!data) return <p role="status">{copy.loading}</p>;
+  // Route back is distinct from the local project-detail back action.
+  const routeBack = onRouteBack && !create && !home ? (
+    <button type="button" className="r7-back r71-route-back"
+      aria-label={locale === "ru" ? "Назад" : "Back"}
+      onClick={onRouteBack}>
+      <span aria-hidden="true">‹</span>
+    </button>
+  ) : null;
+  const pendingHeading = routeBack ? (
+    <div className="r71-heading">
+      {routeBack}
+      <h1>{locale === "ru" ? "Проекты" : "Projects"}</h1>
+    </div>
+  ) : null;
+  if (problem) return <>{pendingHeading}{problem}{home && shared}</>;
+  if (!data) return <>{pendingHeading}<p role="status">{copy.loading}</p></>;
   if (home) return home(data, shared);
   const atLimit = data.quota?.max_projects != null &&
     data.quota.projects_used >= data.quota.max_projects;
@@ -527,8 +556,10 @@ export function PersonalProjects({
     return (
       <section data-r4-level="project" className="r4-section s3-scope">
         <div className="r5-overview">
-          <button data-r4-back aria-label={copy.all}
-            className="r4-back"
+          <button type="button" data-r4-back
+            aria-label={locale === "ru" ? "Назад" : "Back"}
+            title={copy.all}
+            className="r4-back r7-back"
             disabled={busy}
             onClick={() => {
               inspectProject(undefined);
@@ -536,7 +567,7 @@ export function PersonalProjects({
               show(false);
             }}
           >
-            ←
+            <span aria-hidden="true">‹</span>
           </button>
           <R3Title title={locale === "ru" ? "Обзор проекта" : "Project overview"}
             help={locale === "ru" ? "Здесь можно проверить настройки проекта. Разделы управления доступны в зависимости от роли и состояния проекта."
@@ -645,15 +676,17 @@ export function PersonalProjects({
   const search = locale === "ru" ? "Найти проект по названию" : "Find a project by name";
   return (
     <div className="r51 r51-projects">
-      <div className="r7-project-head">
-      <R3Title title={locale === "ru" ? "Проекты" : "Projects"} help={locale === "ru"
+      <div className="r7-project-head r71-heading">
+        {routeBack}
+        <R3Title title={locale === "ru" ? "Проекты" : "Projects"} help={locale === "ru"
         ? "Выберите проект, чтобы открыть обзор и управление. Ниже — ваши роли и переходы к сообществам."
         : "Select a project for its overview and management. Roles and community links are below."} />
         <button className="r7-icon-action" type="button" disabled={busy} aria-label={copy.refresh}
           title={copy.refresh} onClick={()=>void run({op:"list"})}>↻</button>
       </div>
       <section className="r5-projects" aria-busy={busy}>
-        {!!data.projects.length && <input type="search" aria-label={search} placeholder={search}
+        {!!data.projects.length && <input type="search" aria-label={search}
+          placeholder={locale === "ru" ? "Название проекта" : "Project name"}
           value={query} onChange={e => setQuery(e.target.value)} />}
         <div className="r7-create">
           <button className="r4-primary" disabled={busy} onClick={() => { rememberList(); open(); }}>＋ {copy.create}</button>

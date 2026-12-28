@@ -802,6 +802,7 @@ function AtlasContent({
         </div>}
         <PersonalProjects
           key={kind + projectListVisit}
+          onRouteBack={kind === "projects" && r7Trail ? back : undefined}
           onDraftSelection={setDraftName}
           initial={entry?.kind === kind ? entry : null}
           onActivated={home.selectProject}
@@ -992,10 +993,10 @@ function AtlasContent({
         project={profile && active?.state === "ACTIVE" ? active.name : undefined}
         resume={!!profile && !!active && resumeTarget === JSON.stringify([active.project_id, active.community_id])}
         menu={      <>
-        <R3Title title={copy.profile} help={ru ? "Здесь ваши данные и тариф проекта. Язык и сеансы — в личных настройках в шапке." : "Your details and project plan are here. Language and sessions are in Preferences above."} />
+        <R3Title title={copy.profile} help={ru ? "В карточке аккаунта — ваши личные сведения. Ниже — данные и лимиты выбранного проекта. Язык и сеансы доступны в личных настройках в шапке." : "Open your account card for personal information. The selected project’s details and limits are below. Language and sessions are in Preferences above."} />
 
-        <h2>{copy.account}</h2>
-        {!profile && active?.state === "ACTIVE" && active.presentation_role === "OWNER" &&
+        </>}
+        projectEntry={!profile && active?.state === "ACTIVE" && active.presentation_role === "OWNER" &&
           active.project_id.startsWith("ft-project-") && (
             <PersonalProjects key={active.project_id} create={false} shared={null}
               onDraftSelection={setDraftName}
@@ -1006,9 +1007,8 @@ function AtlasContent({
               }}
               open={() => go({kind:"create"})} list={() => go({kind:"projects"})} />
         )}
-        </>}
+        comparePlans={plans ? link("plans", ru ? "Сравнить тарифы" : "Compare plans") : undefined}
         footer={<>
-        {plans && link("plans", copy.plans)}
         <button type="button" className="r7-profile-exit" onClick={() => askExit(true)}>{copy.logout}</button>
         <SafeDialog open={confirmExit} title={ru ? "Выйти на этом устройстве?" : "Sign out on this device?"}
           onClose={() => askExit(false)} testId="profile-exit">
@@ -1122,7 +1122,7 @@ function AtlasContent({
           settings={kind === "platform" ? undefined : () => go({ kind: "settings" })} />
       </header>
       <main id="main-content" key={kind}>
-        {((!main && !["platform", "profile", "projects", "create", "support"].includes(kind) && !(kind === "workspace" && active)) || (r7Trail && ["projects","profile","support"].includes(kind) && !requested.current)) && (
+        {((!main && !["platform", "profile", "projects", "create", "support"].includes(kind) && !(kind === "workspace" && active)) || (r7Trail && ["profile","support"].includes(kind) && !requested.current)) && (
           <button type="button" className="at-back r7-back" aria-label={copy.back} onClick={back}>
             ‹
           </button>

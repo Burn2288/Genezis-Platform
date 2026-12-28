@@ -123,3 +123,199 @@ button.r7-icon-action > span {display:block;font-size:18px;line-height:1}
 .atlas[data-mode] .r7-recent {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .atlas[data-mode] .r7-recent h3 {margin:0;font-size:15px}
 .atlas[data-mode] .r7-recent .at-link {width:auto;min-height:44px;flex:none;padding:0 4px;color:var(--r6-accent);font-size:13px;background:transparent;border:0}
+
+/* R7.1 S1 — shared return controls and narrow registry layouts. */
+
+/* Preserve the same geometry with or without a personal-options dialog. */
+.atlas[data-mode] .s2-admin .admin51-home .r7-recent {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) max-content;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+}
+.atlas[data-mode] .s2-admin .admin51-home .r7-recent > h3 {
+  min-width:0;
+  width:auto;
+  margin:0;
+  font-size:15px;
+  font-weight:600;
+  line-height:1.35;
+  white-space:normal;
+  word-break:normal;
+  overflow-wrap:normal;
+  text-wrap:balance;
+}
+.atlas[data-mode] .s2-admin .admin51-home .r7-recent > button.at-link {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  justify-self:end;
+  width:max-content;
+  min-width:0;
+  max-width:100%;
+  min-height:44px;
+  padding:0 4px;
+  margin:0;
+  box-sizing:border-box;
+  white-space:nowrap;
+  word-break:normal;
+  overflow-wrap:normal;
+  font-size:13px;
+  font-weight:500;
+  line-height:1.3;
+  color:var(--r6-accent);
+  background:transparent;
+  border:0;
+}
+@media (max-width:339px) {
+  .atlas[data-mode] .s2-admin .admin51-home .r7-recent {
+    grid-template-columns:minmax(0,1fr);
+    gap:0;
+  }
+  .atlas[data-mode] .s2-admin .admin51-home .r7-recent > button.at-link {
+    justify-self:start;
+  }
+}
+
+/* A visible, consistently sized square rather than a bare text glyph.
+   Keep existing hidden and local-back visibility rules intact. */
+.atlas[data-mode] main button.r7-back,
+.atlas[data-mode] main .s2-admin .s2-head button.r4-back.r7-back,
+.atlas[data-mode] main .r5-overview button.r4-back.r7-back {
+  flex:0 0 44px;
+  box-sizing:border-box;
+  width:44px!important;
+  min-width:44px!important;
+  max-width:44px!important;
+  height:44px!important;
+  min-height:44px!important;
+  margin:0;
+  padding:0!important;
+  border:1px solid var(--r6-line)!important;
+  border-radius:12px!important;
+  background:var(--r6-soft)!important;
+  color:var(--r6-accent)!important;
+  box-shadow:inset 0 1px 0 #ffffff0a;
+  font:500 28px/40px system-ui,sans-serif!important;
+  text-align:center;
+  white-space:nowrap;
+  overflow-wrap:normal;
+  cursor:pointer;
+}
+.atlas[data-mode] main .r71-heading > button.r7-back:not([hidden]),
+.atlas[data-mode] main .s2-head > button.r7-back:not([hidden]),
+.atlas[data-mode] main .r5-overview > button.r7-back:not([hidden]) {
+  display:inline-grid;
+  place-items:center;
+  align-self:center;
+}
+.atlas[data-mode] main button.r7-back > span {
+  display:block;
+  font:inherit!important;
+  line-height:1!important;
+  margin:0;
+  padding:0 1px 3px 0;
+}
+.atlas[data-mode] main button.r7-back:focus-visible {
+  outline:2px solid var(--r6-accent);
+  outline-offset:2px;
+}
+.atlas[data-mode] main button.r7-back:enabled:active {
+  filter:brightness(1.18);
+}
+.atlas[data-mode] main button.r7-back:disabled {
+  opacity:.6;
+  cursor:not-allowed;
+}
+
+/* Project list, loading, error, ownership and connection headings. */
+.atlas[data-mode] main .r71-heading {
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:flex-start;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+.atlas[data-mode] main .r71-heading > :is(.r3-title,h1) {
+  flex:1 1 0%;
+  min-width:0;
+  margin:0;
+}
+.atlas[data-mode] main .r71-heading > .r3-title {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px;
+}
+.atlas[data-mode] main :is(.r71-heading,.s2-head,.r5-overview) h1 {
+  min-width:0;
+  margin:0;
+  font-size:18px;
+  font-weight:600;
+  line-height:1.3;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.atlas[data-mode] main .r71-heading :is(.r3-question,.r7-icon-action) {
+  flex:0 0 44px;
+}
+.atlas[data-mode] main .s2-admin .s2-head:has(> .r7-back) {
+  grid-template-columns:44px minmax(0,1fr);
+  align-items:center;
+  min-width:0;
+  gap:8px;
+}
+.atlas[data-mode] main .s2-admin .s2-head > .r3-title {
+  min-width:0;
+}
+
+/* Registry search: preserve the input, submit and existing native dialog.
+   Scope only to project and bot registry forms with a filter trigger. */
+.atlas[data-mode] .s2-admin
+:is([data-r4-level="projects"],[data-r4-level="bots"])
+> form.at-box > .s2-search:has(> button[aria-haspopup="dialog"]) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:6px 8px;
+  min-width:0;
+}
+.atlas[data-mode] .s2-admin
+:is([data-r4-level="projects"],[data-r4-level="bots"])
+> form.at-box > .s2-search:has(> button[aria-haspopup="dialog"])
+> input[type="search"] {
+  grid-column:1/-1;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  margin:0;
+  padding-inline:12px;
+  box-sizing:border-box;
+  font-size:16px;
+}
+.atlas[data-mode] .s2-admin
+:is([data-r4-level="projects"],[data-r4-level="bots"])
+> form.at-box > .s2-search:has(> button[aria-haspopup="dialog"])
+> button {
+  min-width:0;
+  min-height:44px;
+  max-width:100%;
+  width:auto;
+  margin:0;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font-size:14px;
+}
+.atlas[data-mode] .s2-admin
+:is([data-r4-level="projects"],[data-r4-level="bots"])
+> form.at-box > .s2-search > button[aria-haspopup="dialog"] {
+  justify-self:end;
+}

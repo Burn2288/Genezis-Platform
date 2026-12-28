@@ -23,3 +23,94 @@ dialog.r7-filter button[aria-pressed=true]{color:var(--r6-accent,#66dfcf);backgr
 .r7-event :is([data-result=SUCCEEDED],[data-result=COMPLETED],[data-result=CONFIRMED]),.r7-ok{color:#85e5b5}
 .r7-warn{color:#efca86}
 .atlas[data-mode] .s2-binding button.s2-badge{font-size:12px;line-height:18px;padding:2px 6px;min-height:24px;align-self:center}
+
+/* R7.1 A11 A15 */
+.atlas[data-mode] .s2-search:has(> .r71-scope){
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+}
+.atlas[data-mode] .s2-search:has(> .r71-scope)>input{
+  grid-column:1;
+  grid-row:1;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+.atlas[data-mode] .s2-search:has(> .r71-scope)>.r4-primary{
+  grid-column:2;
+  grid-row:1;
+  justify-self:end;
+}
+.atlas[data-mode] .s2-search>.r71-scope{
+  grid-column:1;
+  grid-row:2;
+  min-width:0;
+}
+.atlas[data-mode] .s2-search:has(> .r71-scope)>button[aria-haspopup="dialog"]{
+  grid-column:2;
+  grid-row:2;
+  justify-self:end;
+  white-space:nowrap;
+}
+.atlas[data-mode] .r71-scope{
+  display:block;
+  font-size:12px;
+  line-height:1.4;
+  color:#aebed3;
+  overflow-wrap:anywhere;
+}
+.atlas[data-mode] dialog.r7-filter button[aria-pressed="true"]{
+  background:rgba(110,173,255,.14);
+  border-color:rgba(137,190,255,.48);
+  color:#c6e1ff;
+}
+.atlas[data-mode] button.r7-event-open .r7-event>span:first-child{
+  flex:1;
+  min-width:0;
+  display:grid;
+  gap:4px;
+}
+.atlas[data-mode] button.r7-event-open .r71-object{
+  color:#adbed1;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.atlas[data-mode] button.r7-event-open .r7-event [data-result]{
+  box-sizing:border-box;
+  max-width:43%;
+  padding:3px 7px;
+  border-radius:8px;
+  font-size:12px;
+  font-weight:500;
+  line-height:1.35;
+  text-align:end;
+  white-space:normal;
+  color:#bec9db;
+  background:rgba(166,186,213,.10);
+}
+.atlas[data-mode] button.r7-event-open .r7-event [data-result="QUEUED"]{
+  color:#a9d3ff;
+  background:rgba(81,158,237,.14);
+}
+.atlas[data-mode] button.r7-event-open .r7-event [data-result="UNKNOWN"]{
+  color:#f1cd91;
+  background:rgba(217,160,70,.14);
+}
+.atlas[data-mode] button.r7-event-open .r7-event :is(
+  [data-result="COMPLETED"],[data-result="SUCCEEDED"],[data-result="CONFIRMED"]
+){
+  color:#92e1bc;
+  background:rgba(61,187,133,.14);
+}
+.atlas[data-mode] button.r7-event-open .r7-event :is(
+  [data-result="RUNNING"],[data-result="PENDING"]
+){
+  color:#c8bcfa;
+  background:rgba(153,126,226,.14);
+}
+.atlas[data-mode] button.r7-event-open .r7-event [data-result="FAILED"]{
+  color:#ffb0aa;
+  background:rgba(222,105,97,.14);
+}

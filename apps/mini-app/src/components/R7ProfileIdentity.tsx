@@ -102,17 +102,20 @@ export function R7ProfileIdentity({ ru, own, identity, privacyPolicyUrl, onOpen 
       <strong><bdi>{label}</bdi></strong>
       {username ? <small><bdi dir="ltr">@{username}</bdi> · Telegram</small>
         : handles.length ? <small><bdi dir="ltr">@{handles[0]}</bdi> · GENEZIS</small>
-        : onOpen ? <small>{ru ? "Мои данные" : "My data"}</small> : null}
+        : onOpen && name ? <small>{ru ? "Мой аккаунт" : "My account"}</small> : null}
     </span>
   </>;
   if (onOpen) return <button type="button" className="r7-person-card"
-    data-testid="r7-profile-card" onClick={onOpen}>
+    data-testid="r7-profile-card" aria-haspopup="dialog"
+    aria-label={(ru ? "Мой аккаунт" : "My account") + (name ? " · " + name : "")}
+    onClick={onOpen}>
     {summary}<R3Icon name="go" size={16} />
   </button>;
 
   return <section className="r7-person-details" data-testid="r7-profile-details"
     aria-label={ru ? "Сведения об аккаунте" : "Account information"}>
-    <div className="r7-person-card">{summary}</div>
+    {(name || username || handles.length > 0) &&
+      <div className="r7-person-card">{summary}</div>}
     {handles.length > 0 && (username || handles.length > 1) &&
       <div className="r7-person-field">
         <small className="r6-meta">{ru ? "Имена в GENEZIS" : "GENEZIS usernames"}</small>

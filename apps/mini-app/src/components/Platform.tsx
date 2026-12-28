@@ -1347,6 +1347,7 @@ function BotRegistry({ audit, back, linked }: { nested?: boolean; audit: boolean
           <input type="search" aria-label={t("Поиск по точному ID бота")} placeholder={locale === "ru" ? "Точный ID бота" : "Exact bot ID"} inputMode="numeric"
             pattern="[0-9]{1,20}" required value={search} onChange={event => typeId(event.target.value)} />
           <button className="r4-primary" disabled={!/^[0-9]{1,20}$/.test(search)}>{t("Найти")}</button>
+          <small className="r71-scope">{locale==="ru"?"ID по всему реестру":"ID across registry"}</small>
           <R7Filter values={[bindingFilter]} apply={v=>filterBinding(v[0])}
             fields={[[locale==="ru"?"Привязка на этой странице":"Binding on this page",
               Object.entries(bindingStates).map(([k,v])=>[k,t(v)])]]} />
@@ -1636,9 +1637,15 @@ function R7Event({row}:{row:Item|OperationRow}) {
     UNKNOWN:"Результат неизвестен",CONFIRMED:"Подтверждено",
     SUCCEEDED:"Выполнено",COMPLETED:"Завершено",FAILED:"Ошибка",PENDING:"В ожидании"
   };
+  const name="name" in row && typeof row.name==="string"
+    ? row.name.trim() : "";
+  const resource=row.resource_id?.trim();
+  const kind=resource
+    ? (locale==="ru"?"Ресурс":"Resource")
+    : (locale==="ru"?"Проект":"Project");
   return <span className="r7-event">
     <span><strong>{actionText(row.command_id??"",locale==="ru")}</strong>
-      <small>{row.resource_id||row.project_id}</small></span>
+      <small className="r71-object">{kind} · <bdi>{name||resource||row.project_id}</bdi></small></span>
     <small data-result={state}>{Object.hasOwn(captions,state)?t(captions[state]):state}</small>
   </span>
 }
@@ -1763,7 +1770,7 @@ function OperationCard({ initial, back, changed }: {
 }
 
 function Operations({ back }: { back: () => void }) {
-  const { t } = usePlatformText();
+  const { t, locale } = usePlatformText();
   const [search, edit] = useState("");
   const [query, setQuery] = useState({ q: "", offset: 0 });
   const [page, set] = useState<Page<OperationRow>>();
@@ -1794,7 +1801,7 @@ function Operations({ back }: { back: () => void }) {
     <form className="at-box" onSubmit={(event) => { event.preventDefault(); load(search.trim()); }}>
       <div className="s2-line">
         <input type="search" aria-label={t("Поиск по коду операции, проекту, ресурсу, команде или статусу")}
-          placeholder={t("Поиск по коду операции, проекту, ресурсу, команде или статусу")} maxLength={128} value={search}
+          placeholder={locale==="ru"?"Действие или код":"Action or code"} maxLength={128} value={search}
           onChange={(event) => edit(event.target.value)} />
         <button className="r4-primary">{t("Найти")}</button>
       </div>
@@ -1991,11 +1998,11 @@ function ResourceRegistry({ audit, back, initialKind }: {
     <div className="s2-line">
       <input type="search" value={term} maxLength={128} onChange={e => search(e.target.value)}
         aria-label={locale === "ru" ? "Поиск на странице" : "Search this page"}
-        placeholder={locale === "ru" ? "Группа, проект, ID бота" : "Group, project, bot ID"} />
+        placeholder={locale === "ru" ? "Имя или ID" : "Name or ID"} />
       <R7Filter values={[query.kind]} disabled={busy} apply={v=>load(v[0])}
         fields={[[t("Тип ресурса"),[["GROUP",t("Группа")],["CHANNEL",t("Канал")]]]]} />
     </div>
-    <small>{locale === "ru" ? "Поиск на странице" : "Search this page"}{query.kind && " · " + t(query.kind === "GROUP" ? "Группа" : "Канал")}</small>
+    <small className="r71-scope">{locale === "ru" ? "Поиск на странице · Тип по всему реестру" : "Search this page · Type across registry"}{query.kind && " · " + t(query.kind === "GROUP" ? "Группа" : "Канал")}</small>
     {error ? <p role="alert">{t(error)}</p> : (!page || busy) && <p role="status">{t("Загружаем…")}</p>}
     {page?.total === 0 && <p>{t("Записей нет")}</p>}
     {needle && visible && <p role="status">{locale === "ru" ? "На странице" : "On this page"} · {visible.length}</p>}
@@ -2283,6 +2290,7 @@ function Browse({
             maxLength={128}
           />
           <button className="r4-primary" disabled={busy}>{t("Найти")}</button>
+          {mode==="projects"&&!owner&&<small className="r71-scope">{locale==="ru"?"Поиск по всему реестру":"Search entire registry"}</small>}
           {mode==="projects"&&!owner&&<R7Filter disabled={busy}
             values={[ownerFilter,...dates]} people={people} fields={[]}
             apply={v=>{setDates(v.slice(1));void load(mode,project,query,0,v[0],v.slice(1))}}/>}
@@ -3152,6 +3160,7 @@ function Directory({
                 placeholder={byName ? (ru ? "Имя или @ник" : "Name or @ID") : (ru ? "ID или @ник" : "ID or @name")}
                 maxLength={128} disabled={busy} value={search} onChange={e => setSearch(e.target.value)} />
               <button className="r4-primary" disabled={busy || invalidHandle || (byName && !search.trim())}>{t("Найти")}</button>
+              <small className="r71-scope">{ru?"Поиск по всему реестру":"Search entire registry"}</small>
               <R7Filter disabled={busy}
                 values={[windowFilter??"",byName?"profile":"",roleFilter,sort==="server"?"":sort]}
                 fields={[

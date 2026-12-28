@@ -38,3 +38,72 @@
 .r7-s4-bar button:focus-visible,.r7-faq-link:focus-visible {
   outline:2px solid var(--r6-accent,var(--r3-accent));outline-offset:-2px;
 }
+
+/* R7.1 — project navigation and personal ticket history */
+.r71-support-nav {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px 12px;
+  min-width:0;
+}
+.r71-support-nav bdi {
+  flex:1 1 130px;
+  min-width:0;
+  overflow-wrap:anywhere;
+  text-align:end;
+  color:var(--r6-muted,#adb5c3);
+  font-size:13px;
+  font-weight:400;
+}
+.atlas[data-mode] .r71-support-nav > button {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:44px;
+  width:auto;
+  max-width:100%;
+  margin:0;
+  padding:8px 0;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--r6-accent,var(--r3-accent));
+  box-shadow:none;
+  font-size:14px;
+  font-weight:500;
+  white-space:normal;
+  text-align:start;
+}
+.atlas[data-mode] .r71-support-nav > button:enabled:active {
+  background:var(--r6-soft,#24262e);
+}
+.atlas[data-mode] .r71-support-nav > button:focus-visible {
+  outline:2px solid var(--r6-accent,var(--r3-accent));
+  outline-offset:2px;
+}
+.atlas[data-mode] .r7-history .r71-history-tools {
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  min-width:0;
+}
+.atlas[data-mode] .r7-history .r71-history-tools > select {
+  flex:1 1 0;
+  width:0;
+  min-width:0;
+  max-width:100%;
+  min-height:44px;
+  box-sizing:border-box;
+}
+.atlas[data-mode] .r7-compose > button[data-r4-back] {
+  min-height:44px;
+  padding:8px 12px;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  font-weight:500;
+}

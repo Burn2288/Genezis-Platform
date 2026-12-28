@@ -134,3 +134,45 @@ button.r7-person-card:active {
 @media (prefers-reduced-motion: reduce) {
   button.r7-person-card { transition: none; }
 }
+
+/* R7.1 · Personal identity and project destinations */
+.r71-profile-project {
+  min-width: 0;
+  gap: 8px;
+}
+.r71-profile-project h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.r71-profile-project h2 > span {
+  color: var(--r6-muted, #bcb8cd);
+  font-size: 14px;
+  font-weight: 400;
+}
+.r71-profile-project .r3-row {
+  min-width: 0;
+  min-height: 44px;
+  text-align: start;
+}
+.r71-profile-project .r3-row > span:nth-child(2) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.r71-project-entry {
+  min-width: 0;
+}
+.r71-project-entry:empty {
+  display: none;
+}
+.r71-project-entry .ft-project-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.r71-project-entry .ft-project-name small {
+  display: block;
+  margin-top: 4px;
+  color: var(--r6-muted, #bcb8cd);
+}
