@@ -1,3 +1,4 @@
+import "../components/S4R6.css";
 import { SafeDialog } from "../components/SafeDialog";
 import "../components/s4.css";
 /**
@@ -394,7 +395,7 @@ export function AccessRequestDetailCard({
   const sortedHistory = [...item.history].sort((a, b) => a.seq - b.seq);
 
   return (
-    <article
+    <article data-s4r6=""
       className="card queue-card stack-sm"
       data-testid="queue-detail-card"
       aria-label={copy.detail.sectionTitle}
@@ -979,7 +980,7 @@ export function AccessRequestDetailCard({
           </p>
         ) : (
           <ol
-            className="queue-history stack-xs"
+            className="queue-history s4r6-list"
             data-testid="queue-history-list"
             style={{
               listStyle: "none",

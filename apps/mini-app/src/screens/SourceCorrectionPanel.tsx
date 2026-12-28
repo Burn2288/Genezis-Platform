@@ -1,3 +1,4 @@
+import "../components/S4R6.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   callContract,
@@ -697,7 +698,7 @@ export function SourceCorrectionPanel({
     correctionRead?.state ?? correctionState ?? null;
 
   return (
-    <section
+    <section data-s4r6=""
       className="card stack-sm"
       data-testid="source-read-panel"
       aria-labelledby="source-read-panel-heading"
@@ -910,7 +911,7 @@ export function SourceCorrectionPanel({
                   {copy.noChoicesNotice}
                 </p>
               ) : (
-                <div className="stack-xs" role="radiogroup" aria-label={copy.answerLabel}>
+                <div className="s4r6-options s4r6-list" role="radiogroup" aria-label={copy.answerLabel}>
                   {frozenChoices.map((choice) => {
                     const checked = selectedChoiceId === choice.choice_id;
                     const label =

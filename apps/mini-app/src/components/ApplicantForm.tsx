@@ -1,3 +1,4 @@
+import "./S4R6.css";
 import "../components/s4.css";
 import { useEffect, useRef, useState } from "react";
 import { newIdempotencyKey, newRequestId } from "../api/client";
@@ -186,7 +187,7 @@ function Application({ projectId, communityId, locale }: Props) {
       {parsed?.intro && <p>{parsed.intro}</p>}
       <p style={{ whiteSpace: "pre-wrap" }}>{parsed?.rules_body || form.rules_text}</p>
   </>;
-  return <section className="at-box s4-panel at-applicant-form stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+  return <section data-s4r6="" className="at-box s4-panel at-applicant-form stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
     {!form && <h2>{ru ? "Анкета вступления" : "Application form"}</h2>}
     {submitted && !error && <div className="r4-card" role="status">
       <strong>{decisions[self.decision_state]?.[ru ? 0 : 1] ??
@@ -236,13 +237,16 @@ function Application({ projectId, communityId, locale }: Props) {
         onChange={() => setSaved(false)}>
         <legend>{parsed?.question || (ru ? "Выберите ответ" : "Choose an answer")}</legend>
         <small>{ru ? "Обязательный вопрос · один ответ" : "Required · choose one answer"}</small>
-        {form.choices.map(c => <label key={c.choice_id}>
+        <div className="s4r6-list s4r6-options">{form.choices.map(c => <label key={c.choice_id}>
           <input type="radio" required name={self.submission_id ?? undefined} checked={choice === c.choice_id}
             onChange={() => select(c.choice_id)} /> {c.label}
-        </label>)}
-        {custom && <label>{ru ? "Свой ответ" : "Your answer"}
-          <textarea value={other} onChange={e => edit(e.currentTarget.value)} />
+        </label>)}</div>
+        {custom && <label className="s4r6-custom">{ru ? "Свой ответ" : "Your answer"}
+          <textarea required aria-invalid={!!other && !valid} value={other} onChange={e => edit(e.currentTarget.value)} />
           <small>{scalarLength(text)} / {MAX_OTHER_TEXT_SCALARS}</small>
+          {!!other && !valid && <small role="alert">{!text ? (ru ? "Введите ответ" : "Enter your answer")
+            : scalarLength(text) > MAX_OTHER_TEXT_SCALARS ? (ru ? "Сократите ответ" : "Shorten your answer")
+            : (ru ? "Уберите разметку и управляющие символы" : "Remove markup and control characters")}</small>}
         </label>}
         <label><input type="checkbox" required checked={accepted} onChange={e => accept(e.currentTarget.checked)} />
           {ru ? " Принимаю правила" : " I accept the rules"}</label>
@@ -254,7 +258,7 @@ function Application({ projectId, communityId, locale }: Props) {
         <button type="button" disabled={locked || !valid} onClick={() => void run("save")}>
           {ru ? "Сохранить черновик" : "Save draft"}
         </button>
-        <button type="button" disabled={locked || !valid || !accepted} onClick={() => void run("submit")}>
+        <button type="button" className="r6-primary" disabled={locked || !valid || !accepted} onClick={() => void run("submit")}>
           {ru ? "Отправить анкету" : "Submit application"}
         </button>
       </>}

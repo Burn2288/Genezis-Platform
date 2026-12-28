@@ -1,3 +1,4 @@
+import "../components/S4R6.css";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { callContract, newIdempotencyKey, newRequestId } from "../api/client";
 import { containsHtmlOrForbiddenControl, MAX_OTHER_TEXT_SCALARS, normalizeNfcTrim } from "../api/onboarding";
@@ -86,7 +87,7 @@ export function ApplicationSourceControls({ tenant, community, id, controls, bus
 
   const change = t("Исправить источник", "Correct source");
   const remove = t("Удалить ответ", "Delete answer");
-  return <section style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
+  return <section data-s4r6="" style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
     {controls.can_correct && <p className="text-sm text-muted">
       {t("Исправление изменит только ответ в анкете. Данные о переходе сохранятся.",
         "Corrections only change the form answer. Recorded entry details stay the same.")}
@@ -99,7 +100,7 @@ export function ApplicationSourceControls({ tenant, community, id, controls, bus
         {history.length > 0 && ` (${history.length})`}
       </summary>
       {!history.length && <p>{t("Изменений пока нет.", "No changes yet.")}</p>}
-      <ol>{history.map(event => <li key={event.version}>
+      <ol className="s4r6-list">{history.map(event => <li key={event.version}>
         {event.action === "DELETE" ? t("Запрошено удаление", "Deletion requested") : t("Ответ исправлен", "Answer corrected")}
         {" · v"}{event.version} · {new Date(event.at).toLocaleString(en ? "en-GB" : "ru-RU")}
       </li>)}</ol>
@@ -133,7 +134,7 @@ export function ApplicationSourceControls({ tenant, community, id, controls, bus
       `}</style>
       {deleting ? <p className="source-correction-content">{t("Ответ об источнике и уточнение будут скрыты. Сведения о переходе и история операций сохранятся.",
         "The answer and extra text will be hidden. Observed entry and operation history are retained.")}</p>
-        : <fieldset className="at-application source-correction-content source-correction-options">
+        : <fieldset className="at-application source-correction-content source-correction-options s4r6-options">
           <legend>{t("Выберите ответ из исходной анкеты", "Choose an answer from the original form")}</legend>
           {choices.map(c => <label key={c.choice_id} className="at-choice">
             <input type="radio" name="source-correction" checked={choice === c.choice_id}

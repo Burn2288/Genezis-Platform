@@ -1,3 +1,5 @@
+import "../components/S4R6.css";
+import { S4R6Step } from "../components/S4R6Step";
 import "../components/s4.css";
 import "./PlanStages.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -69,7 +71,7 @@ export function PersonalGroupPicker({ tenant, community, subjectId, resourceId, 
   }, [tenant, community, subjectId, resourceId, bindingId, revision, ru]);
 
   const group = groups?.find(g => g.id === selected);
-  return <section className="card stack-md" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+  return <section data-s4r6="" className="card stack-md" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
     <h2>{renderRules ? (ru ? "Правила группы" : "Group rules") :
       (ru ? "Оформление существующих участников" : "Existing member onboarding")}</h2>
     {failed ? <p role="alert">{ru ? "Не удалось проверить группы." : "Could not verify groups."}</p>
@@ -308,7 +310,7 @@ function GroupCoverage({ tenant, subjectId, community, group, ru }: {
   }, [tenant, community, group.id, revision, selectedPlan]);
   const empty = error && typeof error === "object" ? error : null;
   const canGuide = tenant.startsWith("ft-project-") && (error ? empty?.manage : summary?.manage);
-  return <section className="card-subtle stack-xs plan-stage" data-r4-level={stage} aria-live="polite">
+  return <section data-s4r6="" className="card-subtle stack-xs plan-stage" data-r4-level={stage} aria-live="polite">
     <button type="button" className="r4-secondary" hidden={stage === "prepare" && !!summary} disabled={saving || (!summary && !error)}
       onClick={refresh}>{ru ? "Обновить состояние" : "Refresh status"}</button>
     {uncertain && <p role="alert">{ru ? "Действие не подтверждено. Сверьте состояние перед повтором."
@@ -475,9 +477,12 @@ function PlanPreview({ tenant, group, ru, choices, submit, device }: {
 
   if (!choices.length) return <p>{ru ? "Нет подтверждённых участников для плана." : "No eligible members for a plan."}</p>;
   const local = (d: Date) => d.toLocaleString(ru ? "ru-RU" : "en-GB", { dateStyle: "short", timeStyle: "short" });
-  return <section className="stack-sm" data-testid="migration-plan" data-r4-level={preview ? confirming ? "confirm" : "impact" : "prepare"}>
+  return <section data-s4r6="" className="stack-sm" data-testid="migration-plan" data-r4-level={preview ? confirming ? "confirm" : "impact" : "prepare"}>
     {preview && <button type="button" className="r4-back" data-r4-back onClick={() => confirming ? review(false) : reset()}>
       {confirming ? (ru ? "К последствиям" : "Back to impact") : (ru ? "Изменить выбор" : "Edit selection")}</button>}
+    <S4R6Step ru={ru} current={!preview ? 1 : confirming ? 3 : 2} total={3}
+      label={!preview ? (ru ? "Выбор участников" : "Select members")
+        : confirming ? (ru ? "Проверка" : "Review") : (ru ? "Оценка охвата" : "Check coverage")} />
     {!preview && <>
     <h3>{ru ? "Подготовка плана" : "Prepare a plan"}</h3>
     <fieldset disabled={busy} className="stack-xs" style={{ minWidth: 0 }}>
@@ -486,7 +491,7 @@ function PlanPreview({ tenant, group, ru, choices, submit, device }: {
         reset(); select(subjects.length === choices.length ? [] : choices.map(([id]) => id));
       }}>{subjects.length === choices.length ? (ru ? "Снять выбор" : "Clear selection")
         : (ru ? "Выбрать всех допущенных" : "Select all eligible")}</button>}
-      <div className="stack-xs" style={{ maxHeight: "16rem", overflowY: "auto" }}>
+      <div className="s4r6-list s4r6-options" style={{ maxHeight: "16rem", overflowY: "auto" }}>
         {choices.map(([id, label], index) => <label key={id} className="touch-target">
           <input type="checkbox" data-testid="plan-member" checked={subjects.includes(id)}
             disabled={subjects.length >= 100 && !subjects.includes(id)}
@@ -649,7 +654,7 @@ function PlanStatus({ tenant, plan, ru, manage, submit, device, progress }: {
     ? new Date(value).toLocaleString(ru ? "ru-RU" : "en-GB", { dateStyle: "short", timeStyle: "short" }) : "—";
   const title = plan.state === "COMPLETED" && !reconciled
     ? (ru ? "Итог не подтверждён" : "Outcome unverified") : states[plan.state][ru ? 0 : 1];
-  return <section className="r3-card s4-panel stack-xs" data-testid="plan-status">
+  return <section data-s4r6="" className="r3-card s4-panel stack-xs" data-testid="plan-status">
     <h3>{terminal ? (ru ? "Результат" : "Result") : (ru ? "Состояние" : "Status")} · {title}</h3>
     {plan.known_count > 0 && plan.completed_count >= 0 && plan.completed_count <= plan.known_count && (
       <label className="stack-xs">

@@ -1,3 +1,4 @@
+import "./S4R6.css";
 import { useState } from "react";
 import { StatusBadge, type StatusTone } from "./StatusBadge";
 
@@ -262,7 +263,7 @@ export function MigrationLifecyclePanel({
   };
 
   return (
-    <section
+    <section data-s4r6=""
       className="card stack-sm migration-lifecycle-panel"
       data-testid="migration-lifecycle-panel"
       aria-label={copy.heading}
@@ -339,6 +340,7 @@ export function MigrationLifecyclePanel({
               </div>
             </div>
 
+            <details><summary>{locale === "ru" ? "Технические сведения о ходе переноса" : "Technical progress details"}</summary>
             <div
               className="text-xs"
               data-testid="migration-active-cursor"
@@ -346,7 +348,7 @@ export function MigrationLifecyclePanel({
             >
               <strong>{copy.cursorLabel}:</strong> #{plan.last_committed_ordinal} ·{" "}
               <strong>{copy.watermarkLabel}:</strong> {plan.progress_watermark}
-            </div>
+            </div></details>
 
             <dl
               style={{

@@ -11,6 +11,7 @@
  * candidates, fresh preview token minting before `ACTIVATE`/`RESUME`/`AUTHORIZE_ENFORCEMENT`,
  * and unmasked `UNKNOWN` operation status on completion.
  */
+import "../components/S4R6.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isApiError } from "../api/client";
 import {
@@ -681,7 +682,7 @@ export function MigrationView(props: MigrationViewProps) {
   const coverage = projection?.coverage_summary;
 
   return (
-    <section
+    <section data-s4r6=""
       className="migration-workspace stack-md"
       data-testid="migration-view"
       aria-label={copy.title}
@@ -850,7 +851,7 @@ export function MigrationView(props: MigrationViewProps) {
                   testId="migration-plans-empty"
                 />
               ) : (
-                <div className="row-wrap" style={{ gap: "8px", minWidth: 0 }}>
+                <div className="s4r6-list r6-list">
                   {projection.plans.map((p) => {
                     const isActive = selectedMigrationId === p.migration_id;
                     return (

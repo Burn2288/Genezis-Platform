@@ -1,3 +1,4 @@
+import "../components/S4R6.css";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { isApiError } from "../api/client";
 import {
@@ -563,7 +564,7 @@ export function OnboardingFormView({
         : copy.expiredGeneric;
 
   return (
-    <section
+    <section data-s4r6=""
       className="stack-md"
       data-testid="onb-form-view"
       aria-labelledby="onb-form-heading-el"
@@ -808,7 +809,7 @@ export function OnboardingFormView({
                     <button
                       type="button"
                       className="btn btn-ghost text-xs"
-                      style={{ padding: "4px 8px", minHeight: "32px" }}
+                      style={{ padding: "4px 8px", minHeight: "44px" }}
                       onClick={() => focusField(issue.fieldId)}
                     >
                       {copy.jumpToFieldLabel}
@@ -860,7 +861,8 @@ export function OnboardingFormView({
               {copy.choiceGroupHint}
             </p>
 
-            <div className="stack-xs" role="radiogroup" aria-label={questionText || copy.choiceGroupHint}>
+            {hasChoiceError && <p className="s4r6-error">{validationIssues.find(i => i.fieldId === "choice")?.message}</p>}
+            <div className="s4r6-list s4r6-options" role="radiogroup" aria-label={questionText || copy.choiceGroupHint}>
               {formRead.choices.map((choice, idx) => {
                 const inputId = `onb-choice-${choice.choice_id}`;
                 const checked = selectedChoiceId === choice.choice_id;
@@ -938,6 +940,7 @@ export function OnboardingFormView({
                   style={{ margin: 0 }}
                 >
                   {otherScalarCount} / {MAX_OTHER_TEXT_SCALARS} {copy.otherCounterHint}
+                  {hasOtherError && <span className="s4r6-error">{validationIssues.find(i => i.fieldId === "other_text")?.message}</span>}
                 </p>
               </div>
             )}
@@ -990,6 +993,7 @@ export function OnboardingFormView({
               <span className="stack-xs" style={{ minWidth: 0 }}>
                 <span className="text-sm" style={{ fontWeight: 600 }}>
                   {copy.rulesCheckboxLabel}
+                  {hasRulesError && <span className="s4r6-error">{validationIssues.find(i => i.fieldId === "accepted_rules")?.message}</span>}
                 </span>
                 {frozenRulesVersion !== null && (
                   <span className="text-xs text-muted">

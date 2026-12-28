@@ -1,3 +1,4 @@
+import "../components/S4R6.css";
 import {
   cloneElement,
   isValidElement,
@@ -1136,7 +1137,7 @@ export function OnboardingStatusView({
   };
 
   return (
-    <section
+    <section data-s4r6=""
       className="stack-md"
       data-testid="onb-status-view"
       aria-label={copy.title}
@@ -1448,7 +1449,7 @@ export function OnboardingStatusView({
             {dev31.accessGrants.length > 0 && (
               <ul
                 data-testid="onboarding-grants-list"
-                className="stack-xs"
+                className="s4r6-list"
                 style={{ listStyle: "none", margin: 0, padding: 0, minWidth: 0 }}
               >
                 {dev31.accessGrants.map((g) => {

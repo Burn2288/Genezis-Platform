@@ -1,0 +1,179 @@
+/* Local to S4 content. Keep the R5.1 platform queue and the app shell intact. */
+[data-s4r6] {
+  --s4-ink: var(--r6-accent, var(--r3-accent, #c6aaff));
+  --s4-muted: var(--r6-muted, #adb5c3);
+  --s4-line: var(--r6-line, #30343d);
+  --s4-base: var(--r6-surface, #16191f);
+  --s4-soft: var(--r6-soft, #24262e);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #f5f6fb;
+}
+[data-s4r6] :where(section, article, fieldset, label, div, dd, span) {
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+[data-s4r6] :is(h1,h2,h3,h4,legend) {
+  margin-block: 0;
+  font-weight: 600 !important;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+[data-s4r6] h1 { font-size: 18px !important }
+[data-s4r6] :is(h2,legend) { font-size: 16px !important }
+[data-s4r6] :is(h3,h4) { font-size: 15px !important }
+[data-s4r6] :is(small,.text-xs,.r6-meta,time,dt) { color: var(--s4-muted); font-size: 12px; font-weight: 400 }
+[data-s4r6] :is(code,pre,.mono-id) { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px }
+[data-s4r6] :is(.row-between,.row-wrap,.r6-actions) { flex-wrap: wrap; gap: 8px }
+[data-s4r6] .status-dl-row { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between }
+[data-s4r6] dd { margin-inline-start: 0 }
+[data-s4r6] :is(.card,.r4-card,.r6-panel,.s4r6-head), [data-s4r6].s4r6-head {
+  background: var(--s4-base);
+  border: 1px solid var(--s4-line);
+  border-radius: 14px;
+  box-shadow: none;
+  padding: 12px;
+}
+[data-s4r6] .card .card-subtle { border: 0; box-shadow: none }
+[data-s4r6] :is(.s4r6-head,.s4r6-tools > div) { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px }
+[data-s4r6].s4r6-thread { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px }
+[data-s4r6] :is(button,summary,[role=button]) {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  scroll-margin-block: 96px;
+  cursor: pointer;
+  transition: background-color 150ms, border-color 150ms, color 150ms;
+}
+[data-s4r6] summary { box-sizing: border-box; padding-block: 12px; font-size: 14px; font-weight: 550 }
+[data-s4r6] summary::marker, [data-s4r6] details[open] > summary { color: var(--s4-ink) }
+[data-s4r6] :is(button,summary,[role=button],input,select,textarea):focus-visible {
+  outline: 2px solid var(--s4-ink);
+  outline-offset: -2px;
+}
+[data-s4r6] button:disabled { cursor: default }
+[data-s4r6] :is(input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea) {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--s4-line);
+  border-radius: 10px;
+  color: inherit;
+  background: var(--s4-base);
+  font-size: 16px;
+  padding: 8px 12px;
+  scroll-margin-block: 100px;
+}
+[data-s4r6] textarea { min-height: 96px; resize: vertical }
+[data-s4r6] input:is([type=checkbox],[type=radio]) {
+  flex: none; width: 20px; height: 20px; min-height: 20px; accent-color: var(--s4-ink);
+}
+[data-s4r6] :is([role=alert],[aria-invalid=true]) { color: #ffb9b9; border-color: #ff9999 }
+[data-s4r6] :is(.s4r6-options label,.s4r6-custom) { min-height: 44px; gap: 8px }
+[data-s4r6] .s4-preview label.s4r6-custom { display: grid; grid-template-columns: minmax(0,1fr) }
+[data-s4r6] .s4r6-step { display: grid; gap: 8px; font-size: 13px; color: var(--s4-ink) }
+.s4r6-step progress { width: 100%; height: 4px; accent-color: var(--s4-ink); border: 0 }
+.s4r6-step progress::-webkit-progress-bar { background: var(--s4-line) }
+.s4r6-step progress::-webkit-progress-value { background: var(--s4-ink) }
+[data-s4r6] dialog {
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 12px;
+}
+[data-s4r6] dialog::backdrop { background: #03060bc2 }
+
+/* Some legacy list items set their own borders and padding inline. */
+[data-s4r6] .s4r6-list {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 0 !important;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--s4-base);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+[data-s4r6] .s4r6-list:empty { display: none }
+[data-s4r6] .s4r6-list > :is(button,article,li,p,details,label,div,small) {
+  box-sizing: border-box;
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none;
+  color: inherit;
+  text-align: start;
+}
+[data-s4r6] .s4r6-list > :not(:first-child) { border-top: 1px solid var(--s4-line) !important }
+[data-s4r6] .s4r6-list > details.s4-item { padding-block: 0 !important }
+[data-s4r6] .s4r6-list > details[open].s4-item { padding-bottom: 12px !important }
+[data-s4r6] .s4r6-list > :is([aria-pressed=true],label:has(input:checked),details[open]),
+[data-s4r6] .s4r6-list > :is(button:enabled,[role=button]):active {
+  background: var(--s4-soft) !important;
+  box-shadow: inset 3px 0 var(--s4-ink);
+}
+[data-s4r6] .s4r6-list > button.s4r6-link {
+  display: block;
+  position: relative;
+  font: inherit;
+  padding-inline-end: 32px !important;
+}
+[data-s4r6] .s4r6-link::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 14px;
+  top: calc(50% - 4px);
+  width: 7px;
+  height: 7px;
+  border: solid var(--s4-muted);
+  border-width: 1.5px 1.5px 0 0;
+  rotate: 45deg;
+}
+[data-s4r6] .s4r6-list strong { font-size: 15px; font-weight: 550 }
+[data-s4r6] .s4r6-link small { display: block; margin-top: 4px }
+[data-s4r6] [data-message] {
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin-block: 4px;
+  background: var(--s4-base);
+  overflow-wrap: anywhere;
+}
+[data-s4r6] [data-message] p { margin: 4px 0 0; white-space: pre-wrap }
+[data-s4r6] [data-message=customer] { margin-inline-end: 16px }
+[data-s4r6] [data-message=staff] {
+  margin-inline-start: 16px;
+  background: var(--s4-soft) !important;
+  border-inline-start: 3px solid var(--s4-ink) !important;
+}
+[data-s4r6] [data-message=note] {
+  background: #30271c;
+  border-inline-start: 3px solid #ffd291 !important;
+}
+[data-s4r6] [data-message=note] :is(strong,h3) { color: #ffd291 }
+[data-s4r6] [data-message=event] { color: var(--s4-muted); border-block: 1px solid var(--s4-line) }
+[data-s4r6] .s4r6-tools { border-block: 1px solid var(--s4-line) }
+[data-s4r6] .s4r6-tools > div { padding-block-end: 8px }
+[data-s4r6] .s4r6-tools button { text-align: start }
+@media (prefers-reduced-motion: reduce) {
+  [data-s4r6] :is(button,summary,[role=button],dialog) { transition: none; animation: none }
+}
+[data-s4r6] .s4r6-error { display: block; color: #ffb9b9; font-size: 13px }
+[data-s4r6] .s4r6-options > label { display: flex; align-items: center }
+[data-s4r6] .s4r6-options > label:has(input:disabled) { cursor: default }
+[data-s4r6] .s4r6-list > [role=button] { min-height: 44px }
+[data-s4r6] .s4r6-list > .queue-card:has([aria-pressed=true]) { box-shadow: inset 3px 0 var(--s4-ink) }
+[data-s4r6] .s4r6-list > details > summary { line-height: 1.4 }
+[data-s4r6] .s4r6-list > details > summary time { font-variant-numeric: tabular-nums }

@@ -1,3 +1,4 @@
+import "./S4R6.css";
 import { ReplyField } from "./ReplyField";
 import "../components/s4.css";
 import { useEffect, useRef, useState } from "react";
@@ -153,25 +154,25 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
   const status = (state: string) => Object.hasOwn(states, state)
     ? states[state][ru ? 0 : 1] : (ru ? "Статус неизвестен" : "Unknown status");
   const visible = rows?.filter(row => row.subject_title.toLowerCase().includes(query.trim().toLowerCase()));
-  return <section className="at-box s4-panel stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+  return <section data-s4r6="" data-r4-level={active ? "member-ticket" : undefined} className="at-box s4-panel stack-sm" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
     <h2>{ru ? "Мои обращения" : "My tickets"}</h2>
     {busy && <p role="status">{ru ? "Проверяем данные…" : "Checking…"}</p>}
     {error && <p role="alert">{error}</p>}
     {created && <p role="status">{ru ? "Обращение отправлено." : "Ticket submitted."}</p>}
     {active ? <>
-      <button type="button" disabled={busy} onClick={() => void run("list")}>
+      <button type="button" data-r4-back className="r4-back" disabled={busy} onClick={() => void run("list")}>
         {ru ? "К списку обращений" : "Back to tickets"}
       </button>
       <h3>{active.subject_title}</h3>
       <strong>{status(active.state)}</strong>
-      <p style={{ whiteSpace: "pre-wrap" }}>{active.body}</p>
+      <p data-message="customer" style={{ whiteSpace: "pre-wrap" }}><strong>{ru ? "Вы" : "You"}</strong><br/>{active.body}</p>
       {active.state !== "CLOSED" && !active.messages.some(m => m.author_subject_id !== subject) &&
         <small>{ru ? "Ответа поддержки пока нет." : "No support reply yet."}</small>}
-      {active.messages.map(m => <article key={m.message_id}>
+      {active.messages.map(m => <article data-message={m.author_subject_id === subject ? "customer" : "staff"} key={m.message_id}>
         <strong>{m.author_subject_id === subject ? (ru ? "Вы" : "You") : (ru ? "Поддержка" : "Support")}</strong>
         <p style={{ whiteSpace: "pre-wrap" }}>{m.body}</p>
       </article>)}
-      {active.state === "CLOSED" && active.resolution_note && <article>
+      {active.state === "CLOSED" && active.resolution_note && <article data-message="event">
         <strong>{ru ? "Итог обращения" : "Resolution"}</strong>
         <p style={{whiteSpace:"pre-wrap"}}>{active.resolution_note}</p>
       </article>}
@@ -187,7 +188,7 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
             : (ru ? "Уточнение для поддержки" : "Follow up with support")}
           required maxLength={2048} disabled={busy} value={reply}
           onChange={text => setDraft({ id: active.ticket_id, text })} />
-        <button disabled={busy || !reply.trim()}>{active.state === "CLOSED"
+        <button className="r6-primary" disabled={busy || !reply.trim()}>{active.state === "CLOSED"
           ? (ru ? "Открыть снова и отправить" : "Reopen and send")
           : (ru ? "Отправить уточнение" : "Send follow-up")}</button>
       </form>}
@@ -215,7 +216,7 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
               <textarea style={{ width: "100%", minWidth: 0, boxSizing: "border-box" }}
                 required maxLength={2048} disabled={busy} value={body} onChange={e => setBody(e.target.value)} />
             </label>
-            <button disabled={busy || !rows || !title.trim() || !body.trim()}>{ru ? "Отправить" : "Submit"}</button>
+            <button className="r6-primary" disabled={busy || !rows || !title.trim() || !body.trim()}>{ru ? "Отправить" : "Submit"}</button>
           </form>
         </details>
       )}
@@ -226,10 +227,14 @@ function Tickets({ projectId, communityId, locale, subject }: Props & { subject:
             aria-label={ru ? "Поиск обращений" : "Find tickets"} placeholder={ru ? "Тема обращения" : "Ticket subject"} />
           <small role="status">{ru ? "Найдено" : "Found"} · {visible?.length} / {rows.length}</small>
         </div>}
-        {visible?.map(row => <button type="button" key={row.ticket_id} disabled={busy}
+        {visible?.length === 0 && rows.length > 0 && <button type="button" onClick={() => search("")}>
+          {ru ? "Нет совпадений · очистить поиск" : "No matches · clear search"}</button>}
+        <div className="r6-list s4r6-list">
+        {visible?.map(row => <button className="r6-row s4r6-link" type="button" key={row.ticket_id} disabled={busy}
           onClick={() => void run("read", row.ticket_id)}>
-          {row.subject_title} · {status(row.state)}
+          <strong>{row.subject_title}</strong><small>{status(row.state)}</small>
         </button>)}
+        </div>
       </>}
     </>}
   </section>;

@@ -1,3 +1,4 @@
+import "../components/S4R6.css";
 import { isMemberGroupLink, openMemberGroup } from "../api/memberGroup";
 import { useEffect, useRef, useState } from "react";
 import { fetchSpacesProjection } from "../api/spaces";
@@ -94,12 +95,12 @@ export function MemberGroupEntry({ project, community, subject, en }: Props) {
   if (busy) return <p role="status">{en ? "Checking group access…" : "Проверяем доступ к группам…"}</p>;
   if (!groups.length) return <p>{en ? "No groups available yet." : "Доступных групп пока нет."}</p>;
 
-  return <section>
+  return <section data-s4r6="">
     <h2>{en ? "Available groups" : "Доступные группы"}</h2>
-    {groups.map(group => <button key={group.id} onClick={() => {
+    <div className="s4r6-list r6-list">{groups.map(group => <button className="r6-row s4r6-link" key={group.id} onClick={() => {
       wait(true);
       select(group.id);
-    }}>{en ? "Open group" : "Открыть группу"} · {group.name}</button>)}
+    }}><strong>{group.name}</strong><small>{en ? "Open group" : "Открыть группу"}</small></button>)}</div>
     <SafeDialog open={!!opened} title={opened?.name ?? ""} onClose={() => {
       open(undefined);
       wait(true);

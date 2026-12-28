@@ -1,3 +1,4 @@
+import "../components/S4R6.css";
 import { EntryModeSettings } from "./EntryModeSettings";
 import { personalProjects, type PersonalProject, type Workspace } from "../api/ftProjects";
 import { ProjectConnection } from "../components/ProjectConnection";
@@ -103,7 +104,7 @@ function Groups({ project, community, owner, retry }: EntryScope & { retry: () =
   const groups = registered.filter(g => g.state === "ACTIVE" || g.state === "VERIFIED");
   if (!groups.length) {
     const primary = registered.find(g => g.role === "PRIMARY");
-    return <div className="stack-sm">
+    return <div data-s4r6="" className="stack-sm">
       <p role="status">{registered.length
         ? (en ? "Group registered. Verification is incomplete. Entry settings will be available after confirmation."
           : "Группа зарегистрирована. Проверка ещё не завершена. Настройки вступления откроются после подтверждения.")
@@ -183,19 +184,19 @@ function Policy({ project, community, resource }: Scope & { resource: string }) 
   const timed = episode?.community_id === community && episode.resource_id === resource &&
     episode.submission_state === "IN_PROGRESS" && episode.submission_id && typeof deadline === "string" &&
     Number.isFinite(Date.parse(deadline));
-  return <div className="stack-sm">
+  return <div data-s4r6="" className="stack-sm">
     <strong>{!active ? (en ? "No published entry mode" : "Нет опубликованного режима вступления")
       : policy.mode === "STRICT" ? (en ? "Strict mode" : "Строгий режим")
       : (en ? "Flexible mode" : "Гибкий режим")}</strong>
-    <p>{en ? "Strict mode checks admission before joining. Flexible mode permits direct entry with possible restrictions until completion."
-      : "В строгом режиме допуск проверяется до вступления. В гибком возможен прямой вход с ограничениями до завершения оформления."}</p>
+    <details><summary>{en ? "How entry works" : "Как работает вступление"}</summary><p>{en ? "Strict mode checks admission before joining. Flexible mode permits direct entry with possible restrictions until completion."
+      : "В строгом режиме допуск проверяется до вступления. В гибком возможен прямой вход с ограничениями до завершения оформления."}</p></details>
     {data.resource.degraded && <p role="alert">{en ? "Enforcement is not confirmed." : "Применение ограничений не подтверждено."}</p>}
     <p>{timed ? (en ? "Latest application deadline" : "Срок оформления последней попытки") + " · " + formatUtcDateTime(deadline)
       : (en ? "No confirmed deadline for the latest attempt." : "Срок последней попытки не подтверждён.")}</p>
     {timed && <p>{Date.parse(deadline) <= Date.parse(data.metadata.as_of)
       ? (en ? "Deadline passed." : "Срок истёк.")
       : (en ? "Application in progress." : "Оформление продолжается.")}</p>}
-    {data.entry_settings && <div className="stack-sm" data-testid="strict-guard">
+    {data.entry_settings && <div data-s4r6="" className="stack-sm" data-testid="strict-guard">
       <p role="status">{confirmedStrict(data)
         ? (en ? "Guard assignment verified at" : "Назначение защитного бота проверено") +
           " · " + formatUtcDateTime(data.resource.guard_last_verified_at!)

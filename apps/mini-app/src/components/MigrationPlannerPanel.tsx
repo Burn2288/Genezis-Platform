@@ -1,3 +1,4 @@
+import "./S4R6.css";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { StatusBadge, type StatusTone } from "./StatusBadge";
 
@@ -323,7 +324,7 @@ export function MigrationPlannerPanel({
     stepUpProofId.trim().length > 0;
 
   return (
-    <section
+    <section data-s4r6=""
       className="card stack-sm migration-planner-panel"
       data-testid="migration-planner-panel"
       aria-label={copy.heading}
@@ -403,7 +404,9 @@ export function MigrationPlannerPanel({
             {copy.noCandidates}
           </p>
         ) : (
-          <div className="stack-xs" style={{ minWidth: 0 }}>
+          <div className="s4r6-list s4r6-options" style={{ minWidth: 0 }}>
+            <small role="status">{locale === "ru" ? "Выбрано" : "Selected"} · {candidates.filter(c =>
+              c.verification.toUpperCase() === "VERIFIED_ELIGIBLE" && selectedSet.has(c.subject_id)).length}</small>
             {candidates.map((c) => {
               const isVerified = c.verification.toUpperCase() === "VERIFIED_ELIGIBLE";
               const badge = candidateBadgeMeta(c.verification, copy);

@@ -13,6 +13,8 @@
  * - Handles `409 VERSION_CONFLICT` with an explicit reload banner and never
  *   persists drafts or secrets in browser Web Storage or URL query strings.
  */
+import "../components/S4R6.css";
+import { S4R6Step } from "../components/S4R6Step";
 import { S4DraftPreview } from "../components/S4DraftPreview";
 import { useCallback, useEffect, useLayoutEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { isApiError } from "../api/client";
@@ -1094,7 +1096,7 @@ function ScopedFormEditor({
   }, [clientValidationErrors, saveFeedback]);
 
   return (
-    <section
+    <section data-s4r6=""
       className="form-editor-panel stack-md"
       data-testid="form-editor-panel"
       aria-labelledby={headingId}
@@ -1332,6 +1334,7 @@ function ScopedFormEditor({
           onSubmit={(ev) => void handleSaveSubmit(ev)}
           noValidate
         >
+          {operator && <S4R6Step ru={ru} current={section + 1} total={sections.length} label={sections[section] ?? ""} />}
           {operator && <div ref={sectionButtons} className="ft-switch">
             {sections.map((label, index) => <button key={label} type="button"
               aria-pressed={section === index} onClick={() => selectSection(index)}>{label}</button>)}
@@ -1762,6 +1765,9 @@ function ScopedFormEditor({
             </div>
           )}
 
+          {operator && section > 0 && <button type="button" className="btn btn-secondary"
+            onClick={() => { selectSection(section - 1); sectionButtons.current?.scrollIntoView({block:"center"}); }}>
+            {ru ? "Назад" : "Back"} · {sections[section - 1]}</button>}
           {operator && section < 2 && <button type="button" className="btn btn-secondary"
             onClick={() => { selectSection(section + 1); sectionButtons.current?.scrollIntoView(); }}>{ru ? "Далее" : "Next"} · {sections[section + 1]}</button>}
           {/* Save Draft Action */}

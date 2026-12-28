@@ -1,3 +1,4 @@
+import "./S4R6.css";
 import { ReplyField } from "./ReplyField";
 import { useState } from "react";
 import { StatusBadge, type StatusTone } from "./StatusBadge";
@@ -346,7 +347,7 @@ export function SupportTicketsPanel({
   };
 
   return (
-    <section
+    <section data-s4r6=""
       className="card portal-card stack-md"
       data-testid="support-tickets-panel"
       style={{ minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}
@@ -464,7 +465,7 @@ export function SupportTicketsPanel({
           </p>
         ) : (
           <ul
-            className="portal-list"
+            className="portal-list s4r6-list"
             style={{
               listStyle: "none",
               padding: 0,
@@ -481,6 +482,13 @@ export function SupportTicketsPanel({
                 <li
                   key={t.ticket_id}
                   data-testid={`ticket-row-${t.ticket_id}`}
+                  role="button" tabIndex={0} aria-pressed={isSelected}
+                  onKeyDown={event => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      onSelectTicket(t.ticket_id);
+                    }
+                  }}
                   onClick={() => onSelectTicket(t.ticket_id)}
                   style={{
                     border: isSelected
@@ -748,7 +756,7 @@ export function SupportTicketsPanel({
               >
                 {activeTicket.messages.map((m) => (
                   <li
-                    key={m.message_id}
+                    key={m.message_id} data-message={m.visibility === "INTERNAL" ? "note" : m.author_subject_id === activeTicket.author_subject_id ? "customer" : "staff"}
                     style={{
                       padding: "8px 10px",
                       borderRadius: "6px",
@@ -760,7 +768,7 @@ export function SupportTicketsPanel({
                       <strong>{m.author_subject_id}</strong>
                       <StatusBadge
                         tone={m.visibility === "INTERNAL" ? "warn" : "info"}
-                        label={m.visibility}
+                        label={m.visibility === "INTERNAL" ? (locale === "ru" ? "Только команде" : "Team only") : (locale === "ru" ? "Публичный ответ" : "Public reply")}
                       />
                     </div>
                     <p style={{ margin: "4px 0 0" }}>{m.body}</p>
