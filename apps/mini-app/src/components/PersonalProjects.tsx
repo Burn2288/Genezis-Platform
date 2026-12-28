@@ -640,7 +640,7 @@ export function PersonalProjects({
   const filtered = data.projects.filter(p => p.name.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale)));
   const search = locale === "ru" ? "Найти проект по названию" : "Find a project by name";
   return (
-    <>
+    <div className="r51 r51-projects">
       <R3Title title={locale === "ru" ? "Проекты" : "Projects"} help={locale === "ru"
         ? "Выберите проект, чтобы открыть обзор и управление. Ниже — ваши роли и переходы к сообществам."
         : "Select a project for its overview and management. Roles and community links are below."} />
@@ -655,17 +655,19 @@ export function PersonalProjects({
         {busy && <p role="status">{activating ? copy.opening : copy.loading}</p>}
         {!data.projects.length && <p>{copy.empty}</p>}
         {!!data.projects.length && !filtered.length && <p role="status">{locale === "ru" ? "Проекты не найдены" : "No projects found"}</p>}
-        {filtered.map(p => <ProjectListRow key={p.project_id} project={p} busy={busy} status={status[p.state]}
-          last={p === selected && p.state === "ACTIVE" && !p.links_stale && p.project_session_linked === true
-            ? copy.lastOpened : undefined}
-          open={() => {
-            rememberList();
-            void run({op: p === selected && p.connection_assurance ? "activate" : "switch",
-              project_id: p.project_id, expected_version: data.version});
-          }} />)}
+        {!!filtered.length && <div className="r51-list">
+          {filtered.map(p => <ProjectListRow key={p.project_id} project={p} busy={busy} status={status[p.state]}
+            last={p === selected && p.state === "ACTIVE" && !p.links_stale && p.project_session_linked === true
+              ? copy.lastOpened : undefined}
+            open={() => {
+              rememberList();
+              void run({op: p === selected && p.connection_assurance ? "activate" : "switch",
+                project_id: p.project_id, expected_version: data.version});
+            }} />)}
+        </div>}
         <AvailableRoles compact />
       </section>
       {shared && <section className="r5-communities" onClickCapture={rememberList}>{shared}</section>}
-    </>
+    </div>
   );
 }

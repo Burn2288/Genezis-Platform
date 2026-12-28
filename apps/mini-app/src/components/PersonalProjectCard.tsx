@@ -233,19 +233,19 @@ export function ProjectListRow({ project, status, last, busy, open }: {
     if (project.links_stale || project.connection_assurance_unavailable) {
       facts.push(ru ? "Проверьте подключения" : "Review connections");
     } else {
-      if (project.binding_id) facts.push(ru ? "Есть привязка бота" : "Bot binding on file");
+      if (project.binding_id) facts.push(ru ? "Бот привязан" : "Bot linked");
       if (project.resource_id) facts.push(ru ? "Группа добавлена" : "Group added");
-      if (project.primary_connection_pending) facts.push(ru ? "Настройка не завершена" : "Setup pending");
+      if (project.primary_connection_pending) facts.push(ru ? "Идёт настройка" : "Setup pending");
     }
   }
-  return <button type="button" className="at-link r3-project-row" disabled={busy || project.state === "DISABLED"} onClick={open}>
+  return <button type="button" className="r51-row r3-project-row" disabled={busy || project.state === "DISABLED"} onClick={open}>
     <span className="ft-project-name">
       <span className="r5-project-heading">
-        <bdi>{project.name}</bdi>
-        <small data-project-state={project.state}>{status}</small>
+        <bdi className="r51-title">{project.name}</bdi>
+        <small className="r51-chip" data-project-state={project.state}>{status}</small>
       </span>
-      {facts.some(Boolean) && <small>{facts.filter(Boolean).join(" · ")}</small>}
-      {last && <small data-testid="last-opened-project">{last}</small>}
+      {facts.some(Boolean) && <small className="r51-meta">{facts.filter(Boolean).join(" · ")}</small>}
+      {last && <small className="r51-meta" data-testid="last-opened-project">{last}</small>}
     </span>
     {project.state !== "DISABLED" && <span aria-hidden="true">›</span>}
   </button>;

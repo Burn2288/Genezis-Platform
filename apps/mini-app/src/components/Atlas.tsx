@@ -21,7 +21,8 @@ import { LegacyAccess } from "./LegacyAccess";
 import { OwnerWorkspace } from "./OwnerWorkspace";
 import { AppearanceContext, NoticeBell, PersonalOptions, SpacePicker, useSpacePreferences } from "./R3Space";
 import { WorkspaceSummary } from "./WorkspaceSummary";
-import { R3Icon, R3Tile, R3Row, R3Title } from "./R3";
+import "./Projects51.css";
+import { R3Icon, R3Row, R3Title } from "./R3";
 import { personalProjects, type Workspace } from "../api/ftProjects";
 import { ParticipantsView } from "../screens/ParticipantsView";
 import { PersonalGroupPicker } from "../screens/PersonalMigrationView";
@@ -341,7 +342,7 @@ function AtlasContent({
   tools,
   children,
 }: Props) {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const copy = messages[locale];
   const session = useSession(),
     home = useHome();
@@ -563,15 +564,24 @@ function AtlasContent({
     entry: "home", community: "home", platform: "shield", protection: "shield",
     entryControl: "shield", queue: "log", profile: "user", plans: "box",
   };
-  const link = (to: Link, label: string, tile = false, detail?: string) => {
-    const Component = tile ? R3Tile : R3Row;
-    return <Component key={to} icon={icons[to] ?? "log"} title={label} detail={detail}
-      onClick={() => {
-        if (to === "setup" && tile) {
-          const groups = { kind: "setup", links: true } as const;
-          go(groups);
-        } else go({ kind: to } as AppRoute);
-      }} />;
+  const link = (to: Link, label: string, primary = false, detail?: string) => {
+    const onClick = () => {
+      if (to === "setup" && primary) {
+        const groups = { kind: "setup", links: true } as const;
+        go(groups);
+      } else go({ kind: to } as AppRoute);
+    };
+    const icon = icons[to] ?? "log";
+    if (kind !== "workspace" || !active)
+      return <R3Row key={to} icon={icon} title={label} detail={detail} onClick={onClick} />;
+    return <button key={to} type="button" className="r51-row" onClick={onClick}>
+      <R3Icon name={icon} size={20} />
+      <span className="r51-row-copy">
+        <span className="r51-title">{label}</span>
+        {detail && <small className="r51-meta">{detail}</small>}
+      </span>
+      <R3Icon name="go" size={16} />
+    </button>;
   };
   const quick = tools.filter(([to, , allowed]) => allowed && serviceTools &&
     (to === "analytics" || to === "rules"));
@@ -639,20 +649,21 @@ function AtlasContent({
     : "Could not open the project. Try again or open it from your personal home."}</p>
     : openingProject ? <p role="status">{locale === "ru" ? "Открываем проект…" : "Opening project…"}</p> : null;
   const projectButtons = (items: NonNullable<typeof available>) =>
-        <>{openingStatus}{items.map((project) => (
+        <div className="r51 r51-list r51-community-list">{openingStatus}{items.map((project) => (
           <button
             key={project.project_id}
-            className="at-link"
+            className="r51-row"
             disabled={home.isOffline || openingProject}
             onClick={() => void openWorkspace(project)}
           >
-            <span className="ft-community-name">
-              {project.name}
-              <small>{copy.openCommunity}</small>
+            <R3Icon name="team" />
+            <span className="ft-community-name r51-row-copy">
+              <bdi className="r51-title">{project.name}</bdi>
+              <small className="r51-meta">{copy.openCommunity} · {t.roles[project.presentation_role]?.title}</small>
             </span>
             <span aria-hidden="true">›</span>
           </button>
-        ))}</>;
+        ))}</div>;
   const projectList = (
     <>
       {home.lastError ? (
@@ -803,7 +814,7 @@ function AtlasContent({
       ) : home.lastError ? (
         retry(() => void home.refreshHome())
       ) : active ? (
-        <>
+        <div className="r51 r51-workspace">
           <div className="r5-overview">
           <button type="button" className="r4-back" aria-label={copy.back} onClick={back}>←</button>
           <R3Title title={manage ? copy.manageProject : copy.openCommunity} help={ru
@@ -813,23 +824,29 @@ function AtlasContent({
           <h2 style={{overflowWrap:"anywhere"}}>{active.name}</h2>
           {manage && active.state === "ACTIVE" && <WorkspaceSummary key={JSON.stringify([active.project_id,active.community_id])}
             project={active.project_id} community={active.community_id} ru={ru} setup={() => go({kind:"setup"})} />}
-          {(manage || canListPeople || automation) && <p className="r3-subhead">{ru ? "Управление" : "Management"}</p>}
-          {(manage || canListPeople || automation) && <div className="r3-grid">
+          {(manage || canListPeople || automation) && <h2>{ru ? "Управление" : "Management"}</h2>}
+          {(manage || canListPeople || automation) && <div className="r51-list">
             {manage && link("setup", ru ? "Боты и группы" : "Bots and groups", true)}
             {manage && canReadForm && link("forms", ru ? "Вступление" : "Joining", true, ru ? "Правила и анкета" : "Rules and form")}
             {canListPeople && link("participants", ru ? "Участники" : "Participants", true)}
             {automation && link("rules", ru ? "Автоматизация" : "Automation", true, ru ? "Команды и ответы" : "Commands and replies")}
           </div>}
-          {(manage || staffSupport || ownerSupport || community || spaces) && <p className="r3-subhead">{ru ? "Сообщество" : "Community"}</p>}
-          {manage && link("team", copy.team)}
-          {quick.map(([to, label]) => to === "analytics" && link(to, label))}
-          {(staffSupport || ownerSupport) && link("support", locale === "ru" ? "Поддержка проекта" : "Project support")}
+          {(manage || staffSupport || ownerSupport || community || spaces || memberTeam || quick.some(([to]) => to === "analytics")) && <>
+            <h2>{ru ? "Сообщество" : "Community"}</h2>
+            <div className="r51-list">
+              {manage && link("team", copy.team)}
+              {quick.map(([to, label]) => to === "analytics" && link(to, label))}
+              {(staffSupport || ownerSupport) && link("support", locale === "ru" ? "Поддержка проекта" : "Project support")}
+              {community && link("community", copy.community)}
+              {community && link("onboarding", copy.application)}
+              {spaces && link("spaces", copy.spaces)}
+              {memberTeam && link("team", locale === "ru" ? "Команда · просмотр" : "Team · view only")}
+            </div>
+          </>}
           {ownerSupport && session.subjectId && <LegacyAccess variant="support"
             key={JSON.stringify(["support-access", session.sessionKey, active.project_id])}
             projectId={active.project_id} subjectId={session.subjectId} locale={locale}
             onChanged={async () => { await home.refreshHome(); }} />}
-          {community && link("community", copy.community)}
-          {community && link("onboarding", copy.application)}
           {active.state === "ACTIVE" && active.project_id.startsWith("ft-project-") &&
             ["MEMBER", "MODERATOR", "ADMIN"].includes(active.presentation_role) &&
             session.subjectId && (
@@ -837,10 +854,8 @@ function AtlasContent({
                 tenant={active.project_id} actor={session.subjectId} name={active.name}
                 en={locale !== "ru"} onChanged={async () => { await home.refreshHome(); }} />
             )}
-          {spaces && link("spaces", copy.spaces)}
           {memberRead("CR-01.project.read.v1") && <MemberProjectCard
             key={JSON.stringify(["member-project", session.sessionKey, active.project_id])} project={active.project_id} ru={locale === "ru"} />}
-          {memberTeam && link("team", locale === "ru" ? "Команда · просмотр" : "Team · view only")}
           {personalMember && <button type="button" className="at-link" onClick={() => void home.refreshHome()}>
             {locale === "ru" ? "Обновить права в проекте" : "Refresh project access"}
           </button>}
@@ -863,18 +878,20 @@ function AtlasContent({
                     </>}
                 </>
               )}
-              {diagnostics && link("diagnostics", copy.diagnostics)}
             </>
           )}
-          {serviceTools &&
-            tools.map(([to, label, allowed]) => allowed && !quick.some(([id]) => id === to) && link(to, label))}
+          <div className="r51-list r51-tools">
+            {manage && diagnostics && link("diagnostics", copy.diagnostics)}
+            {serviceTools &&
+              tools.map(([to, label, allowed]) => allowed && !quick.some(([id]) => id === to) && link(to, label))}
+          </div>
           {serviceTools && (
             <details className="at-box">
               <summary>{copy.details}</summary>
               {children}
             </details>
           )}
-        </>
+        </div>
       ) : draftSelected ? (
         <>
           <p role="status" style={{overflowWrap: "anywhere"}}>{copy.draft} · {draftName ?? project?.name}</p>
