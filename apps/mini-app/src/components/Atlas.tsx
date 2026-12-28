@@ -202,6 +202,32 @@ const tabs = [
   ],
 ] as const;
 type Link = Exclude<AppRoute["kind"], "unavailable" | "unknown">;
+
+// Extend R3's 24px outline set only for destinations without a distinct glyph.
+const workspacePaths: Partial<Record<Link, string>> = {
+  forms: "M14 3h6v18h-6M3 12h12m-5-5 5 5-5 5",
+  queue: "M5 3h10l4 4v14H5ZM14 3v5h5M8 14l3 3 5-6",
+  migration: "M3 7h17l-4-4m4 14H3l4 4",
+  entryControl: "M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3m-4 5v2",
+  protection: "M3 12q9-15 18 0-9 15-18 0ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+  team: "M3 7h18v13H3ZM9 7V4h6v3M3 12h18m-9-1v3",
+  spaces: "M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5",
+  support: "M3 14v-3a9 9 0 0 1 18 0v6q0 4-5 4h-3M3 12h4v6H3ZM21 12h-4v6h4",
+  onboarding: "M5 3h14v18H5ZM14 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0M8 17a4 4 0 0 1 8 0",
+  diagnostics: "M2 12h5l3-8 4 16 3-8h5",
+};
+
+function WorkspaceGroup({ title, rows, children }: {
+  title: string; rows: ReactNode[]; children?: ReactNode;
+}) {
+  const visible = rows.filter(Boolean);
+  if (!visible.length && !(Array.isArray(children) ? children.some(Boolean) : children)) return null;
+  return <section className="r52-group">
+    <h2>{title}</h2>
+    {!!visible.length && <div className="r51-list">{visible}</div>}
+    {children}
+  </section>;
+}
 type Props = {
   route: AppRoute;
   go: (route: AppRoute, options?: { replace?: boolean }) => void;
@@ -576,13 +602,20 @@ function AtlasContent({
     if (kind !== "workspace" || !active)
       return <R3Row key={to} icon={icon} title={label} detail={detail} onClick={onClick} />;
     return <button key={to} type="button" className="r51-row" onClick={onClick}>
-      <R3Icon name={icon} size={20} />
+      {workspacePaths[to] ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={workspacePaths[to]} />
+      </svg> : <R3Icon name={to === "moderation" ? "shield" : icon} size={20} />}
       <span className="r51-row-copy">
         <span className="r51-title">{label}</span>
         {detail && <small className="r51-meta">{detail}</small>}
       </span>
       <R3Icon name="go" size={16} />
     </button>;
+  };
+  const tool = (route: Link) => {
+    const item = serviceTools && tools.find(([to, , allowed]) => to === route && allowed);
+    return item && link(item[0], item[1]);
   };
   const quick = tools.filter(([to, , allowed]) => allowed && serviceTools &&
     (to === "analytics" || to === "rules"));
@@ -828,73 +861,75 @@ function AtlasContent({
           <h2 style={{overflowWrap:"anywhere"}}>{active.name}</h2>
           {manage && active.state === "ACTIVE" && <WorkspaceSummary key={JSON.stringify([active.project_id,active.community_id])}
             project={active.project_id} community={active.community_id} ru={ru} setup={() => go({kind:"setup"})} />}
-          {(manage || canListPeople || automation) && <h2>{ru ? "Разделы проекта" : "Project tools"}</h2>}
-          {(manage || canListPeople || automation) && <div className="r51-list">
-            {manage && link("setup", ru ? "Боты и группы" : "Bots and groups", true)}
-            {manage && canReadForm && link("forms", ru ? "Вступление" : "Joining", true, ru ? "Правила и анкета" : "Rules and form")}
-            {canListPeople && link("participants", ru ? "Участники" : "Participants", true)}
-            {automation && link("rules", ru ? "Автоматизация" : "Automation", true, ru ? "Команды и ответы" : "Commands and replies")}
-          </div>}
-          {(manage || staffSupport || ownerSupport || community || spaces || memberTeam || quick.some(([to]) => to === "analytics")) && <>
-            <h2>{ru ? "Команда и сообщество" : "Team and community"}</h2>
-            <div className="r51-list">
-              {manage && link("team", copy.team)}
-              {quick.map(([to, label]) => to === "analytics" && link(to, label))}
-              {(staffSupport || ownerSupport) && link("support", locale === "ru" ? "Поддержка проекта" : "Project support")}
-              {community && link("community", copy.community)}
-              {community && link("onboarding", copy.application)}
-              {spaces && link("spaces", copy.spaces)}
-              {memberTeam && link("team", locale === "ru" ? "Команда · просмотр" : "Team · view only")}
-            </div>
-          </>}
-          {ownerSupport && session.subjectId && <LegacyAccess variant="support"
-            key={JSON.stringify(["support-access", session.sessionKey, active.project_id])}
-            projectId={active.project_id} subjectId={session.subjectId} locale={locale}
-            onChanged={async () => { await home.refreshHome(); }} />}
-          {active.state === "ACTIVE" && active.project_id.startsWith("ft-project-") &&
-            ["MEMBER", "MODERATOR", "ADMIN"].includes(active.presentation_role) &&
-            session.subjectId && (
-              <OwnerWorkspace key={JSON.stringify(["owner-workspace", session.sessionKey, active.project_id])}
-                tenant={active.project_id} actor={session.subjectId} name={active.name}
-                en={locale !== "ru"} onChanged={async () => { await home.refreshHome(); }} />
+          <WorkspaceGroup title={ru ? "Подключения" : "Connections"} rows={[
+            manage && link("setup", ru ? "Боты и группы" : "Bots and groups", true),
+          ]} />
+          <WorkspaceGroup title={ru ? "Участники" : "Members"} rows={[
+            canListPeople && link("participants", ru ? "Участники" : "Participants"),
+            tool("queue"),
+            manage && canReadForm && link("forms", ru ? "Вступление" : "Joining", false,
+              ru ? "Настройка правил и анкеты" : "Configure rules and application form"),
+            tool("migration"),
+          ]}>
+            {manage && canReadForm && active.presentation_role === "OWNER" &&
+              active.state === "ACTIVE" && active.project_id.startsWith("ft-project-") && (
+              <>
+                <InviteApplicant key={JSON.stringify([session.sessionKey, active.project_id])}
+                  projectId={active.project_id} locale={locale} />
+                {!tools.some(([to, , allowed]) => to === "queue" && allowed) &&
+                  <>
+                    <p className="text-sm" role="status">{locale === "ru"
+                      ? "Вы можете приглашать участников, но у вас нет доступа к очереди заявок."
+                      : "You can invite members but cannot view the application queue."}</p>
+                    {session.subjectId && <LegacyAccess key={JSON.stringify([session.sessionKey, active.project_id])}
+                      projectId={active.project_id} subjectId={session.subjectId} locale={locale}
+                      onChanged={async () => { await home.refreshHome(); }} />}
+                  </>}
+              </>
             )}
-          {memberRead("CR-01.project.read.v1") && <MemberProjectCard
-            key={JSON.stringify(["member-project", session.sessionKey, active.project_id])} project={active.project_id} ru={locale === "ru"} />}
-          {personalMember && <button type="button" className="at-link" onClick={() => void home.refreshHome()}>
-            {locale === "ru" ? "Обновить права в проекте" : "Refresh project access"}
-          </button>}
-          {manage && (
-            <>
-              {(diagnostics || (canReadForm && active.presentation_role === "OWNER" && active.state === "ACTIVE" && active.project_id.startsWith("ft-project-"))) && <h2>{ru ? "Дополнительно" : "More tools"}</h2>}
-              {canReadForm && active.presentation_role === "OWNER" &&
-                active.state === "ACTIVE" && active.project_id.startsWith("ft-project-") && (
-                <>
-                  <InviteApplicant key={JSON.stringify([session.sessionKey, active.project_id])}
-                    projectId={active.project_id} locale={locale} />
-                  {!tools.some(([to, , allowed]) => to === "queue" && allowed) &&
-                    <>
-                      <p className="text-sm" role="status">{locale === "ru"
-                        ? "Вы можете приглашать участников, но у вас нет доступа к очереди заявок."
-                        : "You can invite members but cannot view the application queue."}</p>
-                      {session.subjectId && <LegacyAccess key={JSON.stringify([session.sessionKey, active.project_id])}
-                        projectId={active.project_id} subjectId={session.subjectId} locale={locale}
-                        onChanged={async () => { await home.refreshHome(); }} />}
-                    </>}
-                </>
+          </WorkspaceGroup>
+          <WorkspaceGroup title={ru ? "Управление" : "Management"} rows={[
+            automation && link("rules", ru ? "Автоматизация" : "Automation", false, ru ? "Команды и ответы" : "Commands and replies"),
+            tool("moderation"), tool("entryControl"), tool("protection"),
+          ]} />
+          <WorkspaceGroup title={ru ? "Команда" : "Team"} rows={[
+            manage && link("team", ru ? "Сотрудники и полномочия" : "Staff and permissions"),
+            memberTeam && link("team", ru ? "Команда · просмотр" : "Team · view only"),
+          ]}>
+            {active.state === "ACTIVE" && active.project_id.startsWith("ft-project-") &&
+              ["MEMBER", "MODERATOR", "ADMIN"].includes(active.presentation_role) &&
+              session.subjectId && (
+                <OwnerWorkspace key={JSON.stringify(["owner-workspace", session.sessionKey, active.project_id])}
+                  tenant={active.project_id} actor={session.subjectId} name={active.name}
+                  en={locale !== "ru"} onChanged={async () => { await home.refreshHome(); }} />
               )}
-            </>
-          )}
-          <div className="r51-list r51-tools">
-            {manage && diagnostics && link("diagnostics", copy.diagnostics)}
-            {serviceTools &&
-              tools.map(([to, label, allowed]) => allowed && !quick.some(([id]) => id === to) && link(to, label))}
-          </div>
-          {serviceTools && (
-            <details className="at-box">
-              <summary>{copy.details}</summary>
-              {children}
-            </details>
-          )}
+          </WorkspaceGroup>
+          <WorkspaceGroup title={ru ? "Сообщество" : "Community"} rows={[
+            community && link("community", copy.openCommunity),
+            community && link("onboarding", copy.application),
+            spaces && link("spaces", copy.spaces),
+          ]} />
+          <WorkspaceGroup title={ru ? "Информация" : "Information"} rows={[
+            tool("analytics"),
+            (staffSupport || ownerSupport) && link("support", ru ? "Поддержка проекта" : "Project support"),
+            manage && diagnostics && link("diagnostics", copy.diagnostics),
+          ]}>
+            {ownerSupport && session.subjectId && <LegacyAccess variant="support"
+              key={JSON.stringify(["support-access", session.sessionKey, active.project_id])}
+              projectId={active.project_id} subjectId={session.subjectId} locale={locale}
+              onChanged={async () => { await home.refreshHome(); }} />}
+            {memberRead("CR-01.project.read.v1") && <MemberProjectCard
+              key={JSON.stringify(["member-project", session.sessionKey, active.project_id])} project={active.project_id} ru={locale === "ru"} />}
+            {personalMember && <button type="button" className="at-link" onClick={() => void home.refreshHome()}>
+              {locale === "ru" ? "Обновить права в проекте" : "Refresh project access"}
+            </button>}
+            {serviceTools && (
+              <details className="at-box">
+                <summary>{copy.details}</summary>
+                {children}
+              </details>
+            )}
+          </WorkspaceGroup>
         </div>
       ) : draftSelected ? (
         <>

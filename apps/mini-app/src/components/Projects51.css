@@ -25,7 +25,6 @@
   border-radius:14px;
   min-width:0;
 }
-.atlas[data-mode=user] .r51-workspace .r51-tools:empty { display:none }
 .atlas[data-mode=user] :is(.r51-projects,.r51-workspace) .r51-list > button.r51-row,
 .atlas[data-mode=user] .r51-community-list > button.r51-row {
   display:flex;
@@ -94,3 +93,81 @@
   border-radius:14px;
   background:var(--r51-surface,#16191f);
 }
+
+.atlas[data-mode=user] .r51-workspace .r52-group {
+  min-width:0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:4px;
+}
+.atlas[data-mode=user] .r51-workspace .r52-group > h2 {
+  margin:4px 0 0 12px;
+  color:var(--r51-muted,#b4bcc8);
+  font-size:13px;
+  font-weight:550;
+  line-height:1.4;
+}
+.atlas[data-mode=user] .r51-workspace .r52-group > details {
+  margin:0;
+  padding:0 12px;
+  border-radius:14px;
+  background:var(--r51-surface,#16191f);
+}
+.atlas[data-mode=user] .r51-workspace .r52-group > details[open] { padding-bottom:12px }
+.atlas[data-mode=user] .r51-projects .r5-roles {
+  margin:0;
+  border-top:1px solid var(--r51-line,#30343d);
+}
+.atlas[data-mode=user] .r51-projects .r5-roles > summary,
+.atlas[data-mode=user] .r51-workspace .r52-group > details > summary {
+  cursor:pointer;
+  box-sizing:border-box;
+  min-height:44px;
+  padding-block:12px;
+  font-size:14px;
+  line-height:20px;
+  font-weight:500;
+}
+.atlas[data-mode=user] .r51-projects .r5-roles > summary { padding-inline:12px }
+.atlas[data-mode=user] .r51-projects .r5-project-heading .r51-title,
+.atlas[data-mode=user] .r51-projects .ft-community-name .r51-title {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  min-width:0;
+}
+.atlas[data-mode=user] .r51-projects .r5-project-heading .r51-chip {
+  align-self:start;
+  white-space:nowrap;
+  padding:1px 6px;
+  line-height:18px;
+}
+.atlas[data-mode=user] .r51-projects .r5-project-actions .r4-secondary {
+  display:grid;
+  place-items:center;
+}
+.atlas[data-mode=user] .r51-projects .r51-list button.r51-row[data-last-opened] {
+  background:color-mix(in srgb,var(--r51-accent,var(--r3-accent)) 7%,transparent);
+}
+.atlas[data-mode=user] :is(.r51-projects,.r51-workspace) :is(button,summary,input):focus-visible {
+  outline:2px solid var(--r51-accent,var(--r3-accent));
+  outline-offset:-3px;
+}
+.atlas[data-mode=user] :is(.r51-projects,.r51-workspace) details[open] > summary {
+  color:var(--r51-accent,var(--r3-accent));
+}
+.atlas[data-mode=user] .r51-projects button:disabled { cursor:not-allowed }
+.atlas[data-mode=user] .r51-projects [aria-busy=true] button:disabled { cursor:wait }
+.atlas[data-mode=user] :is(.r51-workspace,.r51-projects) :is(button:enabled,summary):active { filter:brightness(1.25) }
+@media (prefers-reduced-motion:no-preference) {
+  .atlas[data-mode=user] :is(.r51-workspace,.r51-projects) :is(.r51-row,.r5-project-actions button,summary) {
+    transition:background-color 160ms ease,color 160ms ease,filter 120ms ease;
+  }
+  .atlas[data-mode=user] :is(.r51-workspace,.r51-projects) :is(.r52-group,.r5-projects) > details[open] > :not(summary),
+  .atlas[data-mode=user] .r51-projects .r5-projects > [role=status] {
+    animation:r52-reveal 160ms ease-out;
+  }
+}
+@keyframes r52-reveal { from { opacity:.65; transform:translateY(-2px) } }

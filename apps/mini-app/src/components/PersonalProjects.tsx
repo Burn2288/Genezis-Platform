@@ -650,7 +650,12 @@ export function PersonalProjects({
         <div className="r5-project-actions">
           <button className="r4-primary" disabled={busy} onClick={() => { rememberList(); open(); }}>＋ {copy.create}</button>
           <button className="r4-secondary" disabled={busy} title={copy.refresh} aria-label={copy.refresh}
-            onClick={() => void run({ op: "list" })}><span aria-hidden="true">↻</span></button>
+            onClick={() => void run({ op: "list" })}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 5v6h-6M20 11a8 8 0 1 0-1.5 6" />
+            </svg>
+          </button>
         </div>
         {busy && <p role="status">{activating ? copy.opening : copy.loading}</p>}
         {!data.projects.length && <p>{copy.empty}</p>}

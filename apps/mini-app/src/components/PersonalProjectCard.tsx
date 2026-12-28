@@ -238,10 +238,11 @@ export function ProjectListRow({ project, status, last, busy, open }: {
       if (project.primary_connection_pending) facts.push(ru ? "Идёт настройка" : "Setup pending");
     }
   }
-  return <button type="button" className="r51-row r3-project-row" disabled={busy || project.state === "DISABLED"} onClick={open}>
+  return <button type="button" className="r51-row r3-project-row" data-last-opened={last ? "true" : undefined}
+    disabled={busy || project.state === "DISABLED"} onClick={open}>
     <span className="ft-project-name">
       <span className="r5-project-heading">
-        <bdi className="r51-title">{project.name}</bdi>
+        <bdi className="r51-title" title={project.name}>{project.name}</bdi>
         <small className="r51-chip" data-project-state={project.state}>{status}</small>
       </span>
       {facts.some(Boolean) && <small className="r51-meta">{facts.filter(Boolean).join(" · ")}</small>}
