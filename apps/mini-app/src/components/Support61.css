@@ -1,0 +1,59 @@
+.s461-byline,
+.s461-listbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.s461-byline time { font-variant-numeric: tabular-nums }
+.s461-listbar { align-items: center }
+.atlas[data-mode] [data-s4r6] .s461-listbar > button {
+  width: auto;
+  margin: 0;
+  min-height: 44px;
+  padding: 8px;
+  background: transparent;
+  color: var(--s4-ink);
+  font-size: 14px;
+  border: 0;
+}
+.atlas[data-mode] [data-s4r6] button.s461-create {
+  width: 100%;
+  background: var(--s4-ink);
+  color: var(--accent-ink, #12131a);
+}
+.atlas[data-mode] [data-s4r6] button.s461-appeal {
+  width: 100%;
+  min-height: 44px;
+  background: transparent;
+  border: 1px solid var(--s4-line);
+  color: inherit;
+  font-weight: 500;
+}
+[data-s4r6] details.s461-thread[open] > * + * { margin-block-start: 8px }
+[data-s4r6] .s461-thread .s461-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-block: 8px;
+  scroll-margin-block: 96px;
+  border: 0;
+  background: none;
+}
+.atlas[data-mode] [data-s4r6] .s461-thread .s461-editor > .r4-form[data-audience] {
+  margin: 0;
+  padding: 0;
+  gap: 4px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+[data-s4r6] .s461-editor[data-visibility="INTERNAL"] label,
+[data-s4r6] .s461-editor[data-visibility="INTERNAL"] button.r4-secondary {
+  color: #ffd291;
+}
+[data-s4r6] .s461-editor[data-visibility="INTERNAL"] :is(textarea,button.r4-secondary) {
+  background: #30271c;
+  border: 1px solid #ae9059;
+}
