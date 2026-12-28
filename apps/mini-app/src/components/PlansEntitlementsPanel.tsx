@@ -298,7 +298,7 @@ export function PlansEntitlementsPanel({
 
   return (
     <section
-      className="card portal-card stack-md"
+      className={admin ? "r6-panel r6-stack s6-entitlements" : "card portal-card stack-md"}
       data-testid="plans-entitlements-panel"
       style={{ minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}
     >
@@ -313,6 +313,7 @@ export function PlansEntitlementsPanel({
       </div>}
       {admin && entitlements && <>
         <strong>{admin.project}</strong>
+        {!canManagePlan && <small className="r6-meta">{ru ? "Смена тарифа недоступна" : "Plan changes unavailable"}</small>}
         <div className="r4-tabs at-tabs">
           {(["usage","compare","change"] as const).map(key => key === "change" && !canManagePlan ? null :
             <button type="button" key={key} disabled={busy} aria-pressed={tab === key}
@@ -477,6 +478,9 @@ export function PlansEntitlementsPanel({
             </select>
           </label>
           <p>{entitlements.plan_tier} → {targetTier}</p>
+          {admin && !unchanged && <p className="s6-step" role="status">{hasStepUpProof
+            ? (ru ? "Шаг 2 из 2 · Проверьте проект и подтвердите изменение" : "Step 2 of 2 · Review the project and confirm the change")
+            : (ru ? "Шаг 1 из 2 · Подтвердите личность для смены тарифа" : "Step 1 of 2 · Verify your identity to change the plan")}</p>}
           {admin && tiers.indexOf(targetTier) < tiers.findIndex(t => t === entitlements.plan_tier) &&
             <section className="s2-box" aria-live="polite">
               <strong>{ru ? "После понижения" : "After downgrade"}</strong>
@@ -501,11 +505,11 @@ export function PlansEntitlementsPanel({
               : "Downgrading keeps usage counters. Exhausted quotas block new operations."}</p>
           )}
           {unchanged && <p>{ru ? "Выберите другой тариф." : "Select a different plan."}</p>}
-          <button type="button" className="btn touch-target" data-testid="plans-stepup-btn"
+          <button type="button" className={admin && !hasStepUpProof ? "btn touch-target r6-primary" : "btn touch-target"} data-testid="plans-stepup-btn"
             disabled={busy || unchanged || hasStepUpProof} onClick={() => onMintPlanStepUp(targetTier)}>
             {ru ? "Подтвердить личность" : "Verify identity"}
           </button>
-          <button type="button" className="btn btn-primary touch-target" data-testid="plans-change-btn"
+          <button type="button" className={admin && !hasStepUpProof ? "btn touch-target" : "btn btn-primary touch-target"} data-testid="plans-change-btn"
             disabled={busy || unchanged || !hasStepUpProof} onClick={() => onChangePlan(targetTier)}>
             {initialAssignment ? (ru ? "Назначить" : "Assign") : (ru ? "Изменить" : "Change")} · {targetTier}
           </button>

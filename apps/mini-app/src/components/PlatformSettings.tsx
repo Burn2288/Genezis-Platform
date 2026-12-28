@@ -289,16 +289,25 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
           : "Platform-wide settings. Only the owner can edit them.")} />
       </div>
       {dirty && <small>{ru ? "Перед выходом сохраните или отмените изменения." : "Save or discard changes before leaving."}</small>}
-      {!panel && <div className="s2-links">
-        {menu[0]}
-        {plans && <R3Row icon="graph" title={ru ? "Тарифы" : "Plans"} detail={ru ? "Возможности и ограничения" : "Features and limits"}
-          disabled={busy || dirty} onClick={plans} />}
-        {menu.slice(1)}
-      </div>}
+      {!panel && <>
+        {snapshot && <p className="r6-meta">{editable
+          ? (ru ? "Настройки всей платформы · Редактирование" : "Platform-wide · Editing enabled")
+          : (ru ? "Настройки всей платформы · Только просмотр" : "Platform-wide · Read only")}</p>}
+        {snapshot && <div className="s2-links r6-list">{menu[2]}{menu[0]}{menu[1]}</div>}
+        {(plans || menu[3] || menu[4]) && <>
+          <h2>{ru ? "Возможности и ограничения" : "Features and limits"}</h2>
+          <div className="s2-links r6-list">
+            {plans && <R3Row icon="graph" title={ru ? "Тарифы" : "Plans"}
+              detail={ru ? "Сравнение и расход по проектам" : "Compare plans and project usage"}
+              disabled={busy || dirty} onClick={plans} />}
+            {menu[3]}{menu[4]}
+          </div>
+        </>}
+      </>}
       {busy && <p role="status">{ru ? "Проверяем настройки…" : "Checking settings…"}</p>}
       {error && <p role="alert">{error}</p>}
-      {panel && draft && snapshot && <form className="ft-command" onSubmit={e => { e.preventDefault(); void load(true); }}>
-        <details><summary>{ru ? "Подробности" : "Details"}</summary>{ru ? "Версия" : "Version"} · {snapshot.settings.version}</details>
+      {panel && draft && snapshot && <form className="ft-command r6-stack s6-settings" onSubmit={e => { e.preventDefault(); void load(true); }}>
+
         {editable ? <small>{ru ? "Режим редактирования" : "Editing enabled"}</small>
           : <p>{owner
             ? (ru ? "Только просмотр. Сервер не разрешил запись. Проверьте доступ владельца и загрузите данные заново."
@@ -309,6 +318,7 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
           : "These settings apply only to the in-app feed. Action history remains available."}</small>}
         {panel === "info" && <>
         {editable ? <>
+        <small>{ru ? "Все поля запуска, кроме описания, обязательны." : "All launch fields except the description are required."}</small>
         {fields.map(([key, label, english, max]) => {
           const props = {
             value: draft[key], disabled: busy || !editable, maxLength: max, required: key !== "description",
@@ -340,18 +350,22 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
           </>}
         </dl>}
         {!defaults && <small>{ru ? "Контакты и часовой пояс недоступны" : "Contacts and time zone unavailable"}</small>}
-        <div style={{ overflowWrap: "anywhere", whiteSpace: "pre-wrap" }} data-testid="launch-preview">
-          <h3>{ru ? "Предпросмотр запуска" : "Launch preview"}</h3>
+        <details className="s6-preview" data-testid="launch-preview">
+          <summary>{ru ? "Предпросмотр запуска" : "Launch preview"}</summary>
           <strong>{draft.name}</strong>
           <p>{draft.description}</p><p>{draft.greeting}</p>
-          <span className="at-link">{draft.launch_label}</span>
-        </div>
+          <span className="s2-badge">{draft.launch_label}</span>
+        </details>
         </>}
-        {!editable && panel === "notifications" && defaults && <dl className="s2-values">
-          {flags.slice(3,5).map(([key,label,en]) => <div key={key}>
+        {!editable && panel === "limits" && defaults && <dl className="s2-values">
+          {quotas.map(([key,label,en]) => <div key={key}><dt>{ru ? label : en}</dt>
+            <dd>{defaults[key] ?? (ru ? "По тарифу" : "Plan limit")}</dd></div>)}
+        </dl>}
+        {!editable && (panel === "notifications" || panel === "modules") && defaults && <dl className="s2-values">
+          {(panel === "modules" ? flags.slice(0,3) : flags.slice(3,5)).map(([key,label,en]) => <div key={key}>
             <dt>{ru ? label : en}</dt><dd>{yes(defaults[key])}</dd></div>)}
         </dl>}
-        {panel !== "access" && (editable || (panel !== "notifications" && panel !== "info")) &&
+        {panel !== "access" && editable &&
           defaults && snapshot.settings.ceiling && <DefaultFields panel={panel} d={defaults} cap={snapshot.settings.ceiling}
           ru={ru} disabled={busy || !editable} change={next => { setDefaults(next); notify(false); }} />}
         {panel === "access" && editable && access && <fieldset className="ft-command" disabled={busy} style={{ minWidth: 0 }}>
@@ -413,10 +427,13 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
         {editable && !valid(draft) && <p role="alert">{ru
           ? "Заполните обязательные поля простым текстом без разметки и пробелов по краям."
           : "Complete required fields with plain text and remove leading or trailing spaces."}</p>}
-        {editable && dirty && <button className="r3-primary" disabled={busy || !accessReady || !defaultsReady || !valid(draft)}>{ru ? "Сохранить изменения" : "Save changes"}</button>}
-        {dirty && <button disabled={busy} type="button" onClick={() => { change(snapshot.settings.presentation); setDefaults(snapshot.settings.defaults); setAccess(snapshot.settings.access); confirm(false); }}>
-          {ru ? "Отменить изменения" : "Discard changes"}
-        </button>}
+        {dirty && <div className="r6-actions">
+          {editable && <button className="r3-primary r6-primary" disabled={busy || !accessReady || !defaultsReady || !valid(draft)}>{ru ? "Сохранить изменения" : "Save changes"}</button>}
+          <button disabled={busy} type="button" onClick={() => { change(snapshot.settings.presentation); setDefaults(snapshot.settings.defaults); setAccess(snapshot.settings.access); confirm(false); }}>
+            {ru ? "Отменить изменения" : "Discard changes"}
+          </button>
+        </div>}
+        <small className="r6-meta">{ru ? "Версия настроек" : "Settings version"} · {snapshot.settings.version}</small>
         {saved && <p role="status">{ru ? "Настройки сохранены" : "Settings saved"}</p>}
       </form>}
       {dirty && <small>{ru ? "При обновлении ваши правки останутся в форме. Сверьте их с текущими значениями." :
@@ -428,10 +445,15 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
         {ru ? "Загрузить заново" : "Reload"}
       </button>}
       {panel === "notifications" && <section className="s2-box">
-        <h3>{ru ? "Другие уведомления" : "Other notifications"}</h3>
+        <h3>{ru ? "Внешняя доставка и события" : "External delivery and events"}</h3>
         <p>{ru ? "Доставка в Telegram · Недоступна" : "Telegram delivery · Unavailable"}</p>
         <p>{ru ? "Тариф пополнен · Скоро" : "Plan topped up · Coming soon"}</p>
       </section>}
+      {panel === "notifications" && !busy && snapshot?.settings.defaults &&
+        (!Array.isArray(snapshot.notification_sources) || !(
+          (snapshot.settings.defaults.notify_tickets && snapshot.notification_sources.includes("ticket_history")) ||
+          (snapshot.settings.defaults.notify_failures && snapshot.notification_sources.includes("failed_operations"))
+        )) && <p role="status">{ru ? "Нет доступных включённых источников ленты." : "No enabled feed sources are available."}</p>}
       {panel === "notifications" && !busy && snapshot?.settings.defaults && Array.isArray(snapshot.notification_sources) &&
         <PlatformNotifications related={related} ru={ru}
           tickets={snapshot.settings.defaults.notify_tickets && snapshot.notification_sources.includes("ticket_history")}
