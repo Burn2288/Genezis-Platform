@@ -1,3 +1,4 @@
+import "../components/S4R6.css";
 import { OwnRestrictions } from "./OwnRestrictions";
 import { useState } from "react";
 import type { MemberApplicantHomeProps } from "../App";
@@ -320,7 +321,7 @@ export function MemberApplicantHome({
   const dialogFeature = dialogState ? mapCommandToFeature(dialogState.commandId) : null;
 
   return (
-    <section
+    <section data-s4r6=""
       className="stack-md"
       data-testid={rootTestId}
       aria-labelledby="member-applicant-home-heading"
@@ -609,7 +610,7 @@ export function MemberApplicantHome({
         </div>
 
         <div
-          className={home.permittedActions.length > 0 ? "action-grid" : "stack-sm"}
+          className={home.permittedActions.length > 0 ? "s4r6-list" : "stack-sm"}
           data-testid="permitted-actions-list"
         >
           {home.permittedActions.length === 0 ? (

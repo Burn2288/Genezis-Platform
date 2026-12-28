@@ -1,3 +1,4 @@
+import "../components/S4R6.css";
 import { MembershipCheck } from "./MembershipCheck";
 import { useEffect, useState } from "react";
 import { isApiError } from "../api/client";
@@ -78,11 +79,11 @@ function Directory({ tenantId, communityId, locale, withObservations, openConnec
       value.toLowerCase().includes(query.trim().toLowerCase())));
   const loading = !rows && !error;
   return (
-    <section className="at-box s4-panel" aria-busy={loading}>
+    <section data-s4r6="" className="at-box s4-panel" aria-busy={loading}>
       <div hidden={!!expanded}>
       <h2>{ru ? "Известные участники" : "Known participants"}</h2>
-      <p>{ru ? "Заявки и участие в Telegram учитываются отдельно. Список может быть неполным."
-        : "Requests and Telegram membership are tracked separately. This list may be incomplete."}</p>
+      <small>{ru ? "Заявки и участие в Telegram учитываются отдельно. Список может быть неполным."
+        : "Requests and Telegram membership are tracked separately. This list may be incomplete."}</small>
       <button className="r4-secondary" type="button" disabled={loading} onClick={() => {
         expand(undefined);
         setRows(undefined);
@@ -100,6 +101,7 @@ function Directory({ tenantId, communityId, locale, withObservations, openConnec
           <input type="search" value={query} autoComplete="off" style={{ minWidth: 0 }}
             onChange={e => { expand(undefined); search(e.currentTarget.value); }} />
         </label>
+        <details><summary>{ru ? "Фильтры" : "Filters"} · {Number(pendingOnly)}</summary>
         <div className="s4-controls">
           <button type="button" aria-pressed={pendingOnly} onClick={() => { expand(undefined); filterPending(!pendingOnly); }}>
             {ru ? "Ожидают решения" : "Pending requests"}
@@ -107,16 +109,18 @@ function Directory({ tenantId, communityId, locale, withObservations, openConnec
           {(pendingOnly || query) && <button type="button" onClick={() => { expand(undefined); filterPending(false); search(""); }}>
             {ru ? "Сбросить" : "Reset"}
           </button>}
-        </div>
+        </div></details>
         <p role="status">{visible.length ? (ru ? "Найдено" : "Found") + " · " + visible.length
           : (ru ? "Ничего не найдено" : "No matches")}</p>
+        <div className="s4r6-list r6-list">
         {visible.map(({p, joinLabel}) => (
-          <button type="button" className="r4-card stack-xs" key={p.number} style={{width:"100%",textAlign:"start"}}
+          <button type="button" className="r6-row s4r6-link" key={p.number} style={{width:"100%",textAlign:"start"}}
             onClick={() => { selectTab("access"); expand(p); }}>
             <strong>{name(p)}</strong>
-            <span>{joinLabel || status[p.onboarding]}</span>
+            <small>{joinLabel || status[p.onboarding]}</small>
           </button>
         ))}
+        </div>
       </>}
       </div>
       {visible?.filter(({p}) => p === expanded).map(({p, joinLabel, explain}) => (
@@ -153,13 +157,14 @@ function Directory({ tenantId, communityId, locale, withObservations, openConnec
                   expand(current => current === p ? updated : current);
                 }} />
             )}
-            <h3>{ru ? "Автоматические сведения о присутствии" : "Automatic membership observations"}</h3>
+            <details><summary>{ru ? "Автоматические сведения о присутствии" : "Automatic membership observations"}</summary>
             <p>{ru ? "Сведения могут запаздывать. Номера ресурсов действуют в этом списке."
               : "Observations may be delayed. Resource numbers apply to this list only."}</p>
             {!p.access.size && <p>{presence.UNKNOWN}</p>}
             {Array.from(p.access, ([number, state]) => (
               <p key={number}>{resource(number)} · {presence[state]}</p>
             ))}
+            </details>
           </div>
             {p.resourceIds.size > 0 ? <ParticipantDetails tab={tab} person={p} tenant={tenantId}
               community={communityId} ru={ru} /> : tab !== "history" &&
@@ -167,7 +172,7 @@ function Directory({ tenantId, communityId, locale, withObservations, openConnec
             <div hidden={tab !== "history"}>
             <h3>{ru ? "История заявок" : "Request history"}</h3>
             <p>{ru ? "Всего заявок" : "Total requests"} · {p.history.length}</p>
-            <ol>
+            <ol className="s4r6-list">
               {p.history.map((entry, index) => (
                 <li key={index}>
                   <strong>{entry.kind === "JOIN" ? (ru ? "Вступление" : "Join") :

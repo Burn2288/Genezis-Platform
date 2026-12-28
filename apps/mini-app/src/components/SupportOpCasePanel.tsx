@@ -1,3 +1,4 @@
+import "./S4R6.css";
 import { useState } from "react";
 import { StatusBadge, type StatusTone } from "./StatusBadge";
 
@@ -259,7 +260,7 @@ export function SupportOpCasePanel({
   })();
 
   return (
-    <section
+    <section data-s4r6=""
       className="card portal-card stack-md"
       data-testid="support-op-panel"
       style={{ minWidth: 0, maxWidth: "100%", overflowWrap: "anywhere" }}
@@ -388,7 +389,7 @@ export function SupportOpCasePanel({
             {copy.casesEmpty}
           </p>
         ) : (
-          <ul
+          <ul className="s4r6-list"
             style={{
               listStyle: "none",
               padding: 0,
@@ -403,6 +404,13 @@ export function SupportOpCasePanel({
               return (
                 <li
                   key={c.case_id}
+                  role="button" tabIndex={0} aria-pressed={selected}
+                  onKeyDown={event => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setSelectedCaseId(c.case_id);
+                    }
+                  }}
                   onClick={() => setSelectedCaseId(c.case_id)}
                   style={{
                     padding: "8px 10px",
@@ -435,7 +443,7 @@ export function SupportOpCasePanel({
             {copy.jitEmpty}
           </p>
         ) : (
-          <ul
+          <ul className="s4r6-list"
             style={{
               listStyle: "none",
               padding: 0,
@@ -450,6 +458,13 @@ export function SupportOpCasePanel({
               return (
                 <li
                   key={j.jit_id}
+                  role="button" tabIndex={0} aria-pressed={selected}
+                  onKeyDown={event => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setSelectedJitId(j.jit_id);
+                    }
+                  }}
                   onClick={() => setSelectedJitId(j.jit_id)}
                   style={{
                     padding: "8px 10px",

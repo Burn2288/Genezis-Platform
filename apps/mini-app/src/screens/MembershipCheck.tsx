@@ -1,3 +1,4 @@
+import "../components/S4R6.css";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ftRequest } from "../api/ftRequest";
 
@@ -74,7 +75,7 @@ export function MembershipCheck({ project_id, submission_id, version, en, busy, 
       : "Не удалось проверить вступление. Откройте подключение бота и выберите «Повторно проверить права».",
   }[current?.status ?? phase];
   return (
-    <div>
+    <div data-s4r6="" className="s4r6-head">
       <strong>{en ? "Manual membership check" : "Ручная проверка вступления"}{resource && " · " + resource}</strong>
       <p role="status">{message}{current && " · " + new Date(current.checked_at * 1000).toLocaleTimeString(en ? "en-GB" : "ru-RU")}</p>
       <button type="button" disabled={busy || phase === "CHECKING"} onClick={() => void check()}>

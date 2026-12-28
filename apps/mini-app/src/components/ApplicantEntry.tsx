@@ -1,3 +1,4 @@
+import "./S4R6.css";
 import { useEffect, useRef, useState } from "react";
 import { ftRequest } from "../api/ftRequest";
 import { ApplicantForm } from "./ApplicantForm";
@@ -54,8 +55,8 @@ export function ApplicantEntry({ locale }: Props) {
   }, []);
 
   if (selected) return (
-    <div className="at-box stack-sm">
-      <button type="button" onClick={() => select(undefined)}>
+    <div data-s4r6="" data-r4-level="community-application" className="at-box stack-sm">
+      <button type="button" data-r4-back className="r4-back" onClick={() => select(undefined)}>
         {ru ? "К списку анкет" : "Back to applications"}
       </button>
       <h3>{selected.name}</h3>
@@ -64,7 +65,7 @@ export function ApplicantEntry({ locale }: Props) {
   );
 
   return (
-    <details className="at-profile-details" open={opened} onToggle={e => setOpened(e.currentTarget.open)}>
+    <details data-s4r6="" className="at-profile-details" open={opened} onToggle={e => setOpened(e.currentTarget.open)}>
       <summary>{ru ? "Вступить в сообщество" : "Join a community"}</summary>
       <p>{ru ? "Код откроет анкету сообщества. Для вступления нужно одобрение заявки."
         : "The code opens a community application. Membership requires approval."}</p>
@@ -81,7 +82,7 @@ export function ApplicantEntry({ locale }: Props) {
             autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false}
             style={{ width: "100%", minWidth: 0, boxSizing: "border-box" }} />
         </label>
-        <button disabled={busy}>{ru ? "Принять приглашение" : "Accept invitation"}</button>
+        <button className="r6-primary" disabled={busy}>{ru ? "Принять приглашение" : "Accept invitation"}</button>
       </form>
       <section className="at-box stack-sm" style={{overflowWrap:"anywhere"}}>
         <h3>{ru ? "Анкеты сообществ" : "Community applications"}</h3>
@@ -94,11 +95,12 @@ export function ApplicantEntry({ locale }: Props) {
           : items.length > 0 && <>
             <p>{ru ? "Выберите сообщество, чтобы открыть анкету. После одобрения здесь доступна поддержка."
               : "Choose a community to open your application. Support is available here after approval."}</p>
-            {items.map(item => (
-              <button type="button" key={JSON.stringify([item.project_id, item.community_id])}
+            <div className="s4r6-list r6-list">{items.map(item => (
+              <button className="s4r6-link r6-row" type="button" key={JSON.stringify([item.project_id, item.community_id])}
                 onClick={() => select(item)}>{item.name}</button>
-            ))}
+            ))}</div>
           </>}
+        {!busy && !status && !items.length && <small>{ru ? "Доступных анкет пока нет" : "No applications available yet"}</small>}
         {!busy && <button type="button" onClick={() => void load()}>
           {ru ? "Обновить анкеты" : "Refresh applications"}
         </button>}
@@ -170,7 +172,7 @@ function InvitationPanel({ projectId, locale }: OwnerProps) {
   }
 
   return (
-    <details className="at-profile-details at-box">
+    <details data-s4r6="" className="at-profile-details at-box">
       <summary>{ru ? "Пригласить в сообщество" : "Invite to community"}</summary>
       <p>{ru ? "Код открывает анкету. Передайте его лично заявителю."
         : "The code opens the application form. Share it privately with the applicant."}</p>
@@ -192,7 +194,7 @@ function InvitationPanel({ projectId, locale }: OwnerProps) {
           <input name="recipient" required inputMode="numeric" pattern="[1-9][0-9]{0,15}"
             maxLength={16} autoComplete="off" disabled={busy} />
         </label>
-        <button disabled={busy || !projectId}>{ru ? "Создать приглашение" : "Create invitation"}</button>
+        <button className="r6-primary" disabled={busy || !projectId}>{ru ? "Создать приглашение" : "Create invitation"}</button>
       </form>}
       {status === "failed" && <p role="alert">{ru ? "Создание приглашения не подтверждено." : "Invitation creation could not be confirmed."}</p>}
       {status === "expired" && <p role="status">{ru ? "Срок действия кода истёк." : "The code has expired."}</p>}

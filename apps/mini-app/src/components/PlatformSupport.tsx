@@ -1,3 +1,4 @@
+import "./S4R6.css";
 import "./SupportR5.css";
 import "./Queue51.css";
 import { ReplyField } from "./ReplyField";
@@ -261,7 +262,14 @@ function Queue({ subjectId, locale, back, initial }: Props) {
   const customer = ru ? "Автор обращения" : "Ticket author";
   const count = [query.filters.kind,query.filters.state,query.filters.assignment].filter(Boolean).length;
   const search = ru ? "Тема, номер или код проекта" : "Subject, ticket or project ID";
-  const title = actionMode === "assign" ? (ru ? "Сотрудники" : "Staff")
+  const title = actionMode ? {
+    assign: ru ? "Сотрудники" : "Staff",
+    note: ru ? "Заметка" : "Note",
+    reply: ru ? "Ответ" : "Reply",
+    close: ru ? "Закрытие" : "Close ticket",
+    reopen: ru ? "Повторное открытие" : "Reopen ticket",
+    escalate: ru ? "Передача" : "Transfer",
+  }[actionMode]
     : query.ticket ? (ru ? "Обращение" : "Ticket") : (ru ? "Поддержка" : "Support");
   return <section ref={list} className={query.ticket ? "r4-section r5-support" : "r4-section r5-support r51 queue51"} data-r4-level={actionMode ?? (query.ticket ? "ticket" : "queue")}>
     <div className="r5-heading">
@@ -302,6 +310,9 @@ function Queue({ subjectId, locale, back, initial }: Props) {
       ? (ru ? "Доступ к данным не подтверждён" : "Access not confirmed")
       : (ru ? "Не удалось загрузить данные" : "Unable to load data")}</p>}
     {page && <>
+      {page.total === 0 && <p role="status">{count || query.filters.q.trim()
+        ? (ru ? "Нет обращений по этим условиям" : "No matching tickets")
+        : (ru ? "Обращений пока нет" : "No tickets yet")}</p>}
       {page.items.length > 0 && <div className="r51-list">
         {page.items.map(t => {
           const key = JSON.stringify([t.tenant_id,t.ticket_id]);
@@ -317,9 +328,9 @@ function Queue({ subjectId, locale, back, initial }: Props) {
       {page.offset+page.limit < page.total && <button type="button" className="at-link"
         onClick={() => navigate({...query,offset:page.offset+page.limit})}>{ru ? "Далее" : "Next"}</button>}
     </>}
-    {card && <article style={{display:"grid", gap:6, minWidth:0}}>
+    {card && <article data-s4r6="" className="r6-stack s4r6-thread">
       {notice && <p role="status">{notice}</p>}
-      <section className="r4-card s2-box">
+      <section className="r6-panel s4r6-head">
         <h2>{card.title}</h2>
         <small>{ru ? "Обращение" : "Ticket"} № {card.ticket_id}</small>
         <small>{ru ? "Автор · имя недоступно" : "Author · name unavailable"}</small>
@@ -329,35 +340,39 @@ function Queue({ subjectId, locale, back, initial }: Props) {
       </section>
       {!actionMode && <>
       <h3>{ru ? "История переписки" : "Conversation history"}</h3>
-      <strong>{ru ? "Клиент" : "Customer"} · {date(card.created)}</strong>
-      <p style={{whiteSpace:"pre-wrap"}}>{card.body}</p>
-      {card.messages.map((m,i) => <p key={i} style={{whiteSpace:"pre-wrap"}}>
+      <div data-message="customer"><strong>{ru ? "Клиент" : "Customer"} · {date(card.created)}</strong>
+      <p style={{whiteSpace:"pre-wrap"}}>{card.body}</p></div>
+      {card.messages.map((m,i) => <p data-message={m.customer ? "customer" : "staff"} key={i} style={{whiteSpace:"pre-wrap"}}>
         <strong>{m.customer ? (ru ? "Клиент" : "Customer") : (ru ? "Поддержка" : "Support")}</strong>
         {typeof m.created === "number" && Number.isSafeInteger(m.created) && m.created > 0 &&
           <small> · {date(m.created)}</small>}
         <br/>{m.body}</p>)}
-      {card.resolution && <p>{ru ? "Итог" : "Outcome"} · {card.resolution}</p>}
-      {!!card.notes?.length && <section className="s2-note">
+      {card.resolution && <p data-message="event">{ru ? "Итог" : "Outcome"} · {card.resolution}</p>}
+      {!!card.notes?.length && <section data-message="note" className="s2-note">
         <h3>{ru ? "Внутренние заметки · только команде" : "Internal notes · team only"}</h3>
         {card.notes.map((n,i) => <p key={i} style={{whiteSpace:"pre-wrap"}}>{n}</p>)}
       </section>}
       {card.escalated_queue_id === "ESCALATED" &&
         <p>{ru ? "Вторая линия проекта" : "Project second-line support"}</p>}
-      <div className="s2-stats">
-        {(["assign","reply","note","escalate","close","reopen"] as const).map(action => {
+      {card.can_reply === true && <button type="button" className="r4-primary r6-primary" disabled={busy}
+        onClick={() => { setNotice(""); choose("reply"); }}>{ru ? "Ответить" : "Reply"}</button>}
+      {(card.assignees.length > 0 || canEscalate(card) || card.can_note === true ||
+        card.can_close === true || card.can_reopen === true) && <details className="s4r6-tools">
+        <summary>{ru ? "Действия с обращением" : "Ticket actions"}</summary>
+        <div className="r6-actions">
+        {(["assign","note","escalate","close","reopen"] as const).map(action => {
           if (action === "assign" ? !card.assignees.length : action === "escalate" ? !canEscalate(card) : card[`can_${action}`] !== true) return null;
           const label = {
             assign: ru ? "Назначить сотрудника" : "Assign staff",
-            reply: ru ? "Ответ клиенту" : "Reply to customer",
             note: ru ? "Заметка команде" : "Internal note",
             escalate: ru ? "Передать" : "Escalate",
             close: ru ? "Закрыть обращение" : "Close ticket",
             reopen: ru ? "Открыть повторно" : "Reopen",
           }[action];
-          return <button className={action === "reply" ? "r4-primary" : action === "close" ? "r4-danger" : action === "note" ? "s2-internal" : "r4-secondary"} type="button" key={action} disabled={busy} aria-pressed={actionMode === action}
+          return <button className={action === "close" ? "r4-danger" : action === "note" ? "s2-internal" : "r4-secondary"} type="button" key={action} disabled={busy} aria-pressed={actionMode === action}
             onClick={() => { setNotice(""); choose(action); }}>{label}</button>;
         })}
-      </div>
+      </div></details>}
       <details className="s2-box">
         <summary>{ru ? "График и диагностика" : "Schedule and diagnostics"}</summary>
         <ProjectHours hours={card.hours} ru={ru}/>
@@ -398,15 +413,15 @@ function Queue({ subjectId, locale, back, initial }: Props) {
         e.preventDefault();
         void save(card, "assign", String(new FormData(e.currentTarget).get("staff")));
       }}>
-        <fieldset className="r5-staff">
+        <fieldset className="r5-staff s4r6-options">
           <legend>{ru ? "Выберите сотрудника" : "Choose a staff member"}</legend>
           <small>{ru ? "Доступны только коды сотрудников." : "Only staff IDs are available."}</small>
-          {card.assignees.map(id => <label key={id}>
+          <div className="s4r6-list">{card.assignees.map(id => <label key={id}>
             <input type="radio" name="staff" required disabled={busy} value={id}/>
             {id === subjectId ? (ru ? "Я" : "Me") : id}
-          </label>)}
+          </label>)}</div>
         </fieldset>
-        <button className="at-link" disabled={busy}>{card.assignment === "UNASSIGNED"
+        <button className="r6-primary" disabled={busy}>{card.assignment === "UNASSIGNED"
           ? (ru ? "Назначить" : "Assign") : (ru ? "Переназначить" : "Reassign")}</button>
       </form>}
       {(["reply","note","close","reopen"] as const).map(action => {
@@ -417,7 +432,7 @@ function Queue({ subjectId, locale, back, initial }: Props) {
           close:ru ? ["Итог для клиента","Закрыть обращение"] : ["Outcome for customer","Close ticket"],
           reopen:ru ? ["Новое сообщение клиенту","Открыть повторно"] : ["New public message","Reopen ticket"],
         }[action];
-        return <form className={action === "note" ? "s2-note" : undefined} key={action} onSubmit={e => {e.preventDefault(); void save(card, action);}}>
+        return <form data-message={action === "note" ? "note" : undefined} className={action === "note" ? "s2-note" : undefined} key={action} onSubmit={e => {e.preventDefault(); void save(card, action);}}>
           {action === "close" && <p>{ru ? "Закрытие не ограничивает клиента. Он увидит итог. Чтобы продолжить переписку, понадобится открыть обращение повторно."
             : "Closing does not restrict the customer. They will see the outcome. Further replies require reopening the ticket."}</p>}
           <ReplyField internal={action === "note"} label={label} value={texts[action]} required

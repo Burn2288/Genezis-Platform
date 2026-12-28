@@ -1,3 +1,4 @@
+import "../components/S4R6.css";
 import "../components/s4.css";
 import { MembershipCheck } from "./MembershipCheck";
 import { ApplicationSourceControls, type SourceControls } from "./ApplicationSourceControls";
@@ -187,7 +188,7 @@ export function OnboardingWorkspaceView(props: OnboardingWorkspaceViewProps) {
     );
   }
   if (unpublished) return (
-    <section className="at-box">
+    <section data-s4r6="" className="at-box">
       <h1>{en ? "My application" : "Моя анкета"}</h1>
       <p>{en ? `The application form for ${community.name} hasn’t been published yet.` : `В сообществе «${community.name}» анкета пока не опубликована.`}</p>
       {canEdit && <button onClick={props.onNavigateForms}>{en ? "Set up form" : "Настроить форму"}</button>}
@@ -358,7 +359,7 @@ function LegacyWorkspace({
   ];
 
   return (
-    <section
+    <section data-s4r6=""
       className="stack-md dev27-workspace"
       data-testid="onboarding-workspace-view"
       aria-labelledby="onb-workspace-heading"
@@ -577,7 +578,7 @@ function SubmittedSource({ tenant, self, en }: {
     return () => { live = false; };
   }, [tenant, submission_id, form_id, form_version, choice]);
   const observed = attribution?.observed_synthetic === false;
-  return <section data-testid="submitted-source">
+  return <section data-s4r6="" data-testid="submitted-source">
     <h2>{en ? "Acquisition source" : "Источник привлечения"}</h2>
     {label && <>
       <p>{en ? "Your answer" : "Ваш ответ"} · {label}</p>
@@ -769,7 +770,7 @@ function PersonalApplication({
 
   const content = form && parseFormText(form.rules_text);
   return (
-    <section className="at-box">
+    <section data-s4r6="" className="at-box">
       <h1>{en ? "My application" : "Моя анкета"}</h1>
       <p>{community.name}</p>
       {error ? (
@@ -942,7 +943,7 @@ function AcquisitionSource({ card, en }: { card: ApplicationCard; en: boolean })
   }[source.category];
   const hasRoute = source?.invite === true || source?.campaign === true || !!category;
   return (
-    <section>
+    <section data-s4r6="">
       {source && <>
         <h4>{en ? "How the applicant arrived" : "Как заявитель перешёл в сообщество"}</h4>
         {hasRoute ? (
@@ -1054,8 +1055,9 @@ function ApplicationReview({ tenant, community, en }: {
     return name + " · v" + row.form_version + " · " + date;
   }
 
+  const matches = items?.filter(row => title(row).toLowerCase().includes(query.toLowerCase().trim()));
   return (
-    <section className="at-box s4-panel" aria-busy={busy}>
+    <section data-s4r6="" className="at-box s4-panel" aria-busy={busy}>
       <h2>{canListOthers ? (en ? "Submitted applications" : "Отправленные анкеты")
         : (en ? "Your submissions" : "Мои отправленные анкеты")}</h2>
       {!canListOthers && <p className="text-sm">{en
@@ -1076,13 +1078,15 @@ function ApplicationReview({ tenant, community, en }: {
       {!!items?.length && <div className="s4-controls">
         <input type="search" autoComplete="off" value={query} onChange={e => search(e.target.value)}
           aria-label={en ? "Find submissions" : "Поиск анкет"} placeholder={en ? "Date or version" : "Дата или версия"} />
-        <small role="status">{en ? "Found" : "Найдено"} · {items.filter(row => title(row).toLowerCase().includes(query.toLowerCase().trim())).length}</small>
+        <small role="status">{en ? "Found" : "Найдено"} · {matches?.length}</small>
       </div>}
-      {items?.filter(row => title(row).toLowerCase().includes(query.toLowerCase().trim())).map(row => (
-        <button className="at-link" key={row.id} onClick={() => void load(row.id)}>
+      {!!items?.length && !matches?.length && <button type="button" onClick={() => search("")}>
+        {en ? "No matches · clear search" : "Нет совпадений · очистить поиск"}</button>}
+      <div className="s4r6-list r6-list">{matches?.map(row => (
+        <button type="button" className="s4r6-link r6-row" key={row.id} onClick={() => void load(row.id)}>
           {title(row)}
         </button>
-      ))}
+      ))}</div>
       {card && <article style={{ overflowWrap: "anywhere" }}>
         <h3>{title(card)}</h3>
         {card.answer && publishedVersion != null && publishedVersion > card.form_version && (
@@ -1141,7 +1145,7 @@ function DecisionPanel({ data, own, canDecide, en, busy, decide }: {
   })[state];
   const explain = (text: string) => !en && text === "Approved by reviewer" ? "Одобрено проверяющим" : text;
   return (
-    <section>
+    <section data-s4r6="">
       <h4>{en ? "Decision" : "Решение"}</h4>
       <p role="status">{status(data.state)}</p>
       {data.state === "PENDING" && (canDecide ? (
@@ -1165,7 +1169,7 @@ function DecisionPanel({ data, own, canDecide, en, busy, decide }: {
         : (en ? "You can view this request only." : "Вам доступен только просмотр заявки.")}</p>)}
       <h4>{en ? "Decision history" : "История решений"}</h4>
       {data.history.length ? (
-        <ol>
+        <ol className="s4r6-list">
           {data.history.map(event => (
             <li key={event.seq}>
               <time dateTime={event.at}>{new Date(event.at).toLocaleString(en ? "en-GB" : "ru-RU")}</time>

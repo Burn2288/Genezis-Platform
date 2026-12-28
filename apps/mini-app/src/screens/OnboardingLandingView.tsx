@@ -1,3 +1,4 @@
+import "../components/S4R6.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isApiError } from "../api/client";
 import {
@@ -395,7 +396,7 @@ export function OnboardingLandingView({
 
   if (loading) {
     return (
-      <section
+      <section data-s4r6=""
         className="stack-md"
         data-testid="onb-landing-view"
         aria-labelledby="onb-landing-heading"
@@ -415,7 +416,7 @@ export function OnboardingLandingView({
 
   if (loadError) {
     return (
-      <section
+      <section data-s4r6=""
         className="stack-md"
         data-testid="onb-landing-view"
         aria-labelledby="onb-landing-heading"
@@ -470,7 +471,7 @@ export function OnboardingLandingView({
   const policyRev = lastAttempt?.initial_space_policy_revision ?? null;
 
   return (
-    <section
+    <section data-s4r6=""
       className="stack-md"
       data-testid="onb-landing-view"
       aria-labelledby="onb-landing-heading"
@@ -592,7 +593,7 @@ export function OnboardingLandingView({
           )}
 
           {homeRead?.rules && (
-            <section
+            <section data-s4r6=""
               className="card stack-sm"
               data-testid="onb-landing-rules-preview"
               aria-labelledby="onb-landing-rules-heading"
@@ -661,7 +662,7 @@ export function OnboardingLandingView({
             </section>
           )}
 
-          <section
+          <section data-s4r6=""
             className="card stack-sm"
             data-testid="onb-landing-frozen-refs"
             aria-labelledby="onb-landing-refs-heading"
@@ -679,7 +680,8 @@ export function OnboardingLandingView({
                 <div className="status-dl-row">
                   <dt>{copy.submissionIdLabel}</dt>
                   <dd>
-                    <code className="mono-id">{activeSubmissionId}</code>
+                    <details><summary>{locale === "ru" ? "Показать номер" : "Show ID"}</summary>
+                      <code className="mono-id">{activeSubmissionId}</code></details>
                   </dd>
                 </div>
               )}
@@ -753,7 +755,7 @@ export function OnboardingLandingView({
             </p>
           </section>
 
-          <section className="card stack-sm" data-testid="onb-landing-actions">
+          <section data-s4r6="" className="card stack-sm" data-testid="onb-landing-actions">
             {effectiveState === "NOT_STARTED" && (
               <>
                 <p className="text-sm text-muted" style={{ margin: 0 }}>

@@ -1,3 +1,4 @@
+import "../components/S4R6.css";
 import { useEffect, useRef, useState } from "react";
 import { newIdempotencyKey, newRequestId } from "../api/client";
 import { bindDevice, confirmDevice, prepareDevice, proveDevice } from "../api/ftConnection";
@@ -102,7 +103,7 @@ export function FormDeviceConfirmation({ scope, project, community, form, versio
   }
 
   return (
-    <div className="stack-sm" data-testid="form-publish-stepup-panel">
+    <div data-s4r6="" className="stack-sm" data-testid="form-publish-stepup-panel">
       <FtDeviceConfirmation
         operation={ru ? "Публикация анкеты" : "Publish form"}
         target={[name, ru ? `Черновик №${version}` : `Draft #${version}`].filter(Boolean).join(" · ")}

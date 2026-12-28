@@ -1,3 +1,4 @@
+import "./S4R6.css";
 import { useEffect, useRef, useState } from "react";
 import type { Target } from "../api/ftCommands";
 import { readNoticeSummary } from "../api/noticeSummary";
@@ -39,7 +40,7 @@ export function MigrationNotices({ ru, target, migrationId, version, total }: Pr
     }
   }
 
-  return <section className="stack-xs" data-testid="migration-notices">
+  return <section data-s4r6="" className="stack-xs" data-testid="migration-notices">
     <button type="button" className="btn" disabled={state === "loading"} onClick={load}>
       {state === "idle" ? (ru ? "Показать отправку инструкций" : "Show instruction sending status")
         : state === "loading" ? (ru ? "Загрузка…" : "Loading…")
@@ -56,9 +57,9 @@ export function MigrationNotices({ ru, target, migrationId, version, total }: Pr
         {" · "}{ru ? "Исход неизвестен" : "Outcome unknown"} · {state.unknown}</p>
       {state.acknowledged !== undefined && <>
         <p>{ru ? "Из отправленных подтверждено получение" : "Receipt acknowledged"} · {state.acknowledged} / {state.sent}</p>
-        <small>{ru
+        <details><summary>{ru ? "Как подтвердить получение" : "How to acknowledge receipt"}</summary><small>{ru
           ? "В личном чате с ботом участник выбирает «Ответить» на самой инструкции и отправляет /migration_ack. Это подтверждает только получение инструкции. Вступление проверяется отдельно."
-          : "In the private chat with the bot, the member replies directly to the instruction with /migration_ack. This confirms receipt only. Joining is checked separately."}</small>
+          : "In the private chat with the bot, the member replies directly to the instruction with /migration_ack. This confirms receipt only. Joining is checked separately."}</small></details>
       </>}
       <small>{ru ? "Отправка не подтверждает доставку, прочтение или применение мер."
         : "Sending does not confirm delivery, reading or enforcement."}</small>

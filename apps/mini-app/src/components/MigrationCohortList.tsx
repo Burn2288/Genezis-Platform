@@ -1,3 +1,4 @@
+import "./S4R6.css";
 import { StatusBadge, type StatusTone } from "./StatusBadge";
 
 export interface MigrationCohortRowView {
@@ -138,7 +139,7 @@ export function MigrationCohortList({ locale, planState, items }: MigrationCohor
     planState?.toUpperCase() === "COMPLETED" && hasUnknownRows;
 
   return (
-    <section
+    <section data-s4r6=""
       className="card stack-sm migration-cohort-list"
       data-testid="migration-cohort-list"
       aria-label={copy.heading}
@@ -169,7 +170,7 @@ export function MigrationCohortList({ locale, planState, items }: MigrationCohor
         </p>
       ) : (
         <ul
-          className="stack-xs"
+          className="s4r6-list"
           style={{ listStyle: "none", margin: 0, padding: 0, minWidth: 0 }}
         >
           {items.map((item) => {
@@ -194,7 +195,7 @@ export function MigrationCohortList({ locale, planState, items }: MigrationCohor
                 >
                   <strong className="text-sm" style={{ overflowWrap: "anywhere" }}>
                     {copy.ordinalPrefix}
-                    {item.snapshot_ordinal} · {item.subject_id}
+                    {item.snapshot_ordinal} <small>· {item.subject_id}</small>
                   </strong>
                   <StatusBadge
                     tone={stateMeta.tone}

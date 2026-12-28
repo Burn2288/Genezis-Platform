@@ -1,3 +1,4 @@
+import "../components/S4R6.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readAssurance } from "../api/management";
 import { FormDeviceConfirmation, publishCommand, type PublicationProof } from "./FormDeviceConfirmation";
@@ -879,7 +880,7 @@ export function FormVersionsPreviewPanel({
     (versions.length > 0 ? versions[versions.length - 1].version : null);
 
   return (
-    <section
+    <section data-s4r6=""
       className="stack-md"
       data-testid="form-versions-panel"
       aria-labelledby="form-versions-heading"
@@ -997,7 +998,7 @@ export function FormVersionsPreviewPanel({
                       : "Replaced versions are archived automatically. Previewing them leaves the form and submitted answers unchanged."}
                   </p>}
                 </>}
-                {versions.filter(item => !hasArchive || !archiveOnly || item.state === "RETIRED").map((item) => {
+                <div className="s4r6-list">{versions.filter(item => !hasArchive || !archiveOnly || item.state === "RETIRED").map((item) => {
                   const isCurrent =
                     item.state === "PUBLISHED" &&
                     resolvedPublishedVersion === item.version;
@@ -1044,7 +1045,7 @@ export function FormVersionsPreviewPanel({
                       </p>}
                     </article>
                   );
-                })}
+                })}</div>
                 {nextAfterVersion !== null && (
                   <div>
                     <button

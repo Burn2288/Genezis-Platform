@@ -1,3 +1,4 @@
+import "../components/S4R6.css";
 import { ReplyField } from "../components/ReplyField";
 import { R3Title } from "../components/R3";
 import "../components/s4.css";
@@ -186,7 +187,7 @@ function Message({
   const { locale } = useI18n();
   const text = personalCopy[locale];
   return (
-    <article
+    <article data-message={own ? "customer" : "staff"}
       style={{
         background: own ? "var(--accent-soft)" : "var(--bg-subtle, var(--bg-canvas))",
         borderRadius: 14,
@@ -496,13 +497,13 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
 
   const rows = page?.tickets.filter(t => t.subject_title.toLowerCase().includes(query.trim().toLowerCase()) && (!kind || kind === t.kind) && (!state || state === t.state) &&
     (!assigned || (assigned === "yes") === Boolean(t.assignee_id))) ?? [];
-  return <section className="at-box s4-panel" data-testid="project-queue" style={{minWidth:0, overflowWrap:"anywhere"}}>
+  return <section data-s4r6="" className="at-box s4-panel" data-testid="project-queue" style={{minWidth:0, overflowWrap:"anywhere"}}>
     <button type="button" className="at-link" disabled={pending || disabled} onClick={() => void refresh()}>
       {active ? (ru ? "Обновить очередь" : "Refresh queue") : (ru ? "Очередь проекта" : "Project queue")} {pending ? "…" : page ? "↻" : "›"}
     </button>
     <div role="status">{message}</div>
     {page && <>
-      <details className="r4-section"><summary>{ru ? "Поиск и фильтры" : "Search and filters"}</summary>
+      <details className="r4-section"><summary>{ru ? "Поиск и фильтры" : "Search and filters"} · {[query.trim(),state,assigned,kind].filter(Boolean).length}</summary>
       <div className="s4-controls">
         <input type="search" autoComplete="off" placeholder={ru ? "Поиск по теме" : "Search by subject"}
           aria-label={ru ? "Поиск по теме" : "Search by subject"} value={query} disabled={pending || !!draft}
@@ -530,6 +531,7 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
       </select>
       </details>
       {!rows.length && <p>{ru ? "Нет подходящих обращений" : "No matching tickets"}</p>}
+      <div className="s4r6-list r6-list">
       {rows.map(t => {
         const operations = Array.isArray(t.diagnostic_operations)
           ? t.diagnostic_operations.filter(op => typeof op === "string" && op.trim()) : [];
@@ -538,7 +540,7 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
         const options = page.assignees.filter(id => id !== t.assignee_id && id !== t.author_subject_id);
         const expanded = expandedId === t.ticket_id;
         const modes: [string, string][] = [];
-        if (t.author_subject_id !== viewer && t.can_reply) modes.push(["PUBLIC", ru ? "Ответ" : "Reply"]);
+        if (t.author_subject_id !== viewer && t.can_reply) modes.push(["PUBLIC", ru ? "Ответить" : "Reply"]);
         if (t.author_subject_id !== viewer && t.can_note) modes.push(["INTERNAL", ru ? "Заметка" : "Note"]);
         if (t.state === "CLOSED" ? t.can_reopen : t.can_close)
           modes.push(["outcome", t.state === "CLOSED" ? text.reopen : (ru ? "Закрыть" : "Close")]);
@@ -549,27 +551,31 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
             event.preventDefault();
             setExpandedId(expanded ? undefined : t.ticket_id);
           }}>
-            <strong>{t.kind === "COMPLAINT" && (ru ? "Жалоба · " : "Complaint · ")}{t.subject_title}</strong><br />
-            <small>{text.states.get(t.state) ?? text.unknown} · {ru ? "Ответственный" : "Assignee"} · {" "}
+            <strong>{t.subject_title}</strong><br />
+            <small>{t.kind === "COMPLAINT" ? (ru ? "Жалоба" : "Complaint")
+              : t.kind === "APPEAL" ? (ru ? "Апелляция" : "Appeal") : (ru ? "Вопрос" : "Question")}
+              {" · "}{text.states.get(t.state) ?? text.unknown} · {" "}
               {t.assignee_id ? staffLabel(t.assignee_id) : (ru ? "Не назначен" : "Unassigned")}</small>
+            <br /><time>{formatTime(t.updated_at, locale, zone)}</time>
           </summary>
-          <small>{formatTime(t.created_at, locale, zone)}</small>
+          <small>{ru ? "Создано" : "Created"} · {formatTime(t.created_at, locale, zone)}</small>
           {t.escalated_queue_id === "ESCALATED" && <p>{ru ? "Вторая линия проекта" : "Project second line"}</p>}
           <p><strong>{ru ? "Автор" : "From"} · {staffLabel(t.author_subject_id)}</strong></p>
-          <p>{t.body}</p>
+          <p data-message="customer" style={{whiteSpace:"pre-wrap"}}>{t.body}</p>
           {t.messages.some(m => m.visibility === "PUBLIC" ||
             (m.visibility === "INTERNAL" && t.author_subject_id !== viewer)) &&
             <h4>{ru ? "Переписка" : "Conversation"}</h4>}
           {t.messages.filter(m => m.visibility === "PUBLIC" ||
             (m.visibility === "INTERNAL" && t.author_subject_id !== viewer)).map(m =>
-            <p key={m.message_id} style={{whiteSpace:"pre-wrap"}}>
+            <p key={m.message_id} data-message={m.visibility === "INTERNAL" ? "note" :
+              m.author_subject_id === t.author_subject_id ? "customer" : "staff"} style={{whiteSpace:"pre-wrap"}}>
               <small>{m.author_subject_id === viewer ? (ru ? "Вы" : "You")
                 : m.author_subject_id === t.author_subject_id ? (ru ? "Автор обращения" : "Requester")
                 : (ru ? "Сотрудник" : "Staff")} · {formatTime(m.created_at, locale, zone)}</small><br />
               <strong>{m.visibility === "INTERNAL" ? (ru ? "Только команде" : "Team only") :
                 (ru ? "Видно автору" : "Visible to author")}</strong> · {m.body}
             </p>)}
-          {t.state === "CLOSED" && <p>{ru ? "Итог" : "Outcome"} · {t.resolution_note}</p>}
+          {t.state === "CLOSED" && <p data-message="event">{ru ? "Итог" : "Outcome"} · {t.resolution_note}</p>}
           {modes.length > 0 && <div className="r4-tabs row-wrap">
             {modes.map(([mode,label]) => <button type="button" key={mode} aria-pressed={current === mode}
               onClick={() => choose({ticket:t.ticket_id, mode})}>{label}</button>)}
@@ -581,7 +587,7 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
             if ((note ? t.can_note : t.can_reply) !== true) return null;
             const label = note ? (ru ? "Внутренняя заметка" : "Internal note")
               : (ru ? "Ответ автору" : "Public reply");
-            return <form key={visibility} className="stack-sm"
+            return <form data-message={note ? "note" : undefined} key={visibility} className="stack-sm"
               style={{scrollMarginBlock: 96, borderInlineStart: note ? "3px solid var(--warning, #e8ad56)" :
                 "3px solid var(--r3-accent)", paddingInlineStart: 8}} onSubmit={e => {
               e.preventDefault();
@@ -591,7 +597,7 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
               <ReplyField label={label} internal={note} recipient={note ? (ru ? "Команда проекта" : "Project team") : staffLabel(t.author_subject_id)}
                 name="body" disabled={disabled} required maxLength={2048} value={texts[key] ?? ""}
                 onChange={value => setTexts(prev => ({...prev,[key]:value}))} />
-              <button className="at-link" disabled={disabled}>{note
+              <button className={note ? "r4-secondary" : "r6-primary"} disabled={disabled}>{note
                 ? (ru ? "Сохранить только для команды" : "Save for team only")
                 : (ru ? "Ответить автору" : "Reply to author")}</button>
             </form>;
@@ -719,6 +725,7 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
               : <p>{ru ? "Нет доступных кандидатов" : "No eligible candidates"}</p>)}
         </details>;
       })}
+      </div>
     </>}
   </section>;
 }
@@ -863,7 +870,7 @@ function SupportSchedule({zone, defaultTimezone, tenant, community, disabled, ed
 
   const label = ru ? "График поддержки" : "Support hours";
   return (
-    <section className="at-schedule" data-testid="support-schedule" aria-label={label}>
+    <section data-s4r6="" className="at-schedule" data-testid="support-schedule" aria-label={label}>
       <button className="at-link" data-testid="support-schedule-open"
         type="button" disabled={disabled || saving || state === "loading"} onClick={() => void read()}>
         {state === "failed" ? (ru ? "Повторить загрузку графика" : "Retry loading hours") : label}
@@ -1518,7 +1525,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
       </button>
     );
     return (
-      <section
+      <section data-s4r6=""
         className="stack-md"
         data-testid="support-view"
         style={{
@@ -1541,7 +1548,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
         <div hidden={tab !== "queue"}>{projectQueue}</div>
         <div hidden={tab !== "mine"}>
         <div hidden={!!ticket && !composing}>
-        <section className="at-box">
+        <section data-s4r6="" className="at-box">
           <h2>{text.mine}</h2>
           {isOffline && (
             <p role="alert">
@@ -1550,7 +1557,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
           )}
           {!mine.length && <p>{text.empty}</p>}
           {!!mine.length && (
-            <div
+            <div className="s4r6-list r6-list"
               style={{
                 display: "grid",
                 gap: 8,
@@ -1560,7 +1567,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
             >
               {mine.map((t) => (
                 <button
-                  key={t.ticket_id}
+                  key={t.ticket_id} className="s4r6-link"
                   data-testid={`ticket-row-${t.ticket_id}`}
                   disabled={busy}
                   aria-pressed={!composing && ticket === t}
@@ -1695,7 +1702,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
           </form>
         ) : (
           ticket && (
-            <section className="at-box" data-r4-level={tab === "mine" ? "personal-ticket" : undefined}
+            <section data-s4r6="" className="at-box" data-r4-level={tab === "mine" ? "personal-ticket" : undefined}
               style={{scrollMarginBlockStart: 76}}>
               {isOffline && <p role="alert">{text.offline}</p>}
               <h2 ref={conversation} tabIndex={-1} data-ticket-id={ticket.ticket_id}
@@ -1723,7 +1730,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
                   />
                 ))}
               {!replyAllowed && <p>{text.readOnly}</p>}
-              {closed && <p>{text.closed} {ticket.resolution_note}</p>}
+              {closed && <p data-message="event">{text.closed} {ticket.resolution_note}</p>}
               {closed && (ticket as QueueTicket).can_reopen === false &&
                 <p>{locale === "ru" ? "Повторное открытие недоступно" : "Reopening unavailable"}</p>}
               {replyAllowed && (!closed || (ticket as QueueTicket).can_reopen !== false) && (
@@ -1783,7 +1790,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
     );
   }
   return (
-    <section
+    <section data-s4r6=""
       className="portal-workspace stack-md"
       data-testid="support-view"
       aria-label={copy.support.title}

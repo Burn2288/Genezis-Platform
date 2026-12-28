@@ -1,3 +1,4 @@
+import "../components/S4R6.css";
 import { R3Title } from "../components/R3";
 import "../components/s4.css";
 /**
@@ -343,10 +344,11 @@ export function DecisionQueueView({
   const readOnly = phase === "READY" && projection && !projection.permitted_actions.includes("request.decide");
   const counts = projection?.counts;
   const detailOpen = !!selectedRequestId || failed;
-  const isFiltered = !!query || manual || selectedResourceId !== "ALL" || stateFilter !== "ALL";
+  const filterCount = [query.trim(), manual, selectedResourceId !== "ALL", stateFilter !== "ALL"].filter(Boolean).length;
+  const isFiltered = filterCount > 0;
 
   return (
-    <section
+    <section data-s4r6=""
       className="stack-md s4-panel"
       data-testid="decision-queue-view"
       aria-label={copy.title}
@@ -401,7 +403,9 @@ export function DecisionQueueView({
         </div>
 
         <details className="r4-section">
-          <summary>{locale === "ru" ? "Фильтры" : "Filters"}{isFiltered ? " •" : ""}</summary>
+          <summary>{locale === "ru" ? "Фильтры" : "Filters"} · {filterCount}</summary>
+          {isFiltered && <button type="button" className="r4-secondary" onClick={handleResetFilters}>
+            {copy.list.resetFiltersBtn}</button>}
         <div className="stack-sm" style={{ minWidth: 0 }}>
           <div className="stack-xs" style={{ minWidth: 0, maxWidth: "420px" }}>
             <label className="field-label" htmlFor="queue-resource-select">
@@ -583,7 +587,7 @@ export function DecisionQueueView({
                 testId="queue-empty-state"
               />
             ) : (
-              <div className="stack-sm" data-testid="queue-items-list" style={{ minWidth: 0 }}>
+              <div className="s4r6-list r6-list" data-testid="queue-items-list" style={{ minWidth: 0 }}>
                 {items.map((item) => {
                   const isSelected = selectedRequestId === item.request_id;
                   return (
@@ -637,7 +641,8 @@ export function DecisionQueueView({
                         </div>
                       </div>
 
-                      {/* Compact 3-axis status pills */}
+                      <details>
+                        <summary>{locale === "ru" ? "Сведения о допуске" : "Admission details"}</summary>
                       <div className="row-wrap" style={{ gap: "6px" }}>
                         <StatusBadge
                           tone={
@@ -657,6 +662,7 @@ export function DecisionQueueView({
                         />}
                       </div>
 
+                      </details>
                       <div
                         className="row-between row-wrap"
                         style={{ gap: "8px", alignItems: "center", minWidth: 0 }}
