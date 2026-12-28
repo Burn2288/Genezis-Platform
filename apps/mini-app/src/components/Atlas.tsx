@@ -1,3 +1,4 @@
+import { R7Hint } from "./R7Support";
 import { useContext } from "react";
 import { createPortal } from "react-dom";
 import { R7Trail } from "./R3Space";
@@ -34,7 +35,7 @@ import { R3Icon, R3Row, R3Title } from "./R3";
 function R82ScrollTop({ ru }: { ru: boolean }) {
   const anchor = useRef<HTMLSpanElement>(null);
   const active = useRef<HTMLElement | null>(null);
-  const [visible, setVisible] = useState(false);
+  const up = useRef<HTMLButtonElement>(null);
 
   useLayoutEffect(() => {
     const shell = anchor.current?.closest(".atlas");
@@ -58,11 +59,12 @@ function R82ScrollTop({ ru }: { ru: boolean }) {
       const height = target?.scrollHeight ??
         (document.scrollingElement?.scrollHeight ?? 0);
 
-      setVisible(
-        viewport > 0 &&
-        height > viewport + 160 &&
-        offset >= Math.min(240, viewport * 0.45)
-      );
+      const end = Math.min(240, viewport * 0.45, height - viewport);
+      const depth = end > 160 ? Math.max(0, Math.min(1, (offset - 40) / (end - 40))) : 0;
+      const button = up.current;
+      if (!button) return;
+      button.style.setProperty("--depth", String(depth));
+      button.disabled = depth < 0.5;
     };
 
     const schedule = () => {
@@ -134,14 +136,12 @@ function R82ScrollTop({ ru }: { ru: boolean }) {
 
   return <>
     <span ref={anchor} hidden />
-    {visible && (
-      <button type="button" className="r82-up"
+    <button ref={up} type="button" className="r82-up"
         aria-label={ru ? "Наверх" : "Back to top"}
         title={ru ? "Наверх" : "Back to top"}
         onClick={goUp}>
         <span aria-hidden="true">↑</span>
       </button>
-    )}
   </>;
 }
 
@@ -1159,10 +1159,7 @@ function AtlasContent({
           ? {subjectId:session.subjectId,sessionKey:session.sessionKey,telegramId:session.subjectId.slice(8)} : undefined}
         project={profile && active?.state === "ACTIVE" ? active.name : undefined}
         resume={!!profile && !!active && resumeTarget === JSON.stringify([active.project_id, active.community_id])}
-        menu={      <>
-        <R3Title title={copy.profile} help={ru ? "В карточке аккаунта — ваши личные сведения. Ниже — данные и лимиты выбранного проекта. Язык и сеансы доступны в личных настройках в шапке." : "Open your account card for personal information. The selected project’s details and limits are below. Language and sessions are in Preferences above."} />
-
-        </>}
+        menu={null}
         projectEntry={!profile && active?.state === "ACTIVE" && active.presentation_role === "OWNER" &&
           active.project_id.startsWith("ft-project-") && (
             <PersonalProjects key={active.project_id} create={false} shared={null}
@@ -1176,11 +1173,14 @@ function AtlasContent({
         )}
         comparePlans={plans ? link("plans", ru ? "Сравнить тарифы" : "Compare plans") : undefined}
         footer={<>
+        <div className="r82-profile-actions">
         <button type="button" className="r7-profile-exit r82-exit"
           onClick={() => askExit(true)}>
           <span aria-hidden="true">×</span>
           <span>{copy.logout}</span>
         </button>
+        <R7Hint ru={ru} title={copy.profile} detail={ru ? "В карточке аккаунта — ваши личные сведения. Ниже — данные и лимиты выбранного проекта. Язык и сеансы доступны в личных настройках в шапке." : "Open your account card for personal information. The selected project’s details and limits are below. Language and sessions are in Preferences above."} />
+        </div>
         <SafeDialog open={confirmExit} title={ru ? "Выйти на этом устройстве?" : "Sign out on this device?"}
           onClose={() => askExit(false)} testId="profile-exit">
           <p>{ru ? "Текущий сеанс GENEZIS завершится. Несохранённые изменения будут потеряны. На других устройствах вход сохранится." :
@@ -1265,7 +1265,7 @@ function AtlasContent({
         </button>
         {session.subjectId && (kind !== "platform" || (enteredPlatform && canSwitch &&
           platform.context?.subject_id === session.subjectId && platform.context.rights.includes("registry.read"))) &&
-          <NoticeBell key={kind} subject={session.subjectId} admin={kind === "platform"} ru={ru}
+          <NoticeBell key={"notices-"+kind} subject={session.subjectId} admin={kind === "platform"} ru={ru}
             related={(source, project, id) => {
               const access = platform.context;
               if (!canSwitch || kind !== "platform" || !access?.rights.includes("registry.read")) return null;
@@ -1291,7 +1291,7 @@ function AtlasContent({
             go({ kind: kind === "platform" ? "entry" : "platform" });
           } : undefined}
           settings={kind === "platform" ? undefined : () => go({ kind: "settings" })} />
-        <R82ScrollTop key={kind} ru={ru} />
+        <R82ScrollTop key={"scroll-"+kind} ru={ru} />
       </header>
       <main id="main-content" key={kind} data-r82-page={kind}>
         {!main && !["platform", "profile", "projects", "create", "support"].includes(kind) && !(kind === "workspace" && active) && (
@@ -1299,7 +1299,7 @@ function AtlasContent({
             ‹
           </button>
         )}
-        {r7Trail && ["profile", "support"].includes(kind) && !requested.current && (
+        {r7Trail && kind === "support" && !requested.current && (
           <R82RouteBack label={copy.back} onBack={back} />
         )}
         <AppearanceContext.Provider value={kind === "platform" ? prefs : null}>

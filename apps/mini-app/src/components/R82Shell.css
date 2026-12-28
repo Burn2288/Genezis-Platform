@@ -7,10 +7,15 @@
 .atlas[data-mode] > header > button.r82-up {
   display: inline-grid;
   place-items: center;
-  flex: 0 0 36px;
+  --depth: 0;
+  flex: 0 0 calc(36px * var(--depth));
+  opacity: var(--depth);
+  transform: translateX(calc(10px * (1 - var(--depth))));
+  overflow: hidden;
+  transition: flex-basis 100ms linear, opacity 100ms linear, transform 100ms linear;
   box-sizing: border-box;
-  width: 36px;
-  min-width: 36px;
+  width: auto;
+  min-width: 0;
   height: 44px;
   min-height: 44px;
   margin: 0;
@@ -159,4 +164,15 @@
 
 .atlas[data-mode="user"] main[data-r82-page="profile"] .r4-profile[data-r4-level] {
   scroll-margin-block-start: calc(86px + max(var(--safe-top, 0px), env(safe-area-inset-top, 0px)));
+}
+
+.atlas[data-mode] > header > button.r82-up:disabled {pointer-events:none; opacity:var(--depth)}
+@media (prefers-reduced-motion: reduce) {
+  .atlas[data-mode] > header > button.r82-up {transition:none;transform:none}
+}
+.atlas[data-mode=user] main .r82-profile-actions {
+  display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;
+}
+.atlas[data-mode] main :is(.s2-head,.s3-setup-title,.r71-heading,.r82-project-heading,.r3-title,h1) > :is(.r7-back,.r71-route-back,.r82-route-back) {
+  margin-inline-end:2px;
 }

@@ -17,7 +17,7 @@ export function R7Hint({ ru, title, detail }: {
   </>;
 }
 
-export function R7FAQLink({ en }: { en: boolean }) {
+export function R7FAQLink({ en, compact }: { en: boolean; compact?: boolean }) {
   return <button type="button" className="r7-faq-link" onClick={e => {
     const scope = e.currentTarget.closest("[data-r7-help]");
     const heading = scope?.querySelector<HTMLElement>("[data-r7-faq]");
@@ -28,5 +28,5 @@ export function R7FAQLink({ en }: { en: boolean }) {
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant" : "smooth",
     });
-  }}>{en ? "Frequently asked questions" : "Частые вопросы"}</button>;
+  }}>{compact ? "FAQ" : en ? "Frequently asked questions" : "Частые вопросы"}</button>;
 }

@@ -3,7 +3,7 @@
   display:grid;
   grid-template-columns:44px minmax(0,1fr);
   align-items:center;
-  gap:4px;
+  gap:8px;
   min-width:0;
 }
 .atlas[data-mode] main .s2-admin .s2-head > .r82-title {
@@ -144,7 +144,7 @@
 }
 .r82-title > button:enabled:active,
 .r82-resource-toggle:active {opacity:.7}
-@media(max-width:410px) {
+@media(max-width:425px) {
   .atlas[data-mode] main .s2-admin .s2-head .r82-title:has(.r82-add) > h1 {
     font-size:clamp(14px,3.8vw,16px);
     letter-spacing:-.4px;
@@ -159,4 +159,11 @@
     min-width:0;
   }
   .r82-resource-state {max-width:115px}
+}
+
+@media(max-width:380px) {
+  .atlas[data-mode] main .s2-admin .r82-title > button.r82-add {
+    width:44px; font-size:0; gap:0;
+  }
+  .atlas[data-mode] main .s2-admin .r82-title > button.r82-add > span {font-size:22px}
 }

@@ -164,7 +164,7 @@
   width:100%;
   box-sizing:border-box;
 }
-.atlas[data-mode] .r82-operation>.r82-result{
+.atlas[data-mode] .s2-head>.r82-result{
   max-width:100%;
   box-sizing:border-box;
   padding:4px 8px;
@@ -206,4 +206,15 @@
   .atlas[data-mode] .r82-team>article>button{
     max-width:104px;
   }
+}
+
+.atlas[data-mode] main .s2-admin [data-r4-level="operation"] > .s2-head,
+.atlas[data-mode] [data-r4-level="operation"] > .s2-head:has(>h2) {
+  display:flex; align-items:center; gap:8px;
+}
+.atlas[data-mode] [data-r4-level="operation"] > .s2-head > h2 {
+  margin:0; padding:0; flex:1; min-width:0; align-self:center;
+}
+.atlas[data-mode] .s2-head > .r82-result {
+  margin-inline-start:auto; max-width:35%; text-align:center;
 }

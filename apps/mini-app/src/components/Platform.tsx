@@ -1305,10 +1305,10 @@ function R82RegistryTitle({ title, help, refresh, disabled, extra }: {
   const [helpOpen, showHelp] = useState(false);
   return <div className="r82-title">
     <h1>{title}</h1>
+    {extra}
     <button type="button" className="r7-icon-action r82-refresh"
       aria-label={t("Обновить")} disabled={disabled}
       onClick={refresh}>↻</button>
-    {extra}
     <button type="button" className="r3-question r82-help"
       aria-label={locale === "ru" ? "Справка" : "Help"}
       aria-haspopup="dialog" onClick={() => showHelp(true)}>?</button>
@@ -1727,7 +1727,7 @@ function RecordDetails({ lines, compact=false }: {lines: string[]; compact?: boo
     <summary>{compact ? <>
       <span className="r82-expand">{ru?"Подробности":"Details"}</span>
       <span className="r82-collapse">{ru?"Свернуть":"Collapse"}</span>
-      <span className="r82-chevron" aria-hidden="true">⌄</span>
+      <svg className="r82-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
     </> : (ru ? "Подробности" : "Details")}</summary>
     <p style={{whiteSpace:"pre-wrap",userSelect:"text"}}>{value}</p>
     <button type="button" onClick={copy}>{ru ? "Скопировать" : "Copy"}</button>
@@ -1735,18 +1735,22 @@ function RecordDetails({ lines, compact=false }: {lines: string[]; compact?: boo
   </details>;
 }
 
-function OperationSummary({ row }: { row: OperationRow }) {
+function OperationStatus({ row }: { row: OperationRow }) {
   const { t } = usePlatformText();
   const status: Record<string, TextKey> = {
     QUEUED: "В очереди", RUNNING: "Выполняется", CANCELLED: "Отменена",
     UNKNOWN: "Результат неизвестен", CONFIRMED: "Подтверждено",
     SUCCEEDED: "Выполнено", COMPLETED: "Завершено", FAILED: "Ошибка", PENDING: "В ожидании",
   };
+  return <span className="r82-result" data-state={row.state}>
+      {Object.hasOwn(status,row.state)?t(status[row.state]):row.state}
+    </span>;
+}
+
+function OperationSummary({ row }: { row: OperationRow }) {
+  const { t } = usePlatformText();
   return <div className="r82-operation">
     <strong><CommandName command={row.command_id} /></strong>
-    <span className="r82-result" data-state={row.state}>
-      {Object.hasOwn(status,row.state)?t(status[row.state]):row.state}
-    </span>
     <p>{row.resource_id ? t("Ресурс —") + " " + row.resource_id : t("Проект —") + " " + row.project_id}</p>
     <DateLabel seconds={row.created_at} />
     <R7Copy code={row.command_id}/>
@@ -1817,7 +1821,8 @@ function OperationCard({ initial, back, changed }: {
   }
   return <section className="r4-section" data-r4-level="operation">
     <div className="s2-head"><button data-r4-back className="r4-back r7-back" aria-label={t("Назад")} disabled={busy} onClick={back}><span aria-label={t("Назад")}>‹</span></button>
-      <h2>{t("Карточка операции")}</h2></div>
+      <h2>{t("Карточка операции")}</h2>
+      {!error && <OperationStatus row={row} />}</div>
     {error ? <p role="alert">{t(error)}</p> : <>
       <OperationSummary row={row} />
       {notice && <p role="status">{t(notice)}</p>}

@@ -1,9 +1,8 @@
 import {createContext, useContext} from "react";
-import { R7FAQLink } from "../components/R7Support";
+import { R7FAQLink, R7Hint } from "../components/R7Support";
 import "../components/Support61.css";
 import "../components/S4R6.css";
 import { ReplyField } from "../components/ReplyField";
-import { R3Title } from "../components/R3";
 import "../components/s4.css";
 /**
  * DEV-36 S3 Support Tickets, Appeals & OP Escalation Workspace (`/app/support`).
@@ -1604,28 +1603,16 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
           marginInline: "auto",
         }}
       >
-        {props.communityId ? <R3Title title={text.support} help={locale === "ru" ? "Здесь обращения в команду выбранного сообщества. Внутренние заметки видит только команда." : "These tickets go to the selected community. Internal notes are visible only to its team."} /> : <h1>{text.support}</h1>}
-        <div className="r71-support-nav" role="navigation"
-          aria-label={ru ? "Навигация поддержки" : "Support navigation"}>
-          <button type="button" disabled={busy} onClick={props.openProjects}>
-            <span aria-hidden="true">←</span> {text.projects}
-          </button>
-          {props.projectName && <bdi>{props.projectName}</bdi>}
+        <div className="r3-title r82-help-title">
+          <h1>{text.support}</h1>
+          {tab === "mine" && !ticket && !composing && hasFAQ && <R7FAQLink en={!ru} compact />}
+          {tab === "mine" && !ticket && !composing && refreshHistory}
+          {props.communityId && <R7Hint ru={ru} title={text.support} detail={locale === "ru" ? "Здесь обращения в команду выбранного сообщества. Внутренние заметки видит только команда." : "These tickets go to the selected community. Internal notes are visible only to its team."} />}
         </div>
-        {(projectQueue || hours) && <div className="r4-tabs row-wrap">
-          <button type="button" aria-pressed={tab === "mine"} onClick={() => setArea("mine")}>{text.mine} · {mine.length}</button>
-          {projectQueue && <button type="button" aria-pressed={tab === "queue"} onClick={() => setArea("queue")}>
-            {locale === "ru" ? "Очередь проекта" : "Project queue"}</button>}
-          {hours && <button type="button" aria-pressed={tab === "hours"} onClick={() => setArea("hours")}>
-            {locale === "ru" ? "График" : "Hours"}</button>}
-        </div>}
+        {tab !== "mine" && <button type="button" onClick={() => setArea("mine")}>‹ {text.mine}</button>}
         <div hidden={tab !== "queue"}>{projectQueue}</div>
         <div hidden={tab !== "mine"}>
         <div hidden={!!ticket || (composing && writable)}>
-        <div className="r7-s4-bar">
-          <h2>{ru ? "Чем помочь?" : "How can we help?"}</h2>
-          {hasFAQ && <R7FAQLink en={!ru}/>}
-        </div>
         <section data-s4r6="" className="at-box r7-history">
           {writable && !composing && (
             <button type="button" className="r6-primary s461-create"
@@ -1641,15 +1628,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
               {ru ? "Создать обращение" : "Create ticket"}
             </button>
           )}
-          {writable && !composing && <button type="button" className="r4-secondary s461-appeal" disabled={disabled} onClick={e => {
-            origin.current = {y:window.scrollY,button:e.currentTarget};
-            reset();
-            setCategory("APPEAL");
-            setRestriction("");
-            setComposing(true);
-          }}>{locale === "ru" ? "Обжаловать ограничение" : "Appeal a restriction"}</button>}
-          {!(projectQueue || hours) && <h2>{text.mine} · {mine.length}</h2>}
-          <div className="s461-listbar r71-history-tools">
+          {!!mine.length && <div className="s461-listbar r71-history-tools">
             {!!mine.length && <select
               aria-label={ru ? "Статус обращения" : "Ticket status"}
               value={historyState}
@@ -1658,8 +1637,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
               {Array.from(text.states, ([id,name]) =>
                 <option value={id} key={id}>{name}</option>)}
             </select>}
-            {refreshHistory}
-          </div>
+          </div>}
           {historyState && !!mine.length && <small role="status">
             {ru ? `Показано ${visible.length} из ${mine.length}`
               : `Showing ${visible.length} of ${mine.length}`}
@@ -1702,7 +1680,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
                     <strong> · {locale === "ru" ? "Есть решение" : "Decision available"}</strong>}
                   <br />
                   <small>
-                    <bdi>{destination}</bdi> · {text.states.get(t.state) ?? text.unknown}
+                    {text.states.get(t.state) ?? text.unknown}
                     <time dateTime={t.updated_at}>{formatTime(t.updated_at, locale, zone)}</time>
                   </small>
                 </button>
@@ -1873,6 +1851,27 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
         )}
         </div>
         {tab === "mine" && !ticket && !composing && hasFAQ && <ProjectFAQ zone={zone} contacts={isOffline ? undefined : projection.support_contacts} />}
+        {tab === "mine" && !ticket && <>
+          {writable && !composing && <button type="button" className="r4-secondary s461-appeal" disabled={disabled} onClick={e => {
+            origin.current = {y:window.scrollY,button:e.currentTarget};
+            reset();
+            setCategory("APPEAL");
+            setRestriction("");
+            setComposing(true);
+          }}>{locale === "ru" ? "Обжаловать ограничение" : "Appeal a restriction"}</button>}
+        </>}
+        {!ticket && !composing && <>
+        {(projectQueue || hours) && <details className="r82-team" key={tab} open={tab !== "mine"}>
+          <summary>{ru ? "Инструменты команды" : "Team tools"}</summary>
+          <div className="row-wrap">
+          <button type="button" aria-pressed={tab === "mine"} onClick={() => setArea("mine")}>{text.mine} · {mine.length}</button>
+          {projectQueue && <button type="button" aria-pressed={tab === "queue"} onClick={() => setArea("queue")}>
+            {locale === "ru" ? "Очередь проекта" : "Project queue"}</button>}
+          {hours && <button type="button" aria-pressed={tab === "hours"} onClick={() => setArea("hours")}>
+            {locale === "ru" ? "График" : "Hours"}</button>}
+          </div>
+        </details>}
+        </>}
         {staff && !(tab === "mine" && composing && writable) && (
           <div className="r71-support-nav">
             <button type="button" disabled={busy} onClick={() => {

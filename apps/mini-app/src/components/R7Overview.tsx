@@ -1,3 +1,4 @@
+import { SafeDialog } from "./SafeDialog";
 import "./R82Stats.css";
 import { R81Chart } from "./R81Chart";
 import { overviewPeriod } from "./R81Series";
@@ -52,6 +53,7 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
   openResources: (kind: "" | "GROUP" | "CHANNEL") => void;
 }) {
   const { t, locale } = usePlatformText();
+  const [calendar, showCalendar] = useState<Date>();
   const [revision, bump] = useState(0);
   const [snapshot, set] = useState<{ counts: OverviewCounts; received: Date }>();
   const [error, fail] = useState<TextKey | "">("");
@@ -173,14 +175,14 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
                 onClick={() => users("new")}>{selectedContent}</button>
             : <div className="r81-value r81-selected">{selectedContent}</div>}
         </div>
-        <R81Chart points={stats.activeHistory} days={days} ru={ru} />
+        {!!stats.activeHistory.length && <R81Chart points={stats.activeHistory} days={days} ru={ru} />}
         <div className="r81-bottom">
           <button type="button" className="r81-period"
             aria-label={t("Период") + " · " + period +
               (ru ? ". Переключить на " : ". Switch to ") + nextPeriod}
             onClick={() => { set(undefined); fail(""); setDays(nextDays); }}>
             <R3Icon name="history" size={15} />
-            {period} <span aria-hidden="true">↻</span>
+            {period}
           </button>
           <button type="button" className="r81-users"
             onClick={() => users()}>
@@ -206,7 +208,7 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
       <div className="s2-head">
         <button type="button" data-r4-back className="r4-back r7-back" aria-label={t("Назад")}
           onClick={() => showTotals(false)}>‹</button>
-        <button type="button" className="r82-refresh" disabled={!snapshot && !error}
+        <button type="button" className="r7-icon-action r82-refresh" disabled={!snapshot && !error}
           aria-label={t("Обновить обзор")}
           onClick={() => { set(undefined); fail(""); bump(n => n+1); }}>↻</button>
         <R3Title title={ru ? "Статистика" : "Statistics"} help={ru
@@ -214,7 +216,7 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
           : "New users are shown as a share of all verified users. Activity comes from retained sessions. New users registered during the selected period. Each active member of active projects is counted once."} />
       </div>
       <div role="group" aria-label={t("Период")}
-        style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:6}}>
+        style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr)) 42px",gap:2}}>
         {[7,30,1].map(n => <button type="button" key={n}
           className={days === n ? "r6-primary" : "r4-secondary"}
           aria-pressed={days === n}
@@ -225,7 +227,27 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
           {n === 1 ? (ru ? "24 часа" : "24 hours")
             : n + (ru ? " дней" : " days")}
         </button>)}
+        <button type="button" className="r82-calendar" aria-haspopup="dialog"
+          aria-label={ru ? "Календарь · выбрать период" : "Calendar · select range"}
+          onClick={() => showCalendar(new Date())}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/>
+          </svg>
+        </button>
       </div>
+      {calendar && <SafeDialog open title={ru ? "Выберите период" : "Choose period"} onClose={() => showCalendar(undefined)}>
+        <p>{ru ? "Статистика доступна за три периода до текущего момента. Время местное." : "Three ranges ending now are available. Times are local."}</p>
+        <div className="r82-ranges">
+          {[1,7,30].map(n => {
+            const format = new Intl.DateTimeFormat(ru ? "ru-RU" : "en-GB", {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+            return <button key={n} type="button" aria-pressed={days === n}
+              onClick={() => { showCalendar(undefined); set(undefined); fail(""); setDays(n); bump(v => v+1); }}>
+              <strong>{n === 1 ? (ru ? "24 часа" : "24 hours") : n + (ru ? " дней" : " days")}</strong>
+              <small>{format.format(calendar.getTime()-n*86400000)} — {format.format(calendar)}</small>
+            </button>;
+          })}
+        </div>
+      </SafeDialog>}
     </>
     {snapshot ? <>
       <div className="r82-summary">

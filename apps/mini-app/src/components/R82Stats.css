@@ -41,3 +41,12 @@
 .atlas[data-mode="admin"] main .s2-admin [data-r4-level="statistics"] .s2-head > .r7-back {
   grid-area:1/1;
 }
+
+.atlas[data-mode] main .s2-overview button.r82-calendar {
+  display:grid;place-items:center;min-width:0;min-height:40px;padding:0;
+  color:var(--r6-accent,#8edfee);background:var(--r6-soft,#19252c);border:0;border-radius:10px;
+}
+.r82-ranges {display:grid;gap:8px}
+.r82-ranges button {display:grid;gap:4px;padding:10px;text-align:start}
+.r82-ranges button[aria-pressed=true] {border:1px solid var(--r6-accent,#8edfee);color:var(--r6-accent,#8edfee)}
+.r82-ranges small {font-size:13px;font-weight:400}

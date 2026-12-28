@@ -107,3 +107,12 @@
   box-shadow:none;
   font-weight:500;
 }
+
+.atlas[data-mode=user] main [data-r7-help] > .r82-help-title {
+  display:flex;align-items:center;gap:0;min-width:0;
+}
+.atlas[data-mode=user] main .r82-help-title > h1 {flex:1;margin:0}
+.atlas[data-mode=user] main .r82-help-title > button.r7-faq-link {
+  min-width:44px;width:auto;padding:0 6px;font-weight:600;
+}
+.atlas[data-mode=user] main .r82-team summary {padding-block:12px;cursor:pointer}
