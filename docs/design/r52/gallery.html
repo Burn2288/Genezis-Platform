@@ -1,0 +1,45 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GENEZIS · Выбор дизайна R5.2</title>
+<style>
+*{box-sizing:border-box}body{background:#101116;color:#f4f5fa;margin:0;font:14px/1.45 system-ui;--a:#84e1e1;--b:#262833}body.user{--a:#c8adff}header,main{max-width:1810px;margin:auto;padding:18px 2.4vw 0}header,.line,nav,.tools,.band,.pair{display:flex;flex-wrap:wrap;align-items:center;gap:8px}header,.band{justify-content:space-between}header{padding-bottom:15px;border-bottom:1px solid var(--b)}b.brand{letter-spacing:3px;font-size:15px}.brand span{color:var(--a)}button,select{font:inherit;color:inherit;background:#1b1d26;border:1px solid #343743;border-radius:9px;padding:8px 12px;cursor:pointer}button:hover,select:hover{border-color:var(--a)}button[aria-pressed=true],.primary{background:var(--a);color:#141621;border-color:transparent;font-weight:600}button:focus-visible{outline:2px solid white;outline-offset:2px}small,p,#choice,.note{font-size:13px;color:#b3bacb}nav button{border-color:transparent;background:none}h1{margin:16px 0 0;font-size:24px}p{margin:6px 0 14px}.tools{gap:18px;margin:12px 0}.pair{gap:3px}.pair button{padding:6px 11px}.strip{display:flex;gap:18px;overflow:auto;padding-bottom:20px;align-items:flex-start;scroll-snap-type:x proximity;scrollbar-color:#686c7d #1a1b23}article{flex:none;scroll-snap-align:start}article img{display:block;cursor:zoom-in;border-radius:12px;outline:1px solid #32343f;max-width:none}.band{height:54px}.band strong{font-size:16px}.band button{padding:6px 10px;font-size:13px}.note{margin:12px 0 24px}dialog{background:#151620;color:white;border:1px solid #424552;border-radius:14px;max-height:96vh;padding:0 16px 12px}dialog::backdrop{background:#040409db}dialog .band{background:#151620;position:sticky;top:0}iframe{border:none;display:block}#msg{color:var(--a)}[hidden]{display:none!important}#fallback{background:#222;color:white;width:100%}#jump{display:flex;gap:5px}#jump button{padding:5px 10px}#choice{margin-right:6px}
+</style>
+<header><b class="brand"><span>◈</span> GENEZIS <span> / R5.2</span></b><div class="line"><span id="choice"></span><button class="primary" id="copy">Скопировать выбор</button><span id="msg" role="status"></span></div><input id="fallback" hidden readonly></header>
+<main><nav></nav><div class="band" style="height:auto"><h1></h1><div id="jump"></div></div><p id="intro"></p>
+<div class="tools"><div class="pair" id="width"></div><div class="pair" id="height"></div><div class="pair" id="options"></div><button id="before"></button></div>
+<div class="strip"></div><div class="note">Локальные примеры · тестовые данные · масштаб 1:1. Нажмите на кадр, чтобы увеличить. Вёрстка открывает интерактивный макет без сервера. На узком экране листайте сравнение по горизонтали.</div></main>
+<dialog><div class="band"><strong></strong><button onclick="this.closest('dialog').close()">Закрыть ×</button></div><div id="media"></div></dialog>
+<script>
+const files=__FILES__,demo=__DEMOS__;
+const $=s=>document.querySelector(s),sections=['ADMIN','USER','Управление проектом','Список проектов','Состояния'],titles=['Главная администратора','Главная сообщества','Управление проектом','Проекты и сообщества','Дополнительные состояния'],notes=['Семь разделов. Сравните порядок поиска, сводки и очереди.','Один клуб, 47 новых участников и 6 заявок. Сравните, что заметно первым.','Те же маршруты сгруппированы по задачам. Личная анкета отделена от настройки вступления.','Обратите внимание на длинное название, статус и строку подключений.','Примеры отдельных состояний. Активность за неделю учитывает людей без повторов.'],labels=['A · Minimal','B · Premium','C · Smart Dashboard'],states={quiet:'Без аналитики',empty:'Первый проект',userB:'Новые участники',flow:'Вступили и вышли',net:'Чистый прирост',negative:'Отрицательный прирост',active:'Активные участники',noSeries:'ADMIN без ряда',invite:'Приглашения','new/projects':'Длинное название'};
+let tab=0,w=390,full=false,base=true,scope=0,extra=0,chosen={},saved=true;
+try{chosen=JSON.parse(localStorage.getItem('genezis.r52')||'{}')}catch{saved=false}
+function button(el,txt,fn,on){let b=document.createElement('button');b.textContent=txt;b.onclick=fn;if(on!==undefined)b.setAttribute('aria-pressed',on);el.append(b);return b}
+function group(id,list,cur,fn){let el=$(id);el.replaceChildren();list.forEach((s,i)=>button(el,s,()=>{fn(i);draw()},cur===i))}
+function summary(){return ['ADMIN','USER'].map(r=>r+' · '+(chosen[r]||'не выбрано')).join('   /   ')}
+function draw(){
+ document.body.className=tab===0?'':'user';$('#choice').textContent=summary();$('#msg').textContent=saved?'':'Сохранение недоступно';$('#fallback').hidden=true
+ group('nav',sections,tab,i=>tab=i);$('h1').textContent=titles[tab];$('#intro').textContent=notes[tab]+(tab<2&&base?' R5.1 снята ранее с другим наполнением. Данные A, B и C одинаковы.':'')
+ group('#width',['360 px','390 px','430 px'],[360,390,430].indexOf(w),i=>w=[360,390,430][i])
+ group('#height',['Первый экран','Вся страница'],+full,i=>full=!!i)
+ $('#options').replaceChildren()
+ if(tab===2)group('#options',['Полный','Ограниченный','Минимальный'],scope,i=>scope=i)
+ if(tab===4){let select=document.createElement('select');select.setAttribute('aria-label','Состояние');Object.values(states).forEach((s,i)=>select.add(new Option(s,i)));select.selectedIndex=extra;select.onchange=()=>{extra=select.selectedIndex;draw()};$('#options').append(select)}
+ $('#before').hidden=tab>1;$('#before').textContent=base?'Скрыть R5.1':'Показать R5.1';$('#before').onclick=()=>{base=!base;draw()}
+ let strip=$('.strip');strip.replaceChildren();$('#jump').replaceChildren()
+ function card(k,title,letter){
+ let el=document.createElement('article');el.style.width=w+'px';strip.append(el)
+ let hd=document.createElement('div');hd.className='band';let name=document.createElement('strong');name.textContent=title;hd.append(name);el.append(hd)
+ let controls=document.createElement('div');controls.className='pair';hd.append(controls)
+ let url=files[k+w+(full?'-full':'')]||files[k+w],img=new Image();img.src=url;img.alt=title;img.width=w;el.append(img)
+ function show(live){let d=$('dialog');$('#media').replaceChildren();$('dialog strong').textContent=title+(live?' · Демо':' · 150%');let media=document.createElement(live?'iframe':'img');media.width=live?w:w*1.5;if(live){media.height=844;media.sandbox='allow-scripts';media.srcdoc=demo[k]}else media.src=url;$('#media').append(media);d.showModal();d.scrollTop=0}
+ img.onclick=()=>show(false);if(demo[k])button(controls,'Вёрстка',()=>show(true))
+ if(letter){let r=sections[tab],on=chosen[r]===letter;button(controls,on?'✓ Выбрано':'Выбрать',()=>{let x=strip.scrollLeft;chosen[r]=on?'':letter;try{localStorage.setItem('genezis.r52',JSON.stringify(chosen))}catch{saved=false}draw();strip.scrollLeft=x},on)}
+ if(tab<2)button($('#jump'),letter||'R5.1',()=>strip.scrollTo({left:el.offsetLeft-strip.firstElementChild.offsetLeft}))
+ }
+ if(tab<2){let role=tab?'user':'admin';if(base)card('old/'+role,'R5.1 · Исходная');labels.forEach((l,i)=>card(role+l[0],l,l[0]))}
+ else if(tab<4){let k=tab===3?'projects':['work','three','single'][scope];card('old/'+k,'До · R5.1');card('new/'+k,'После · R5.2')}
+ else{let k=Object.keys(states)[extra];card(k,states[k]);if(extra===0)card('empty',states.empty);if(extra>=2&&extra<=6)card(extra===5?'net':'negative',extra===5?states.net:states.negative)}
+ strip.scrollLeft=0
+}
+$('#copy').onclick=async()=>{let s='GENEZIS R5.2 — '+summary();try{await navigator.clipboard.writeText(s);$('#msg').textContent='Скопировано'}catch{let f=$('#fallback');f.hidden=false;f.value=s;f.select();$('#msg').textContent=document.execCommand('copy')?'Скопировано':'Нажмите Ctrl+C'}}
+draw()
+</script></html>

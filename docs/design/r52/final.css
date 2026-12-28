@@ -1,0 +1,43 @@
+.polish button:focus-visible,.polish summary:focus-visible{outline-offset:-3px}
+.polish button[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+.adm52 .adm52-link{height:44px;font-weight:500}
+.adm52 .adm52-metric small{line-height:1.17}
+.adm52-A .adm52-metric{gap:5px}
+.adm52-A .adm52-metric strong{white-space:nowrap}
+.adm52-A .adm52-metric small{max-width:90px}
+.adm52 .adm52-mini{width:54%}
+.adm52 .adm52-mini .trend52 text,.u-C .trend52 text{font-size:19px}
+.adm52 .adm52-mini .trend52 circle,.u-C .trend52 circle{r:3px}
+.adm52 .adm52-task button{color:var(--accent);font-size:13px}
+.adm52-B .adm52-main strong{color:var(--accent)}
+.adm52 .adm52-more{color:var(--accent)}
+.u-A .u-widget{display:grid;grid-template-columns:41% 1fr;align-items:center}
+.u-A .u-widget>:is(.u-head,.u-pending,.u-quiet){grid-column:1/-1}
+.u-A .u-chart text{font-size:18px}
+.u-A .u-metric{margin:0}
+.u-B .u-action{padding:6px 9px;gap:6px}
+.u-B .u-widget{background:radial-gradient(ellipse at 93% 0,#55387c65,transparent 66%),linear-gradient(145deg,#272439,#181a22)}
+.u-B .u-action i{color:#d1bbff}
+.u-B .u-chart{margin:4px 0 9px}
+.usr52 .u-events .u-link{min-height:52px}
+.usr52 .u-events i{width:26px}
+.usr52 .u-invite summary{font-weight:500}
+.usr52 .u-link{font-weight:500}
+.usr52 .u-link small{font-weight:400}
+.usr52 .u-grid .u-action{min-height:48px}
+.usr52 :is(.u-up,.u-down){font-weight:550}
+.usr52 .u-start{padding-block:32px}
+@media(prefers-reduced-motion:no-preference){details[open]>:not(summary),.adm52-help{animation:appear .15s ease-out}@keyframes appear{from{opacity:0;transform:translateY(-2px)}}}
+.polish{--r51-accent:var(--accent);--r51-muted:var(--muted);--r3-soft:var(--soft)}
+:is(.adm52 .adm52-mini,.u-A,.u-C) .trend52 text{font-size:12px;transform-box:fill-box;transform-origin:center;transform:scaleX(1.7)}
+.adm52 .adm52-mini .trend52 text{font-size:12px}
+.adm52-B .adm52-main small{max-width:125px;line-height:1.35}
+.u-C .u-events .u-link{padding-block:6px}
+.u-C .u-tasks{padding-top:8px!important}
+.u-C .u-tasks>.between{margin-bottom:4px!important}
+.usr52:is(.u-B,.u-C){gap:9px}
+.u-B .u-events .u-link{padding-block:6px}
+.u-C .u-actions h2{margin-bottom:4px}
+.u-C .u-tasks .u-link,.u-C .u-tasks .u-pending{padding-block:4px}
+.u-C .u-widget{padding-block:8px}
+.usr52 .u-events .u-link{min-height:50px}

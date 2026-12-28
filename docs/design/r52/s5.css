@@ -1,0 +1,64 @@
+.usr52{--u:var(--accent);padding-bottom:16px}
+.usr52 :is(h1,h2,p){margin:0}
+.usr52 :is(button,summary){min-height:44px;color:inherit;font:inherit;cursor:pointer}
+.usr52 button:focus-visible,.usr52 summary:focus-visible{outline:2px solid var(--u);outline-offset:2px}
+.usr52 svg{flex:none}
+.usr52 i{display:grid;place-items:center;color:var(--u);flex:none}
+.usr52 small{display:block;line-height:1.45}
+.usr52 .u-greet{margin-block:-4px}
+.usr52 :is(.u-greet,.u-head)>button{width:44px;display:grid;place-items:center;color:var(--u);margin-right:-8px;flex:none}
+.usr52 .u-widget{padding:12px}
+.usr52 .u-head{margin-top:-4px}
+.usr52 .u-head h2{overflow-wrap:anywhere}
+.usr52 .u-metric{margin:12px 0 4px}
+.usr52 .u-metric strong{font-size:30px;line-height:1.25;letter-spacing:-.8px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.usr52 .u-metric .row{flex-wrap:wrap;gap:4px 12px}
+.usr52 .u-metric span{font-size:12px;color:var(--muted)}
+.usr52 .u-metric .u-up{color:#78dfb1}
+.usr52 .u-metric .u-down{color:#ff998f}
+.usr52 .u-chart{height:84px;margin:8px 0 12px;min-width:0}
+.usr52 .u-chart svg{display:block;width:100%;height:100%}
+.usr52 :is(.u-pending,.u-link){width:100%;text-align:left;padding:8px 12px}
+.usr52 :is(.u-pending,.u-link)>span{flex:1;min-width:0}
+.usr52 :is(.u-pending,.u-link)>svg{width:16px;color:var(--muted)}
+.usr52 .u-pending{border-top:1px solid var(--line);padding:8px 0 0}
+.usr52 .u-pending b{color:var(--u);font-weight:600}
+.usr52 .u-link+.u-link{border-top:1px solid var(--line)}
+.usr52 .u-link small{margin-top:2px}
+.usr52 .u-quiet{border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+.usr52 .u-quiet>svg{color:var(--u)}
+.usr52 :is(.u-actions,.u-events){display:grid;gap:8px}
+.usr52 .u-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.usr52 .u-action{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 10px;min-height:56px;text-align:left;line-height:1.25;overflow-wrap:normal;word-break:normal;hyphens:none}
+.usr52 .u-action span{min-width:0}
+.usr52 .u-invite summary{justify-content:center;color:var(--u);list-style:none}
+.usr52 .u-invite summary::-webkit-details-marker{display:none}
+.usr52 .u-invite summary svg:last-child{width:16px}
+.usr52 .u-invite[open] summary svg:last-child{transform:rotate(90deg)}
+.usr52 .u-start{display:grid;justify-items:center;gap:12px;text-align:center;padding:24px 16px}
+.usr52 .u-start>svg{color:var(--u);max-width:100%}
+.usr52 .u-start p{color:var(--muted);line-height:1.5;max-width:30ch}
+.usr52 .u-create{justify-content:center;background:var(--u);color:#171221;border-radius:12px;width:100%;font-weight:600;margin-top:4px}
+.usr52.u-A .u-widget{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 0 8px}
+.usr52.u-A .u-grid{gap:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.usr52.u-A .u-action{border:0;border-radius:0;background:transparent}
+.usr52.u-A .u-action:nth-child(even){border-left:1px solid var(--line)}
+.usr52.u-A .u-action:nth-child(n+3){border-top:1px solid var(--line)}
+.usr52.u-B :is(.u-widget,.u-start){background:radial-gradient(ellipse at 95% 0%,color-mix(in srgb,var(--u) 19%,transparent),transparent 65%),var(--surface);border-color:color-mix(in srgb,var(--u) 25%,var(--line))}
+.usr52.u-B .u-metric strong{font-size:36px;color:var(--u)}
+.usr52.u-B .u-action i{width:28px;height:28px;border-radius:9px;background:var(--soft)}
+.usr52.u-B .u-pending{background:var(--soft);border:0;border-radius:10px;padding:8px}
+.usr52.u-C .u-tasks{padding:12px 12px 0}
+.usr52.u-C .u-tasks>.between{color:var(--u);margin-bottom:8px}
+.usr52.u-C .u-tasks :is(.u-link,.u-pending){padding:8px 0;border-top:1px solid var(--line)}
+.usr52.u-C .u-widget{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px;align-items:center}
+.usr52.u-C :is(.u-head,.u-quiet){grid-column:1/-1}
+.usr52.u-C .u-metric{margin:0}
+.usr52.u-C .u-metric strong{font-size:24px}
+.usr52.u-C .u-chart{margin:0}
+.usr52.u-C .u-action{min-height:48px}
+@media(max-width:350px){
+  .usr52 .u-action{padding:8px 6px;gap:5px;font-size:13px}
+  .usr52.u-B .u-action i{width:22px;height:24px}
+  .usr52.u-C .u-widget{grid-template-columns:1fr}
+}

@@ -1,0 +1,35 @@
+.polish :is(button,summary) {
+  cursor:pointer;
+  touch-action:manipulation;
+  transition:background-color .15s,color .15s,border-color .15s;
+}
+.polish summary {min-height:44px;box-sizing:border-box}
+.polish summary::marker {color:var(--r51-muted)}
+.polish details[open]>summary::marker {color:var(--r51-accent)}
+.polish button[aria-pressed=true] {
+  background:var(--r3-soft);
+  color:var(--r51-accent);
+}
+@media(hover:hover) {
+  .polish :is(button:enabled,summary):hover {
+    box-shadow:inset 0 0 0 999px #ffffff08;
+  }
+}
+.polish :is(button:enabled,summary):active {
+  box-shadow:inset 0 0 0 999px #0002;
+}
+.polish :is(button,summary):focus-visible {
+  outline:2px solid var(--r51-accent);
+  outline-offset:-2px;
+}
+.polish button:disabled {
+  cursor:not-allowed;
+  opacity:.55;
+  box-shadow:none;
+}
+@media(prefers-reduced-motion:reduce) {
+  .polish :is(button,summary,details) {
+    transition:none;
+    animation:none;
+  }
+}
