@@ -25,7 +25,7 @@ type Mode = "menu" | "user" | "admin";
 type View = { lite: boolean; start: Mode };
 export function useSpacePreferences(subject: string | null) {
   const key = "genezis.view.v3." + subject;
-  const [view, set] = useState<View>(() => {
+  function read(): View {
     try {
       const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
       return { lite: saved.lite === true, start:
@@ -33,7 +33,9 @@ export function useSpacePreferences(subject: string | null) {
     } catch {
       return { lite: false, start: "menu" };
     }
-  });
+  }
+  const [savedView, set] = useState(() => ({ key, view: read() }));
+  const view = savedView.key === key ? savedView.view : read();
   const [temporary, warn] = useState(false);
   const [notice, notify] = useState<{field:"lite" | "start"} | null>(null);
   useEffect(() => {
@@ -41,10 +43,15 @@ export function useSpacePreferences(subject: string | null) {
     const timer = window.setTimeout(() => notify(null), 2200);
     return () => window.clearTimeout(timer);
   }, [notice]);
+  useEffect(() => {
+    warn(false);
+    notify(null);
+  }, [key]);
   const update = (next: View) => {
+    if (!subject) return;
     if (next.lite === view.lite && next.start === view.start && !temporary) return;
     const field = next.lite !== view.lite ? "lite" : "start";
-    set(next);
+    set({key, view:next});
     try {
       localStorage.setItem(key, JSON.stringify(next));
       warn(false);

@@ -28,7 +28,9 @@ export function PersonalFactors({ ru }: { ru: boolean }) {
   const s = useSession();
   const home = useHome();
   const project = home.activeProject?.project_id;
-  if (!s.operatorUI || !s.authenticated || !s.subjectId || !project || home.isOffline ||
+  if (!s.bridgeInfo.isTelegram || s.runtimeEnvironment !== "pilot" ||
+      home.activeProject?.presentation_role !== "OWNER" || home.activeProject.state !== "ACTIVE" ||
+      !project?.startsWith("ft-project-") || !s.operatorUI || !s.authenticated || !s.subjectId || !project || home.isOffline ||
       home.lastError || home.viewState !== "READY" || home.homeContext?.subject_id !== s.subjectId ||
       home.homeContext.active_project_id !== project) return null;
   return <Panel key={JSON.stringify([s.sessionKey, s.subjectId, project])}
@@ -40,6 +42,7 @@ function Panel({ ru, subject, project_id }: { ru: boolean; subject: string; proj
   const t = (r: string, e: string) => ru ? r : e;
   const [rows, list] = useState<Row[]>();
   const [help, explain] = useState(false);
+  const [linked, setLinked] = useState(false);
   const [selected, selectTarget] = useState("");
   const [review, inspect] = useState<Review>();
   const [enrollment, enroll] = useState<Enrollment>();
@@ -71,9 +74,16 @@ function Panel({ ru, subject, project_id }: { ru: boolean; subject: string; proj
 
   function refresh() {
     void run(async signal => {
+      list(undefined);
+      setLinked(false);
       const factors = await activeFactors(project_id, signal);
       if (signal.aborted) return;
       selectTarget("");
+      if (factors.length) {
+        const device = await prepareDevice(subject, project_id).catch(() => null);
+        if (signal.aborted) return;
+        setLinked(!!device?.saved);
+      }
       list(factors);
     });
   }
@@ -215,7 +225,11 @@ function Panel({ ru, subject, project_id }: { ru: boolean; subject: string; proj
           "Only an additional factor can be enrolled here. An active factor is required.")}
       </p>}
 
-      {!!rows?.length && <form className="r4-form" autoComplete="off" onSubmit={submit}>
+      {!!rows?.length && !linked && <p className="r6-meta" role="status">{t(
+        "Для изменения факторов откройте проект на привязанном устройстве в том же браузере.",
+        "To change factors, open the project in the same browser on your linked device."
+      )}</p>}
+      {!!rows?.length && linked && <form className="r4-form" autoComplete="off" onSubmit={submit}>
       <fieldset className="stack-sm" disabled={busy}>
         {enrollment ? <>
           <legend>{t("Новый фактор", "New factor")}</legend>
@@ -272,11 +286,13 @@ function Panel({ ru, subject, project_id }: { ru: boolean; subject: string; proj
           {t("Фактор помогает подтвердить, что важное действие выполняете именно вы.",
             "A verification factor helps confirm that you are the person authorizing a sensitive action.")}
         </p>
+        {linked && !!rows?.length && <>
         <strong>{t("Как подключить", "How to add a factor")}</strong>
         <p style={{margin:0}}>
           {t("Обновите список. Выберите «Подключить фактор» и действующий фактор. Подтвердите действие на привязанном устройстве, затем задайте новый тестовый секрет.",
             "Refresh the list. Choose Add factor and an active factor. Confirm on your linked device, then set a new test credential.")}
         </p>
+        </>}
         <strong>{t("Если доступ утрачен", "If you lose access")}</strong>
         <p style={{margin:0}}>
           {t("Первичная настройка и восстановление здесь недоступны. Если у вас есть доступ к поддержке проекта, запросите инструкции. Не сообщайте секреты.",

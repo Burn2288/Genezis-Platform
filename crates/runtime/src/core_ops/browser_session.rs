@@ -284,7 +284,7 @@ pub fn is_dev25_contract(child_id: &str) -> bool {
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
     if is_ft_export(child_id) || super::portal::profile_handle::deletion::handles(child_id) { return true; }
     #[cfg(feature = "ft-provisioning")]
-    if matches!(child_id, "FT.platform.admin.v1" | "FT.projects.v1" | "FT.commands.v1" | "FT.connection.v1") { return true; }
+    if matches!(child_id, "FT.session.idle.v1" | "FT.platform.admin.v1" | "FT.projects.v1" | "FT.commands.v1" | "FT.connection.v1") { return true; }
     if onboarding::is_dev27_onboarding_contract(child_id)
         || entry::is_dev29_entry_contract(child_id)
         || access_queue::is_dev30_access_contract(child_id)
@@ -341,6 +341,8 @@ pub fn is_dev25_contract(child_id: &str) -> bool {
 }
 
 fn is_browser_cookie_mutation(child_id: &str) -> bool {
+    #[cfg(feature = "ft-provisioning")]
+    if child_id == "FT.session.idle.v1" { return true; }
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
     if transfer::handles(child_id) { return true; }
     if onboarding::is_dev27_mutation_contract(child_id)
@@ -1659,6 +1661,8 @@ struct SessionReadRequest {
 #[serde(deny_unknown_fields)]
 struct SessionIdInput {
     session_id: String,
+    #[serde(default)]
+    idle: Option<IdleCommand>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1807,8 +1811,23 @@ struct BrowserAssuranceStore {
     complete_idem: BTreeMap<String, StoredHandoffIdem>,
 }
 
+#[derive(Clone, Debug, Deserialize)]
+#[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
+enum IdleCommand {
+    Status {},
+    Activity {},
+    Set { minutes: i64 },
+}
+
+fn idle_allowed(minutes: i64, cap: i64) -> bool {
+    matches!(minutes, 5 | 10 | 15 | 20 | 30 | 60) && minutes * 60 <= cap
+}
+
 #[derive(Clone, Debug)]
 struct AuthenticatedBrowserSession {
+    idle_seconds: i64,
+    idle_remaining_ms: i64,
+    last_activity_secs: i64,
     session_id: String,
     subject_id: String,
     audience_bot_id: String,
@@ -2868,7 +2887,31 @@ impl BrowserSessionService {
             owner_bootstrap_required = current.claimed_owner().is_none()
                 && telegram_user_id == Some(current.configured_owner());
         }
+        // The personal limit only shortens the authority-class deadline.
+        // Lock the session first and sample the database clock after lock waits.
+        let sid = session_id.clone();
+        let (idle_seconds, idle_remaining_ms, last_activity_secs): (i64, i64, i64) =
+            uow.mfa_kernel().run(move |conn| Box::pin(async move {
+                sqlx::query_as(
+                    "SELECT cap, floor(extract(epoch FROM
+                      (last_activity_at + cap * interval '1 second' - clock_timestamp())) * 1000)::bigint,
+                      floor(extract(epoch FROM last_activity_at))::bigint
+                     FROM (SELECT s.last_activity_at, CASE WHEN
+                       extract(epoch FROM s.last_activity_at) * 1000000 <=
+                       COALESCE((m.payload->'idle_floor_us'->>s.subject_id)::bigint, 0)
+                       THEN 0 ELSE LEAST(s.inactivity_seconds,
+                       COALESCE((m.payload->'idle_minutes'->>s.subject_id)::bigint, 15) * 60) END AS cap
+                       FROM dev10_identity.session s LEFT JOIN dev11_mfa.state m
+                       ON m.id='isolated-functional' WHERE s.id=$1) bounds"
+                ).bind(sid).fetch_one(conn).await
+            })).await.map_err(|_| BrowserSessionError::Unavailable("IDLE_LOOKUP_FAILED"))?;
+        if idle_remaining_ms <= 0 {
+            return Err(BrowserSessionError::SessionExpired("SESSION_EXPIRED"));
+        }
         let mut authenticated = AuthenticatedBrowserSession {
+            idle_seconds,
+            idle_remaining_ms,
+            last_activity_secs,
             session_id,
             subject_id,
             audience_bot_id,
@@ -3312,7 +3355,9 @@ impl BrowserSessionService {
                     .await
             }
             "CR-02.session.read.v1" => self.handle_session_read(&req_val, meta, &corr).await,
-            "CR-02.session.refresh.v1" => self.handle_session_refresh(&req_val, meta, &corr).await,
+            #[cfg(feature = "ft-provisioning")]
+            "FT.session.idle.v1" => self.handle_session_refresh(&req_val, meta, &corr, true).await,
+            "CR-02.session.refresh.v1" => self.handle_session_refresh(&req_val, meta, &corr, false).await,
             "CR-02.session.revoke.v1" => self.handle_session_revoke(&req_val, meta, &corr).await,
             "CR-14.assurance.browser.start.v1" => {
                 self.handle_browser_assurance_start(&req_val, meta, &corr)
@@ -3769,10 +3814,12 @@ impl BrowserSessionService {
         req_val: &Value,
         meta: &BrowserRequestMeta,
         corr: &str,
+        idle_request: bool,
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let req: SessionMutateRequest = serde_json::from_value(req_val.clone())
             .map_err(|_| BrowserSessionError::InvalidRequest("INVALID_REFRESH_REQUEST"))?;
-        if !is_valid_opaque_id(&req.request_id)
+        if idle_request != req.input.idle.is_some()
+            || !is_valid_opaque_id(&req.request_id)
             || !is_valid_opaque_id(&req.idempotency_key)
             || !is_valid_opaque_id(&req.input.session_id)
             || req.expected_version < 1
@@ -3809,6 +3856,67 @@ impl BrowserSessionService {
         if session.telegram_user_id.is_some() && req.scope.kind != session.scope_kind {
             let _ = uow.rollback().await;
             return Err(BrowserSessionError::Forbidden("SESSION_SCOPE_MISMATCH"));
+        }
+
+        // CSRF-protected session subcommands never rotate credentials.
+        if let Some(command) = req.input.idle {
+            if req.expected_version as i64 != session.version {
+                return Err(BrowserSessionError::VersionConflict("SESSION_VERSION_CONFLICT"));
+            }
+            if session.purpose == "BOOTSTRAP_RESTRICTED" {
+                return Err(BrowserSessionError::Forbidden("BOOTSTRAP_SESSION_RESTRICTED"));
+            }
+            let mut seconds = session.idle_seconds;
+            let mut remaining = session.idle_remaining_ms;
+            if matches!(command, IdleCommand::Status {}) {
+                let _ = uow.rollback().await;
+            } else {
+                let mut locked = mfa_store::lock_op(&mut uow).await
+                    .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+                if let IdleCommand::Set { minutes } = command {
+                    if !idle_allowed(minutes, session.inactivity_seconds) {
+                        return Err(BrowserSessionError::InvalidRequest("INVALID_IDLE_MINUTES"));
+                    }
+                    let old = locked.state.idle_minutes.get(&session.subject_id).copied().unwrap_or(15);
+                    if minutes > old {
+                        // Raising the preference cannot revive already idle sessions on other devices.
+                        let floor = uow.mfa_kernel().run(move |conn| Box::pin(async move {
+                            sqlx::query_scalar::<_, i64>("SELECT (extract(epoch FROM clock_timestamp())
+                                * 1000000)::bigint - $1::bigint * 60000000")
+                                .bind(old).fetch_one(conn).await
+                        })).await.map_err(|_| BrowserSessionError::Unavailable("IDLE_CLOCK_FAILED"))?;
+                        let cutoff = locked.state.idle_floor_us.entry(session.subject_id.clone()).or_default();
+                        *cutoff = (*cutoff).max(floor);
+                    }
+                    locked.state.idle_minutes.insert(session.subject_id.clone(), minutes);
+                    seconds = minutes * 60;
+                }
+                let sid = session.session_id.clone();
+                let previous = session.idle_seconds;
+                let changed = uow.mfa_kernel().run(move |conn| Box::pin(async move {
+                    sqlx::query("UPDATE dev10_identity.session
+                      SET last_activity_at=greatest(last_activity_at,clock_timestamp()), updated_at=clock_timestamp()
+                      WHERE id=$1 AND state='ACTIVE' AND expires_at>clock_timestamp()
+                      AND hard_expires_at>clock_timestamp()
+                      AND last_activity_at + $2::bigint * interval '1 second'>clock_timestamp()")
+                      .bind(sid).bind(previous).execute(conn).await.map(|r| r.rows_affected())
+                })).await.map_err(|_| BrowserSessionError::Unavailable("IDLE_UPDATE_FAILED"))?;
+                if changed != 1 {
+                    return Err(BrowserSessionError::SessionExpired("SESSION_EXPIRED"));
+                }
+                let (completion, _) = mfa_store::write_op(&mut uow, locked,
+                    "dev25.session.idle.v1", fresh_id("dev25-idle")?, &session.session_id)
+                    .await.map_err(|_| BrowserSessionError::Unavailable("MFA_WRITE_FAILED"))?;
+                uow.commit_mfa(completion).await
+                    .map_err(|_| BrowserSessionError::Unavailable("IDLE_COMMIT_FAILED"))?;
+                remaining = seconds * 1000;
+            }
+            return Ok(BrowserHttpOutcome::ok(json!({
+                "request_id":req.request_id, "correlation_id":corr,
+                "result":{"session_id":session.session_id, "minutes":seconds / 60,
+                  "max_minutes":session.inactivity_seconds.min(3600) / 60,
+                  "remaining_ms":remaining.min((session.hard_expires_at_secs - now_secs) * 1000)}
+            })));
         }
 
         let key_digest = sha256_hex(RECEIPT_KEY_DOMAIN, req.idempotency_key.as_bytes());
@@ -3899,7 +4007,7 @@ impl BrowserSessionService {
             let until = crate::identity::session::access_deadline(
                 at,
                 row.hard_expires_at,
-                at,
+                row.last_activity_at,
                 row.inactivity_seconds,
             )
             .map_err(|_| BrowserSessionError::SessionExpired("SESSION_EXPIRED"))?;
@@ -3923,7 +4031,7 @@ impl BrowserSessionService {
         } else {
             let until = (now_secs + SESSION_ACCESS_TTL_SECS)
                 .min(session.hard_expires_at_secs)
-                .min(now_secs + session.inactivity_seconds);
+                .min(session.last_activity_secs + session.inactivity_seconds);
             (format_utc_rfc3339(now_secs), format_utc_rfc3339(until))
         };
 
@@ -3976,7 +4084,7 @@ impl BrowserSessionService {
                     let updated = sqlx::query(
                         "UPDATE dev10_identity.session \
                          SET version = $1, updated_at = $2::text::timestamptz, \
-                             last_activity_at = $2::text::timestamptz, expires_at = $3::text::timestamptz, \
+                             expires_at = $3::text::timestamptz, \
                              refresh_generation = $4, access_token_hash = $5, refresh_token_hash = $6 \
                          WHERE id = $7 AND version = $8 AND state = 'ACTIVE'
                            AND refresh_generation = $9 AND access_token_hash = $10
@@ -4130,7 +4238,7 @@ impl BrowserSessionService {
     ) -> Result<BrowserHttpOutcome, BrowserSessionError> {
         let req: SessionMutateRequest = serde_json::from_value(req_val.clone())
             .map_err(|_| BrowserSessionError::InvalidRequest("INVALID_REVOKE_REQUEST"))?;
-        if !is_valid_opaque_id(&req.request_id)
+        if req.input.idle.is_some() || !is_valid_opaque_id(&req.request_id)
             || !is_valid_opaque_id(&req.idempotency_key)
             || !is_valid_opaque_id(&req.input.session_id)
             || req.expected_version < 1
@@ -10151,4 +10259,24 @@ impl BrowserSessionService {
             },
         }))
     }
+}
+
+#[test]
+fn r83_idle_limits_and_wire() {
+    #[cfg(feature = "ft-provisioning")]
+    {
+        assert!(is_dev25_contract("FT.session.idle.v1"));
+        assert!(is_browser_cookie_mutation("FT.session.idle.v1"));
+    }
+    for minutes in [5, 10, 15, 20, 30, 60] {
+        assert_eq!(idle_allowed(minutes, 900), minutes <= 15);
+        assert!(idle_allowed(minutes, 86400));
+    }
+    for minutes in [-1, 0, 4, 16, 61, i64::MAX] {
+        assert!(!idle_allowed(minutes, 86400));
+    }
+    let input = |value| serde_json::from_value::<SessionIdInput>(value);
+    assert!(input(json!({"session_id":"x"})).unwrap().idle.is_none());
+    assert!(input(json!({"session_id":"x","idle":{"action":"set","minutes":5}})).is_ok());
+    assert!(input(json!({"session_id":"x","idle":{"action":"activity","time":1}})).is_err());
 }

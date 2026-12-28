@@ -265,7 +265,10 @@ export interface FirstOwnerInput {
   approvalId?: string;
 }
 
+import { useIdle } from "./useIdle";
+
 export interface SessionContextValue {
+  readonly idle: ReturnType<typeof useIdle>;
   readonly operatorUI: boolean;
   readonly sessionOwner: boolean;
   readonly runtimeEnvironment: string | null;
@@ -1266,8 +1269,11 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
   }, [operatorUI, authenticated, bridgeInfo.isTelegram, sessionId, sessionVersion,
       expiresAt, loading, ownerBootstrapRequired, nativeBootstrapSession, handleUnauthenticated]);
 
-  // A real interaction in the last two minutes can renew an unexpired
-  // Telegram session. Never keep an unattended window alive on a timer.
+  const idle = useIdle(operatorUI && authenticated && !ownerBootstrapRequired &&
+    !nativeBootstrapSession ? sessionId : null, sessionVersion, handleUnauthenticated);
+
+  // Rotate access only within the independently acknowledged idle window.
+  // Normal refresh never writes a human activity timestamp.
   const attemptedRefresh = useRef<string | null>(null);
   useEffect(() => {
     if (!operatorUI || !authenticated || !bridgeInfo.isTelegram || !sessionId ||
@@ -1289,14 +1295,21 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
           timer !== undefined || deadline - Date.now() > 120000) return;
       timer = window.setTimeout(tryRefresh, 450);
     };
-    const events = ["input", "keydown", "pointerdown", "wheel"];
+    const renewWithinIdle = () => {
+      if (idle.until.current > deadline + 1500 && timer === undefined) tryRefresh();
+    };
+    const renewal = window.setTimeout(renewWithinIdle, Math.max(0, deadline - Date.now() - 60000));
+    document.addEventListener("visibilitychange", renewWithinIdle);
+    const events = ["input", "keydown", "pointerdown", "wheel", "touchmove"];
     for (const name of events) document.addEventListener(name, activity, true);
     return () => {
       window.clearTimeout(timer);
+      window.clearTimeout(renewal);
+      document.removeEventListener("visibilitychange", renewWithinIdle);
       for (const name of events) document.removeEventListener(name, activity, true);
     };
   }, [operatorUI, authenticated, bridgeInfo.isTelegram, sessionId, sessionVersion,
-      expiresAt, loading, ownerBootstrapRequired, nativeBootstrapSession, refreshSession]);
+      expiresAt, loading, ownerBootstrapRequired, nativeBootstrapSession, refreshSession, idle]);
 
   const revokeSession = useCallback(async (): Promise<void> => {
     setLoading(true);
@@ -1337,7 +1350,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
 
   const value: SessionContextValue = useMemo(
     () => ({
-      operatorUI, sessionOwner,
+      idle, operatorUI, sessionOwner,
       runtimeEnvironment,
       providerBootstrap,
       providerClientState,
@@ -1398,7 +1411,7 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
       handleUnauthenticated,
     }),
     [
-      operatorUI, sessionOwner,
+      idle, operatorUI, sessionOwner,
       runtimeEnvironment,
       providerBootstrap,
       providerClientState,

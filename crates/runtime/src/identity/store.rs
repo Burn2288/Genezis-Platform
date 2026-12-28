@@ -3327,15 +3327,16 @@ impl IdentityUnitOfWork {
         let sid = id.to_owned();
         let version = physical_counter(&child.version)?;
         let at = activity.value().to_rfc3339();
+        let last = parent.record().last_activity_at.max(child.last_activity_at).to_rfc3339();
         let until = deadline.to_rfc3339();
         let changed = self.kernel.run(move |conn| Box::pin(async move {
             sqlx::query("UPDATE dev10_identity.session
                 SET version=version+1, updated_at=$3::text::timestamptz,
-                    last_activity_at=$3::text::timestamptz, expires_at=$4::text::timestamptz
+                    last_activity_at=$5::text::timestamptz, expires_at=$4::text::timestamptz
                 WHERE id=$1 AND version=$2 AND state='ACTIVE' AND purpose='STANDARD'
                   AND date_trunc('second',expires_at)>clock_timestamp() AND hard_expires_at >= $4::text::timestamptz
                   AND last_activity_at + inactivity_seconds * interval '1 second' > clock_timestamp()")
-                .bind(sid).bind(version).bind(at).bind(until).execute(conn).await
+                .bind(sid).bind(version).bind(at).bind(until).bind(last).execute(conn).await
                 .map(|result| result.rows_affected())
         })).await?;
         if changed != 1 {
@@ -3393,14 +3394,14 @@ fn ft_child_deadline(
     let limit = access_deadline(
         activity,
         parent.hard_expires_at,
-        activity,
+        parent.last_activity_at,
         parent.inactivity_seconds,
     )
     .ok()?;
     let next = access_deadline(
         activity,
         child.hard_expires_at,
-        activity,
+        child.last_activity_at.max(parent.last_activity_at),
         child.inactivity_seconds,
     )
     .ok()?
@@ -4044,6 +4045,10 @@ mod ft_refresh_tests {
     fn ft_refresh_bounded_and_live_only() {
         let (mut p, mut c) = pair();
         let at = p.created_at + Duration::seconds(720);
+        // A rotation alone cannot prolong an unattended project session.
+        assert_eq!(ft_child_deadline(&p, &c, at, at), None);
+        p.last_activity_at = at;
+        p.updated_at = at;
         assert_eq!(
             ft_child_deadline(&p, &c, at, at),
             Some(at + Duration::seconds(900))
