@@ -813,6 +813,13 @@ export function ProtectionView(props: ProtectionViewProps) {
               </div>
             )}
 
+            <div className="r6-actions s5-jump">
+              {["anti-spam-profanity-panel", "anti-flood-panel", "newcomer-raid-panel"].map((id, i) =>
+                <button key={id} type="button" className="btn" onClick={e => {
+                  const target = e.currentTarget.closest(".protection-workspace")?.querySelector<HTMLElement>('[data-testid="'+id+'"] h2');
+                  if (target) { target.tabIndex = -1; target.focus(); target.scrollIntoView({block:"start"}); }
+                }}>{(locale === "ru" ? ["Спам", "Флуд", "Новички"] : ["Spam", "Flood", "Newcomers"])[i]}</button>)}
+            </div>
             <div
               className="protection-grid"
               style={{

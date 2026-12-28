@@ -86,7 +86,7 @@ export function CommunityAnalytics({ tenantId, communityId, name, en, onBack }: 
       <dd style={{ margin: 0, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{value}</dd>
     </div>
   );
-  return <section className="at-box" style={{ overflowWrap: "anywhere", gridTemplateColumns: "minmax(0, 1fr)" }}>
+  return <section className="at-box s5-analytics" style={{ overflowWrap: "anywhere", gridTemplateColumns: "minmax(0, 1fr)" }}>
     <h1 data-route-heading="true" tabIndex={-1} style={{ margin: 0 }}>{t("Заявки и источники", "Applications and sources")}</h1>
     <strong>{name}</strong>
     <div className="stack-xs">
@@ -121,6 +121,10 @@ export function CommunityAnalytics({ tenantId, communityId, name, en, onBack }: 
           {metric(t("Начали оформление", "Started"), count(data.eligible_count))}
           {metric(t("Заполненные анкеты", "Completed forms"), count(data.answered_count))}
           {metric(t("Доля завершивших", "Completion rate"), formatRatioPercent(data.answered_count, data.eligible_count) ?? missing)}
+          {Number.isSafeInteger(data.answered_count) && Number.isSafeInteger(data.eligible_count) &&
+            data.eligible_count > 0 && data.answered_count >= 0 && data.answered_count <= data.eligible_count &&
+            <div><dt className="sr-only">{t("Доля завершивших", "Completion rate")}</dt>
+              <dd style={{margin:0,width:"100%"}}><progress aria-label={t("Доля завершивших", "Completion rate")} value={data.answered_count} max={data.eligible_count} /></dd></div>}
           {metric(t("Одобрено", "Approved"), entries?.approved === null ? hidden : count(entries?.approved))}
           {metric(t("Отклонено", "Declined"), entries?.declined === null ? hidden : count(entries?.declined))}
         </dl>

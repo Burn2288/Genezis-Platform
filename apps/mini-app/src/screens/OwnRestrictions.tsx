@@ -44,9 +44,9 @@ export function OwnRestrictions(props: Props) {
   const date = (n: number) => new Date(n * 1000).toLocaleString(locale, {
     dateStyle: "medium", timeStyle: "short",
   });
-  return <details className="card" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+  return <details className="card s5-own" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
     <summary style={{ cursor: "pointer", paddingBlock: 12 }}>
-      {ru ? "Мои ограничения" : "My restrictions"}
+      {ru ? "Мои ограничения" : "My restrictions"}{matches(snapshot, props) && " · " + snapshot.items.length}
     </summary>
     {!matches(snapshot, props) ? <p role="status">
       {ru ? "Не удалось проверить ограничения. Обновите страницу сообщества." :

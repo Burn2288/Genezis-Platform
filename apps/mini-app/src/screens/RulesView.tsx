@@ -1154,7 +1154,9 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
           onClick={() => move(step === 0 || step === 4 && activeRule ? -1 : step - 1)}>
           {step === 0 || step === 4 && activeRule ? (ru ? "← К правилам" : "← Rules") : (ru ? "← Назад" : "← Back")}
         </button>
-        <h2>{stages[step]} · {step + 1}/5</h2>
+        <h2>{stages[step]} · {step + 1}/{stages.length}</h2>
+        <progress aria-label={stages[step]} max={stages.length} value={step + 1} />
+        <small>{ru ? "Событие → Условия → Действие → Результат" : "Event → Conditions → Action → Result"}</small>
         <div className="r4-tabs row-wrap">
           {stages.map((title, index) => <button className="btn btn-secondary" type="button" key={title}
             data-testid={"rule-step-" + index} disabled={mutating} aria-pressed={step === index}
@@ -1300,11 +1302,12 @@ function RuleWorkspace(props: RulesViewProps & { localOnly: boolean; executor?: 
                   data-testid="group-rule-row" disabled={mutating} aria-pressed={selectedRuleId === rule.rule_id}
                   style={{ textAlign: "start", whiteSpace: "normal", overflowWrap: "anywhere" }}
                   onClick={() => openRule(rule.rule_id)}>
-                  {ruleName(rule.rule_id, index)} · v{rule.current_version} · {formatRuleStateLabel(rule.latest_state, copy)}
+                  <strong>{ruleName(rule.rule_id, index)}</strong>
+                  <span>{formatRuleStateLabel(rule.latest_state, copy)} · v{rule.current_version}</span>
                   {" · "}{current?.spec.trigger === "MESSAGE" ? (locale === "ru" ? "Сообщение" : "Message")
                     : current?.spec.trigger === "JOIN_OBSERVED" ? (locale === "ru" ? "Вступление" : "Join")
                     : current?.spec.trigger === "MODERATION_FACT" ? (locale === "ru" ? "Модерация" : "Moderation")
-                    : current?.spec.trigger} · {locale === "ru" ? "Приоритет" : "Priority"} {current?.spec.priority ?? 0}
+                    : current?.spec.trigger} · {locale === "ru" ? "Приоритет" : "Priority"} {current?.spec.priority ?? "—"}
                   {rule.published_version != null && (locale === "ru" ? " · Опубликована v" : " · Published v") + rule.published_version}
                 </button>;
               })}

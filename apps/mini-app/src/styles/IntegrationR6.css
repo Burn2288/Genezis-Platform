@@ -65,3 +65,53 @@ html:has(.atlas > nav) {scroll-padding-bottom:calc(94px + env(safe-area-inset-bo
   .atlas[data-mode] main details[open] > :not(summary){animation:r6-detail-in .14s ease-out}
   @keyframes r6-detail-in{from{opacity:.35;translate:0 -2px}}
 }
+/* Dashboard overrides for the R5.1 alternating statistic grid. */
+.atlas .s2-admin .r51.admin51-home :is(.s6-hero,.s6-counters) .s2-stat {
+  display:flex;align-items:flex-start;justify-content:center;gap:3px;
+  min-height:48px;height:auto;min-width:0;flex-direction:column;padding:0;
+  border:0;border-radius:0;background:none;text-align:left;
+}
+.atlas .s2-admin .r51.admin51-home .s6-hero .s2-stat strong {
+  font-size:32px;line-height:1.1;color:var(--r6-accent);font-weight:600;
+}
+.atlas .s2-admin .r51.admin51-home .s6-counters .s2-stat {
+  flex-direction:column-reverse;justify-content:flex-end;
+}
+.atlas .s2-admin .r51.admin51-home .s6-counters .s2-stat+.s2-stat {
+  border-inline-start:1px solid var(--r6-line);padding-left:9px;
+}
+.atlas .s2-admin .r51.admin51-home .s6-counters .s2-stat strong {font-size:19px;line-height:1.2}
+.atlas .s2-admin .r51.admin51-home :is(.s6-counters,.s6-hero) .s2-stat small {
+  line-height:1.25;font-size:12px;text-wrap:balance;
+}
+.atlas .s2-admin .r51.admin51-home .s2-overview {background:linear-gradient(125deg,#24363e,#191d25 80%);gap:8px}
+.atlas .s5-home .r5-summary {background:radial-gradient(ellipse at 95% 0%,#50397080,transparent 70%),#1b1c26}
+.atlas .s5-home:has([data-attention=queue]) .r5-quick [data-shortcut=log]{display:none}
+.atlas .s5-home:has([data-attention=queue]) .r5-quick button:nth-last-child(2):nth-child(odd){grid-column:1/-1}
+.atlas .s5-home:has([data-attention=queue]) .r5-quick button:last-child:nth-child(even){grid-column:1/-1}
+.atlas .s5-home .r5-quick button:not([hidden]) {min-height:48px}
+.atlas .s5-home .r5-signal small {margin-inline-start:4px}
+.atlas .s5-home .r5-events .r51-row {min-height:50px;padding-block:6px}
+.atlas .s5-home .r5-invite {margin-block:0}
+.atlas .r51.s5-home {padding-bottom:0}
+.atlas .s2-admin .r51.admin51-home .s2-stat small {flex:0 0 auto}
+.atlas .s2-admin .r51.admin51-home .s6-hero .s2-stat small{max-width:100%}
+.atlas .s2-admin .r51.admin51-home .s6-counters .s2-stat {flex-wrap:nowrap}
+.app-shell {
+  color-scheme:dark;
+  --bg-canvas:#0c0d12;--bg-surface:#171921;--bg-subtle:#21232d;
+  --ink-primary:#f5f6fb;--ink-secondary:#c0c3d0;
+  --accent-primary:#c9adff;--accent-primary-hover:#ddc6ff;--accent-ink:#151122;
+  --accent-soft:#2a233e;--border-hairline:#32343f;--border-subtle:#373945;
+  --border-strong:#555766;--focus-ring:#c9adff;--surface-elevated:#1a1c25;
+  --r6-surface:#171921;--r6-accent:#c9adff;--r6-muted:#c0c3d0;--r6-line:#363845;--r6-soft:#2a233e;
+  background:var(--bg-canvas);color:var(--ink-primary);font-size:14px;
+}
+.app-shell :is(.card,fieldset,.app-header) {background:var(--bg-surface);box-shadow:none;color:var(--ink-primary)}
+.app-shell .card {padding:12px;border-radius:14px;border:1px solid var(--r6-line)}
+.app-shell h1 {font-size:18px}
+.app-shell :is(h2,h3){font-size:16px}
+.app-shell :is(input,select,textarea){background:#101218;color:#f8f8ff;border:1px solid #454651;min-height:44px;border-radius:10px}
+.app-shell .btn-primary{background:var(--r6-accent);color:#151122}
+.app-shell .btn-secondary{color:var(--ink-primary);background:#272833}
+.app-shell :is(.app-brand-title,a){color:var(--r6-accent)}

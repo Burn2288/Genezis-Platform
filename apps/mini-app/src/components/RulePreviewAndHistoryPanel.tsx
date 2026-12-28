@@ -820,13 +820,17 @@ function RuleMatches({ rule, ru, onCorrect }: { rule: RuleDetailWire; ru: boolea
     <small>{ru ? "До 50 последних совпадений по событиям провайдера. Предпросмотры сюда не входят. Планирование действия не подтверждает его выполнение."
       : "Up to 50 recent matches on provider events. Previews are excluded. A planned action does not confirm execution."}</small>
     {!available ? <p role="status">{ru ? "История срабатываний недоступна." : "Match history unavailable."}</p> : <>
-      {published.length > 0 && <label className="field-group stack-xs">
+      {published.length > 0 && <details>
+        <summary>{ru ? "Фильтры" : "Filters"} · {version ? 1 : 0}</summary>
+        <label className="field-group stack-xs">
         {ru ? "Опубликованные версии" : "Published versions"}
         <select className="select" value={version} data-testid="match-version" onChange={e => choose(e.target.value)}>
           <option value="">{ru ? "Все версии" : "All versions"}</option>
           {published.map(v => <option key={v.version} value={v.version}>v{v.version}</option>)}
         </select>
-      </label>}
+        </label>
+        {version && <button className="btn" type="button" onClick={() => choose("")}>{ru ? "Сбросить" : "Clear"}</button>}
+      </details>}
       {!rows.length ? <p>{ru ? "В доступной истории нет совпадений для выбранных версий."
         : "No matches for these versions in the available history."}</p> :
         <ol className="stack-xs">

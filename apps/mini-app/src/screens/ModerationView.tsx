@@ -1117,7 +1117,8 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
           type="button" disabled={locked} aria-pressed={selected === item.signal_id} data-testid="violation-row"
           style={{ whiteSpace: "normal", textAlign: "start", overflowWrap: "anywhere" }}
           onClick={() => { inspect(true); if (selected !== item.signal_id) { resetForm(); select(item.signal_id); choose(""); } }}>
-          {formatEvidenceBasisLabel(item.evidence_basis, copy)} · {item.subject_id} · {localTime(item.observed_at)}
+          <strong>{formatEvidenceBasisLabel(item.evidence_basis, copy)}</strong>
+          <small>{ru ? "Участник" : "Member"} · {item.subject_id} · <time dateTime={item.observed_at}>{localTime(item.observed_at)}</time></small>
         </button>)}
         </>}
         {detail && card && <article className="r4-card stack-sm" data-testid="violation-card">

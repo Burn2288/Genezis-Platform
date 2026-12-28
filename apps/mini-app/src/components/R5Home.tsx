@@ -11,6 +11,7 @@ import { R3Icon, R3Title } from "./R3";
 import { HomeCounts } from "./HomeCounts";
 import { SafeDialog } from "./SafeDialog";
 import "./R5Home.css";
+import "../S5R6.css";
 
 export type R5HomeProps = {
   workspace: Workspace;
@@ -99,13 +100,12 @@ function Signals({ tenant, community, subject, support, queue }: Scope & {
     return () => ctrl.abort();
   }, [tenant, community, subject, team, access]);
   function row(click: (() => void) | undefined, n: number | null | undefined, isQueue: boolean) {
-    if (!click) return null;
-    const label = n == null ? isQueue ? t("Заявки", "Requests") : t("Обращения", "Tickets")
-      : isQueue ? counted(n, ["заявка", "заявки", "заявок"], "request", t)
+    if (!click || n == null || n <= 0) return null;
+    const label = isQueue ? counted(n, ["заявка", "заявки", "заявок"], "request", t)
       : counted(n, ["новое обращение", "новых обращения", "новых обращений"], "new ticket", t);
-    return <button type="button" className="r5-signal" onClick={click}>
-      <span>{n != null && <b>{n} </b>}{label}
-        {isQueue && n != null && <small>{t("На рассмотрении", "Pending")}</small>}
+    return <button type="button" className="r5-signal" data-attention={isQueue ? "queue" : "support"} onClick={click}>
+      <span><b>{n} </b>{label}
+        {isQueue && <small>{t("на рассмотрении", "pending")}</small>}
       </span><R3Icon name="go" size={16} />
     </button>;
   }
@@ -174,17 +174,17 @@ export function R5Home({ workspace, actions, displayName, children }: R5HomeProp
   const quick: [string, string, (() => void) | undefined][] = [
     ["bolt", t("Команды и правила", "Commands & rules"), actions.rules],
     ["graph", t("Аналитика", "Analytics"), actions.analytics],
-    ["chat", t("Обращения", "Tickets"), support ? undefined : actions.support],
-    ["log", t("Заявки", "Requests"), queue ? undefined : actions.queue],
-    ["shield", t("Модерация", "Moderation"), actions.moderation],
-    ["shield", t("Контроль доступа", "Access control"), actions.moderation ? undefined : actions.entryControl],
+    ["chat", t("Обращения", "Tickets"), actions.support],
+    ["shield", t("Контроль доступа", "Access control"), actions.entryControl],
+    ["log", t("Заявки", "Requests"), actions.queue],
+    ["team", t("Модерация", "Moderation"), actions.moderation],
   ];
   const events = project?.recent_events;
   const hour = new Date().getHours();
   const hello = hour < 5 ? t("Здравствуйте", "Hello") : hour < 12 ? t("Доброе утро", "Good morning") :
     hour < 18 ? t("Добрый день", "Good afternoon") : t("Добрый вечер", "Good evening");
   const name = displayName?.trim();
-  return <section className="r51 r5-home">
+  return <section className="r51 r5-home s5-home">
     <R3Title title={hello + (name ? ", " + name : "") + "!"} help={source ? t(
       "В настройках сводки можно выбрать сообщество и показатели. Быстрые действия относятся к выбранному сообществу.",
       "Choose your community and metrics in summary settings. Quick actions apply to that community.") :
@@ -211,8 +211,8 @@ export function R5Home({ workspace, actions, displayName, children }: R5HomeProp
           queue={false} requests={false} ru={t("ru", "en") === "ru"} /></div>}
       </section>
       {quick.some(([, , click]) => click) && <div className="r5-quick" role="group" aria-label={source.name}>
-        {quick.map(([icon, label, click]) => click && <button key={icon} type="button" onClick={click}
-          aria-label={label + " · " + source.name}><R3Icon name={icon} />{label}</button>)}
+        {quick.map(([icon, label, click]) => click && <button key={icon} data-shortcut={icon} type="button" onClick={click}
+          aria-label={label + " · " + source.name}><i><R3Icon name={icon} /></i><span>{label}</span></button>)}
       </div>}
       {!!events?.length && <section className="r5-events">
         <h2>{t("Последние события", "Recent events")}</h2>
@@ -220,21 +220,31 @@ export function R5Home({ workspace, actions, displayName, children }: R5HomeProp
           const date = new Date(at * 1000);
           const click = ["created", "edited", "activated"].includes(kind) ? actions.project : actions.setup ?? actions.project;
           const id = [kind, at, i].join("-");
-          const content = <span>
+          const content = <><R3Icon name={kind === "connected" || kind === "disconnected" ? "bot" :
+            kind === "verified" || kind === "unconfirmed" ? "shield" : "log"} /><span>
             <span className="r51-title">{t(...eventLabels[kind])}</span>
             <time className="r51-meta" dateTime={date.toISOString()}>{date.toLocaleString(t("ru-RU", "en-GB"),
               { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</time>
-          </span>;
+          </span></>;
           return click ? <button key={id} type="button" className="r51-row" onClick={click}>
             {content}<R3Icon name="go" size={16} /></button> : <div className="r51-row" key={id}>{content}</div>;
         })}</div>
       </section>}
+      {events?.length === 0 && <small>{t("Здесь появятся события сообщества.", "Community events will appear here.")}</small>}
     </> : <div className="r51-list r5-summary" role="status">
       {!ready ? home.isOffline || home.lastError ? t("Сводка недоступна", "Summary unavailable") :
-        t("Проверяем доступ…", "Checking access…") : sources.length ?
+        t("Загружаем сводку…", "Loading overview…") : sources.length ?
         <button type="button" onClick={() => settings(true)}>{t("Выбрать сообщество", "Choose community")}</button> :
         <>
-          <h2>{t("С чего начать", "Getting started")}</h2>
+          {!workspace.projects.length && <svg className="s5-start" viewBox="0 0 184 112" fill="none" stroke="currentColor" aria-hidden="true">
+            {[-18,18].map(a => <ellipse key={a} cx="92" cy="56" rx="80" ry="35" opacity=".2" transform={"rotate("+a+" 92 56)"} />)}
+            <path d="M92 12 132 34V78L92 100 52 78V34Z" fill="currentColor" fillOpacity=".09" strokeOpacity=".5"/>
+            <path d="m52 34 40 23 40-23M92 57v43" opacity=".45"/>
+            <path d="M92 30v24M80 42h24" strokeWidth="3" strokeLinecap="round"/>
+            <circle cx="29" cy="78" r="4" fill="currentColor"/><circle cx="154" cy="34" r="3" fill="currentColor"/>
+          </svg>}
+          <h2>{workspace.projects.length ? t("С чего начать", "Getting started") :
+            t("Начните с первого проекта", "Start your first project")}</h2>
           <span>{workspace.projects.length ? t("Завершите настройку во вкладке «Проекты».", "Finish setup in the Projects tab.") :
             t("Создайте пространство для своего сообщества или войдите в существующее по приглашению.",
               "Create a space for your community or join an existing one by invitation.")}</span>

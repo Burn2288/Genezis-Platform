@@ -871,8 +871,9 @@ export function RuleSentence({ spec, locale, group }: {
   return <aside className="rule-sentence stack-xs" data-testid="rule-sentence">
     <strong>{ru ? "Предпросмотр без отправки" : "Preview without sending"}</strong>
     {group && <small>{ru ? "Группа" : "Group"} · <bdi>{group}</bdi></small>}
-    <div>{terms.get(spec.trigger)} · {ru ? "если" : "if"} {condition(spec.predicate)},{" "}
-      {ru ? "то" : "then"} {actions.join(", ")}.</div>
+    <div>{ru ? "Событие" : "Event"} · {terms.get(spec.trigger)}</div>
+    <div>{ru ? "Условие" : "Condition"} · {condition(spec.predicate)}</div>
+    <ol aria-label={ru ? "Действия" : "Actions"}>{actions.map((a, i) => <li key={i}>{a}</li>)}</ol>
     <small>{!spec.enabled ? (ru ? "Правило выключено." : "Rule disabled.") : (ru
       ? "Это описание настройки. Сохранение черновика не меняет действующие правила."
       : "This describes the configuration. Saving a draft leaves active rules unchanged.")}</small>

@@ -217,7 +217,8 @@ export function ModerationSignalsPanel({
         </p>
       </div>
 
-      {/* Filter Select */}
+      <details>
+        <summary>{copy.filterLabel} · {filterKind === "ALL" ? 0 : 1}</summary>
       <label className="field-group stack-xs" htmlFor="signals-filter-field">
         <span className="text-xs" style={{ fontWeight: 600 }}>
           {copy.filterLabel}
@@ -245,7 +246,9 @@ export function ModerationSignalsPanel({
         </select>
       </label>
 
-      {/* Signal Cards */}
+      {filterKind !== "ALL" && <button className="btn" type="button" onClick={() => setFilterKind("ALL")}>
+        {locale === "ru" ? "Сбросить" : "Clear"}</button>}
+      </details>
       {filteredSignals.length === 0 ? (
         <p className="text-sm text-muted" style={{ margin: 0 }}>
           {copy.emptySignals}

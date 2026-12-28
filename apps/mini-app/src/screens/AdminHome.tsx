@@ -521,7 +521,7 @@ export function AdminHome({
               <dd data-testid="admin-grants-count">{home.permittedActions.length}</dd>
             </div>
           </dl>
-        </details>)}
+        </details>}
 
         <div className="row-wrap">
           {onNavigateForms && (

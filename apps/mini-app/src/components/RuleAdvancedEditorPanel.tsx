@@ -214,9 +214,11 @@ function NotificationSettings({ spec, ru, disabled, change }: {
     : (ru ? "Заменить предупреждение проверкой" : "Replace warning with review");
   return <section className="card-subtle stack-xs" data-testid="advanced-notifications">
     <strong>{ru ? "Уведомление участника" : "Member notification"}</strong>
-    <p>{spec.trigger} · {ru ? "Действия" : "Actions"} · {spec.actions.map(a => a.type).join(", ")}</p>
-    <p>{ru ? "Сохранение и предпросмотр ничего не отправляют. Получателя определяет событие. Текст и канал в RuleSpec не задаются."
-      : "Saving and preview send nothing. The event determines the recipient. RuleSpec has no message or channel settings."}</p>
+    <ol>{spec.actions.map((a, i) => <li key={i}>{a.type === "warn" ? (ru ? "Предупредить" : "Warn") :
+      a.type === "review" ? (ru ? "На проверку" : "Review") : a.type === "restrict" ?
+      (ru ? "Ограничить" : "Restrict") : (ru ? "Другое действие" : "Other action")}</li>)}</ol>
+    <p>{ru ? "Сохранение и предпросмотр ничего не отправляют. Получателя определяет событие."
+      : "Saving and preview send nothing. The event determines the recipient."}</p>
     <button type="button" className="btn" data-testid="toggle-warning"
       disabled={disabled || !validDraft(next)} onClick={() => change(next)}>{toggleLabel}</button>
     {warnings > 0 && <p role="status" data-testid="warning-channel">

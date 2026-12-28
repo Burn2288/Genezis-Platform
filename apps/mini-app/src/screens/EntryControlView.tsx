@@ -1418,9 +1418,9 @@ function LegacyEntryControl({ onBack }: EntryControlViewProps) {
                         <div className="row-wrap">
                           <StatusBadge
                             tone={opStateTone(op.state)}
-                            label={`${copy.opStates[op.state]} (${op.state})`}
+                            label={copy.opStates[op.state]}
                           />
-                          <strong className="text-xs">{op.command_id}</strong>
+                          <details><summary>{locale === "ru" ? "Коды операции" : "Operation codes"}</summary><code>{op.command_id} · {op.state}</code></details>
                           <span className="text-xs text-muted">
                             {op.dispatched
                               ? copy.operations.opDispatchedYes
