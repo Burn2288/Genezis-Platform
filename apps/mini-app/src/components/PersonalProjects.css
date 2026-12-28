@@ -4,3 +4,30 @@
 .r3-project-row .ft-project-name { display:grid; min-width:0; gap:4px }
 .r3-project-row small { color:var(--ink-secondary,#adb3c0) }
 .r3-project-row:focus-visible, .r3-project-create :focus-visible { outline:2px solid var(--accent-primary,#c6aaff); outline-offset:2px }
+
+.atlas[data-mode=user] main:has(> .r5-projects) > .at-back,
+.atlas[data-mode=user] main:has(> [data-r4-level=project] > .r5-overview) > h1 { display:none }
+.r5-projects, .r5-communities { display:grid; gap:8px; min-width:0; overflow-wrap:anywhere }
+.r5-projects input[type=search] { width:100%; min-height:44px; min-width:0; box-sizing:border-box; padding:9px 12px }
+.r5-project-actions { display:grid; grid-template-columns:minmax(0,3fr) minmax(48px,1fr); gap:10px }
+.r5-project-actions button { min-width:0; min-height:44px; white-space:normal }
+.r5-project-actions span { font-size:1.45rem; line-height:1 }
+.r5-projects .ft-project-name, .r5-communities .ft-community-name { flex:1 }
+.r5-project-heading { display:flex; gap:4px 8px; align-items:center; flex-wrap:wrap; font-weight:650 }
+.r5-project-heading bdi { min-width:0; overflow-wrap:anywhere }
+.atlas .r5-project-heading small[data-project-state] { padding:2px 7px; border-radius:8px; background:#ffffff0d; color:#bdc4ce }
+.atlas .r5-project-heading small[data-project-state=ACTIVE] { background:#45d79817; color:#85e5b5 }
+.atlas .r5-project-heading small[data-project-state=DISABLED] { background:#ff60601a; color:#ff9e9e }
+.atlas .r5-projects .r3-project-row:disabled:has([data-project-state=DISABLED]) { opacity:1 }
+.atlas .r5-projects small[data-testid=last-opened-project] { color:var(--r3-accent) }
+.r5-roles summary { padding:12px 2px; cursor:pointer; color:var(--r3-accent) }
+.r5-overview { display:flex; gap:4px; align-items:center }
+.r5-overview .r3-title { flex:1; min-width:0 }
+.atlas .r5-overview .r4-back { min-width:44px; font-size:1.4rem }
+.r5-manage:empty { display:none }
+.r5-manage button { width:100%; min-height:44px }
+.atlas[data-mode=user] main > .r3-subhead { margin:10px 0 2px }
+.atlas[data-mode=user] .r3-subhead + .r3-grid .r3-tile { min-height:80px; padding:10px; overflow-wrap:anywhere }
+.atlas[data-mode=user] .r3-subhead + .r3-grid .r3-tile strong { margin:5px 0 0; line-height:1.2 }
+.atlas[data-mode=user] .r3-subhead + .r3-grid .r3-tile svg { width:21px; height:21px }
+.atlas[data-mode=user] [data-testid=workspace-summary] { gap:6px; padding:11px }

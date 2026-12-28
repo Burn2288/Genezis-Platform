@@ -16,7 +16,8 @@ import {
   type Step,
   type Workspace,
 } from "../api/ftProjects";
-import { HomeProjectFacts, PersonalProjectCard, ProjectDescription } from "./PersonalProjectCard";
+import { R3Title } from "./R3";
+import { ProjectListRow, HomeProjectFacts, PersonalProjectCard, ProjectDescription } from "./PersonalProjectCard";
 import { PersonalRulePreparation } from "../screens/RulesView";
 import { ProjectConnection } from "./ProjectConnection";
 
@@ -144,15 +145,16 @@ export type ProjectEntry = {
   opened?: string;
 };
 
-function AvailableRoles() {
+function AvailableRoles({ compact = false }: { compact?: boolean }) {
   const { homeContext, lastError } = useHome();
   const { subjectId } = useSession();
   const { locale, t } = useI18n();
   if (!subjectId || homeContext?.subject_id !== subjectId || lastError) return null;
   const active = homeContext.projects.filter(p => p.state === "ACTIVE");
-  return (
+  const title = locale === "ru" ? "Доступные роли" : "Available roles";
+  const roles = (
     <section className="at-box" data-testid="personal-roles">
-      <h2>{locale === "ru" ? "Доступные роли" : "Available roles"}</h2>
+      {!compact && <h2>{title}</h2>}
       {active.length ? active.map(p => (
         <p key={JSON.stringify([p.project_id, p.community_id])}>
           {p.name} — {t.roles[p.presentation_role]?.title}
@@ -162,7 +164,11 @@ function AvailableRoles() {
         : "You have no roles in active projects yet. Create a project or ask an owner to invite you."}</p>}
     </section>
   );
+  return compact ? <details className="r5-roles"><summary>{title}</summary>{roles}</details> : roles;
 }
+
+// Keep search terms in memory only, scoped to the originating session and history entry.
+let listReturn: { session: string; marker: string; query: string; y: number } | undefined;
 
 export function PersonalProjects({
   managementLink,
@@ -203,11 +209,37 @@ export function PersonalProjects({
   const [details, show] = useState(initial?.details ?? false);
   const [opened, setOpened] = useState<string | null>(initial?.opened ?? null);
   const [activating, setActivating] = useState(false);
-  const [query, setQuery] = useState("");
+  const { sessionKey, subjectId } = useSession();
+  const [saved] = useState(() => !home && !setup && !resumeProfile && !create &&
+    listReturn && listReturn.session === sessionKey &&
+    listReturn.marker === window.history.state?.ftProjectList ? listReturn : undefined);
+  const [query, setQuery] = useState(saved?.query ?? "");
+  const offset = useRef(saved?.y);
+  function rememberList() {
+    offset.current = window.scrollY;
+    if (!sessionKey) return;
+    try {
+      const marker = crypto.randomUUID();
+      window.history.replaceState({...window.history.state, ftProjectList: marker}, "");
+      listReturn = {session: sessionKey, marker, query, y: window.scrollY};
+    } catch { /* The mounted list still retains its own position. */ }
+  }
+  useLayoutEffect(() => {
+    if (home || create || setup || resumeProfile || !data || error) return;
+    if (details) {
+      window.scrollTo({top: 0, behavior: "instant"});
+    } else if (offset.current !== undefined) {
+      const y = offset.current;
+      const frame = requestAnimationFrame(() => {
+        window.scrollTo({top: y, behavior: "instant"});
+        offset.current = undefined;
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [details, !!data, error]);
   const [returned, returnFromConnection] = useState(false);
   const [inspect, inspectProject] = useState<string>();
   const [ownership, setOwnership] = useState<string>();
-  const { subjectId } = useSession();
   const context = useHome();
   const [advancedOpened, setAdvancedOpened] = useState(!!setup?.links);
   const connectionPanel = useRef<HTMLElement>(null);
@@ -583,19 +615,29 @@ export function PersonalProjects({
       });
     return (
       <section data-r4-level="project" className="r4-section">
-        <button data-r4-back
-          className="r4-back"
-          disabled={busy}
-          onClick={() => {
-            inspectProject(undefined);
-            setOpened(null);
-            show(false);
-          }}
-        >
-          ← {copy.all}
-        </button>
+        <div className="r5-overview">
+          <button data-r4-back aria-label={copy.all}
+            className="r4-back"
+            disabled={busy}
+            onClick={() => {
+              inspectProject(undefined);
+              setOpened(null);
+              show(false);
+            }}
+          >
+            ←
+          </button>
+          <R3Title title={locale === "ru" ? "Обзор проекта" : "Project overview"}
+            help={locale === "ru" ? "Здесь можно проверить настройки проекта. Разделы управления доступны в зависимости от роли и состояния проекта."
+              : "Review project settings here. Management options depend on your role and the project state."} />
+        </div>
         <section className={ready && guided ? "at-box ft-open-project" : "at-box"}>
           <h2 style={{overflowWrap:"anywhere"}}>{selected.name}</h2>
+          {ready && guided && managementLink && (
+            <div className="r5-manage" aria-busy={busy}>
+              {!busy && managementLink(selected.project_id, selected.community_id)}
+            </div>
+          )}
           <PersonalProjectCard
             key={JSON.stringify([selected.project_id, data.version])}
             project={selected}
@@ -619,11 +661,6 @@ export function PersonalProjects({
             })}
           />
           {cardSaved && <p role="status">{locale === "ru" ? "Изменения сохранены." : "Changes saved."}</p>}
-          {ready && guided && managementLink && (
-            <div className="stack-md" style={{ minHeight: 48 }} aria-busy={busy}>
-              {!busy && managementLink(selected.project_id, selected.community_id)}
-            </div>
-          )}
           {!guided && selected.state === "ACTIVE" && (
             <>
               <p role="status">
@@ -694,21 +731,28 @@ export function PersonalProjects({
   const search = locale === "ru" ? "Найти проект по названию" : "Find a project by name";
   return (
     <>
-      <h2>{copy.personal}</h2>
-      {data.projects.length === 0 && <p>{copy.empty}</p>}
-      {data.projects.length > 0 && <input type="search" aria-label={search} placeholder={search}
-        style={{width:"100%", minHeight:44, boxSizing:"border-box"}} value={query} onChange={e => setQuery(e.target.value)} />}
-      {!!data.projects.length && !filtered.length && <p role="status">{locale === "ru" ? "Проекты не найдены" : "No projects found"}</p>}
-      {filtered.map(projectRow)}
-      <button className="r4-primary" onClick={open}>＋ {copy.create}</button>
-      <button
-        className="at-link"
-        disabled={busy}
-        onClick={() => void run({ op: "list" })}
-      >
-        {copy.refresh}
-      </button>
-      {shared}
+      <section className="r5-projects" aria-busy={busy}>
+        {!!data.projects.length && <input type="search" aria-label={search} placeholder={search}
+          value={query} onChange={e => setQuery(e.target.value)} />}
+        <div className="r5-project-actions">
+          <button className="r4-primary" disabled={busy} onClick={() => { rememberList(); open(); }}>＋ {copy.create}</button>
+          <button className="r4-secondary" disabled={busy} title={copy.refresh} aria-label={copy.refresh}
+            onClick={() => void run({ op: "list" })}><span aria-hidden="true">↻</span></button>
+        </div>
+        {busy && <p role="status">{activating ? copy.opening : copy.loading}</p>}
+        {!data.projects.length && <p>{copy.empty}</p>}
+        {!!data.projects.length && !filtered.length && <p role="status">{locale === "ru" ? "Проекты не найдены" : "No projects found"}</p>}
+        {filtered.map(p => <ProjectListRow key={p.project_id} project={p} busy={busy} status={status[p.state]}
+          last={p === selected && p.state === "ACTIVE" && !p.links_stale && p.project_session_linked === true
+            ? copy.lastOpened : undefined}
+          open={() => {
+            rememberList();
+            void run({op: p === selected && p.connection_assurance ? "activate" : "switch",
+              project_id: p.project_id, expected_version: data.version});
+          }} />)}
+        <AvailableRoles compact />
+      </section>
+      {shared && <section className="r5-communities" onClickCapture={rememberList}>{shared}</section>}
     </>
   );
 }
