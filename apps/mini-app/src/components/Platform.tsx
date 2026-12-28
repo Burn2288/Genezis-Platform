@@ -1,5 +1,6 @@
 import { R81Help } from "./R81Help";
 import "./R81Header.css";
+import { type StatsPeriod, type StatsReply, statsParams, matchesPeriod, periodLabel } from "./R81Series";
 import { createOverview } from "./R7Overview";
 import { AdminPlanScope } from "./PlansEntitlementsPanel";
 import { R3Icon, R3Row, R3Title } from "./R3";
@@ -532,7 +533,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
   const [userPeriod, filterUsers] = useState<"active" | "new">();
   const writing = useRef(false);
   const [resources, showResources] = useState<"" | "GROUP" | "CHANNEL" | null>(null);
-  const [days, setDays] = useState(7);
+  const [days, setDays] = useState<StatsPeriod>(7);
   const [operations, showOperations] = useState(false);
   const [bots, showBots] = useState(false);
   const [browse, showBrowse] = useState(false);
@@ -1639,6 +1640,7 @@ function readableSubject(value: string) {
 
 const r7Names:Record<string,[string,string]>={
   "ft.projects.activate":["Активация проекта","Project activation"],
+  "ft.projects.delete_draft":["Удаление черновика","Delete draft"],
   "ft.projects.create":["Создание проекта","Project creation"],
   "ft.projects.edit":["Изменение проекта","Project update"],
   "ft.projects.switch":["Выбор проекта","Project selection"],
@@ -3054,7 +3056,7 @@ function Directory({
   hiring?: boolean;
   plansFirst?: boolean;
   period?: "active" | "new";
-  days?: number;
+  days?: StatsPeriod;
   manageAccess?: string;
   initial?: VerifiedUser;
   support: boolean;
@@ -3094,15 +3096,15 @@ function Directory({
     const status = Object.entries(states).find(
       ([, label]) => t(label).toLowerCase() === q.toLowerCase(),
     )?.[0];
-    request<Page<VerifiedUser> & { period_days?: number; user_window?: string }>("users", {
-      ...(windowFilter ? { period_days: days, user_window: windowFilter } :
+    request<Page<VerifiedUser> & StatsReply & { user_window?: string }>("users", {
+      ...(windowFilter ? { ...statsParams(days), user_window: windowFilter } :
           query.name ? { name_query: q } : q.startsWith("@") ? { telegram_username: q.slice(1) } : q ? { q: status ?? q } : {}),
       offset,
       limit: pageSize,
     })
       .then((data) => {
         if (!current) return;
-        if (windowFilter && (data.period_days !== days || data.user_window !== windowFilter)) {
+        if (windowFilter && (!matchesPeriod(data,days) || data.user_window !== windowFilter)) {
           fail("Сервер не подтвердил фильтр периода. Возможно, эта версия сервера не поддерживает отбор по периоду. Выберите «Все даты».");
           return;
         }
@@ -3290,7 +3292,7 @@ function Directory({
               <R7Filter disabled={busy}
                 values={[windowFilter??"",byName?"profile":"",roleFilter,sort==="server"?"":sort]}
                 fields={[
-                  [(ru?"Период по реестру":"Registry period")+" · "+days+(ru?" дн.":" days"),
+                  [(ru?"Период по реестру":"Registry period")+" · "+periodLabel(days,ru),
                     [["active",t("Активные пользователи")],["new",t("Новые пользователи")]]],
                   [ru?"Искать по":"Search by",[["profile",ru?"Имя или @ник GENEZIS":"GENEZIS profile"]]],
                   [t("Роль на странице"),(["Владелец платформы","Администратор","Пользователь"] as const).map(r=>[r,t(r)])],

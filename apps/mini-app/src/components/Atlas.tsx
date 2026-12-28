@@ -969,6 +969,7 @@ function AtlasContent({
         </div>}
         <PersonalProjects
           key={kind + projectListVisit}
+          onDraftDeleted={home.afterDraftDeleted}
           onRouteBack={kind === "projects" && r7Trail ? back : undefined}
           onDraftSelection={setDraftName}
           initial={entry?.kind === kind ? entry : null}
@@ -1009,6 +1010,7 @@ function AtlasContent({
       <PersonalProjects
         key={JSON.stringify([active.project_id, active.community_id])}
         setup={{project: active.project_id, community: active.community_id,
+          resources: () => go({kind:"setup", links:true}),
           links: route.kind === "setup" && "links" in route && route.links === true,
           resume: connectionTarget === JSON.stringify([active.project_id, active.community_id]),
           heading: copy.projectSettings, advanced: copy.advancedSettings}}

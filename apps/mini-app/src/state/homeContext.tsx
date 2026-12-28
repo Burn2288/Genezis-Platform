@@ -68,6 +68,7 @@ export interface HomeContextValue {
   readonly hasPermittedAction: (commandId: string) => boolean;
   readonly selectProject: (projectId: string, communityId?: string) => Promise<void>;
   readonly selectPublicCommunity: (tenantId: string, communityId: string) => Promise<void>;
+  readonly afterDraftDeleted: (id: string) => void;
   readonly refreshHome: () => Promise<void>;
   readonly loadProjectList: (cursor?: string) => Promise<ProjectListResult | null>;
   readonly loadProjectDetail: (tenantId: string) => Promise<ProjectReadResult | null>;
@@ -468,6 +469,18 @@ export function HomeProvider({
     [loadForScope],
   );
 
+  const afterDraftDeleted = useCallback((id: string) => {
+    if (activeProjectId !== id && homeContext?.active_project_id !== id) {
+      if (homeContext?.projects.some(p => p.project_id === id))
+        void loadForScope(activeProjectId, activeCommunityId);
+      return;
+    }
+    clearHomeCache();
+    setActiveProjectId(null);
+    setActiveCommunityId(null);
+    void loadForScope(null, null);
+  }, [activeProjectId, activeCommunityId, homeContext, clearHomeCache, loadForScope]);
+
   const refreshHome = useCallback(async () => {
     await loadForScope(activeProjectId, activeCommunityId);
   }, [activeCommunityId, activeProjectId, loadForScope]);
@@ -658,6 +671,7 @@ export function HomeProvider({
       hasPermittedAction,
       selectProject,
       selectPublicCommunity,
+      afterDraftDeleted,
       refreshHome,
       loadProjectList,
       loadProjectDetail,
@@ -687,6 +701,7 @@ export function HomeProvider({
       preflightGuardedAction,
       projectList,
       projectRead,
+      afterDraftDeleted,
       refreshHome,
       selectProject,
       selectPublicCommunity,
