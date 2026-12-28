@@ -787,34 +787,35 @@ export function OwnerHome({
             </p>
           )}
 
-          <dl className="status-dl">
-            <div className="status-dl-row">
-              <dt>{copy.communityLabel}</dt>
-              <dd data-testid="owner-community-name">{community.name}</dd>
-            </div>
-            <div className="status-dl-row">
-              <dt>{copy.communityIdLabel}</dt>
-              <dd>
-                <code className="mono-id">{community.community_id}</code>
-              </dd>
-            </div>
-            <div className="status-dl-row">
-              <dt>{t.home.rulesVersionLabel}</dt>
-              <dd data-testid="owner-rules-version">
-                {community.rules_version !== null ? `v${community.rules_version}` : "—"}
-              </dd>
-            </div>
-            <div className="status-dl-row">
-              <dt>{t.home.observationLabel}</dt>
-              <dd>
-                {t.states.observation[community.observation] ?? community.observation}
-              </dd>
-            </div>
-            <div className="status-dl-row">
-              <dt>{t.home.observedAtLabel}</dt>
-              <dd>{formatUtcDateTime(community.observed_at)}</dd>
-            </div>
-          </dl>
+          <details>
+            <summary style={{ minHeight: 44, display: "flex", alignItems: "center", cursor: "pointer", overflowWrap: "anywhere" }}>
+              <span>{copy.communityLabel} · <bdi data-testid="owner-community-name">{community.name}</bdi> ▾</span>
+            </summary>
+            <dl className="status-dl">
+              <div className="status-dl-row">
+                <dt>{copy.communityIdLabel}</dt>
+                <dd>
+                  <code className="mono-id">{community.community_id}</code>
+                </dd>
+              </div>
+              <div className="status-dl-row">
+                <dt>{t.home.rulesVersionLabel}</dt>
+                <dd data-testid="owner-rules-version">
+                  {community.rules_version !== null ? `v${community.rules_version}` : "—"}
+                </dd>
+              </div>
+              <div className="status-dl-row">
+                <dt>{t.home.observationLabel}</dt>
+                <dd>
+                  {t.states.observation[community.observation] ?? community.observation}
+                </dd>
+              </div>
+              <div className="status-dl-row">
+                <dt>{t.home.observedAtLabel}</dt>
+                <dd>{formatUtcDateTime(community.observed_at)}</dd>
+              </div>
+            </dl>
+          </details>
 
           {community.publication_state === "UNCONFIGURED" && (
             <p

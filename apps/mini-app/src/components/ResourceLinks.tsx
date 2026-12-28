@@ -57,6 +57,9 @@ export function ResourceLinks({locale, bots, groups, onOpenBot, onOpenGroup, onA
       <button type="button" aria-pressed={!list} onClick={() => change(false)}><span aria-hidden>▦</span> {ru ? "Плитки" : "Tiles"}</button>
       <button type="button" aria-pressed={list} onClick={() => change(true)}><R3Icon name="log" size={16}/>{ru ? "Список" : "List"}</button>
     </div>
+    {!!bots?.length && <p className="rl-binding-note">{ru
+      ? "Статус привязки не подтверждает, что бот сейчас отвечает."
+      : "Binding status does not indicate whether the bot is responding now."}</p>}
     {collection(true, bots, onOpenBot, onAddBot)}
     {collection(false, groups, onOpenGroup, onAddGroup)}
   </div>;
