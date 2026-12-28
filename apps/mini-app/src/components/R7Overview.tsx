@@ -1,7 +1,7 @@
 import { SafeDialog } from "./SafeDialog";
 import "./R82Stats.css";
 import { R81Chart } from "./R81Chart";
-import { overviewPeriod } from "./R81Series";
+import { overviewPeriod, matchesPeriod, statsParams, periodLabel, utc, type StatsPeriod, type StatsReply } from "./R81Series";
 import { useEffect, useState } from "react";
 import "./R81Overview.css";
 import { R3Icon, R3Title } from "./R3";
@@ -22,7 +22,7 @@ const metrics = {
 } as const;
 type Counts = Record<keyof typeof metrics, number>;
 const countKeys = Object.keys(metrics) as (keyof Counts)[];
-type OverviewCounts = Counts & {
+type OverviewCounts = Counts & StatsReply & {
   known_members?: number | null;
   active_rules?: number | null;
   problem_bindings?: number | null;
@@ -31,7 +31,6 @@ type OverviewCounts = Counts & {
   bot_bindings?: number;
   groups?: number;
   channels?: number;
-  period_days?: number;
   new_users?: number | null;
   active_users?: number | null;
 };
@@ -47,8 +46,8 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
   operations: () => void;
   support?: () => void;
   audit: boolean;
-  days: number;
-  setDays: (days: number) => void;
+  days: StatsPeriod;
+  setDays: (days: StatsPeriod) => void;
   openBots: () => void;
   openResources: (kind: "" | "GROUP" | "CHANNEL") => void;
 }) {
@@ -59,10 +58,10 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
   const [error, fail] = useState<TextKey | "">("");
   useEffect(() => {
     let current = true;
-    request<OverviewCounts>("overview", days === 7 ? {} : { period_days: days })
+    request<OverviewCounts>("overview", statsParams(days))
       .then((counts) => {
         if (
-          !countKeys.every(
+          !matchesPeriod(counts,days) || !countKeys.every(
             (k) => Number.isSafeInteger(counts[k]) && counts[k] >= 0,
           )
         )
@@ -110,9 +109,10 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
           {content}
         </div>;
   }
-  const period = days === 1 ? (ru ? "24 часа" : "24 hours") : days + (ru ? " дней" : " days");
+  const period = periodLabel(days,ru);
   if (searching && !totals) return null;
   const stats = overviewPeriod(snapshot?.counts, days);
+  const chart = snapshot && <R81Chart buckets={stats.buckets} data={snapshot.counts} ru={ru} />;
   const active = stats.active?.toLocaleString(locale) ?? missing;
   const signedUp = stats.newUsers?.toLocaleString(locale) ?? missing;
   const members = registryCount("known_members");
@@ -175,14 +175,14 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
                 onClick={() => users("new")}>{selectedContent}</button>
             : <div className="r81-value r81-selected">{selectedContent}</div>}
         </div>
-        {!!stats.activeHistory.length && <R81Chart points={stats.activeHistory} days={days} ru={ru} />}
+        {chart}
         <div className="r81-bottom">
           <button type="button" className="r81-period"
             aria-label={t("Период") + " · " + period +
               (ru ? ". Переключить на " : ". Switch to ") + nextPeriod}
             onClick={() => { set(undefined); fail(""); setDays(nextDays); }}>
             <R3Icon name="history" size={15} />
-            {period}
+            {typeof days==="number" ? period : (ru?"Свой период":"Custom range")}
           </button>
           <button type="button" className="r81-users"
             onClick={() => users()}>
@@ -235,25 +235,15 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
           </svg>
         </button>
       </div>
-      {calendar && <SafeDialog open title={ru ? "Выберите период" : "Choose period"} onClose={() => showCalendar(undefined)}>
-        <p>{ru ? "Статистика доступна за три периода до текущего момента. Время местное." : "Three ranges ending now are available. Times are local."}</p>
-        <div className="r82-ranges">
-          {[1,7,30].map(n => {
-            const format = new Intl.DateTimeFormat(ru ? "ru-RU" : "en-GB", {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-            return <button key={n} type="button" aria-pressed={days === n}
-              onClick={() => { showCalendar(undefined); set(undefined); fail(""); setDays(n); bump(v => v+1); }}>
-              <strong>{n === 1 ? (ru ? "24 часа" : "24 hours") : n + (ru ? " дней" : " days")}</strong>
-              <small>{format.format(calendar.getTime()-n*86400000)} — {format.format(calendar)}</small>
-            </button>;
-          })}
-        </div>
-      </SafeDialog>}
+      {calendar && <RangeDialog days={days} ru={ru} close={() => showCalendar(undefined)}
+        apply={next => {set(undefined); fail(""); setDays(next); bump(v => v+1);}} />}
     </>
     {snapshot ? <>
       <div className="r82-summary">
         <span>{ru ? "Итоги за период" : "Period totals"}</span>
-        <small>{ru ? "Нет истории по дням" : "No daily history"}</small>
+        <small>{period}</small>
       </div>
+      {chart}
         <div className="r6-list">
           {metric(t("Активные пользователи"),active,() => users("active"))}
           {metric(t("Новые пользователи"),share === undefined ? signedUp :
@@ -281,4 +271,42 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
     </> : error ? <p role="alert">{t(error)}</p> : <p role="status">{t("Загружаем обзор…")}</p>}
   </section>;
 };
+}
+
+function RangeDialog({days,ru,close,apply}:{
+  days:StatsPeriod;ru:boolean;close:()=>void;apply:(value:StatsPeriod)=>void;
+}) {
+  const now=Math.floor(Date.now()/60000)*60;
+  const [a,start]=useState(utc(typeof days==="number"?now-days*86400:days.from_secs));
+  const [b,end]=useState(utc(typeof days==="number"?now:days.until_secs));
+  function parse(v:string) {
+    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)) return NaN;
+    const n=Date.parse(v+"Z")/1000;
+    return Number.isSafeInteger(n) && n>=0 && utc(n)===v ? n : NaN;
+  }
+  const from_secs=parse(a),until_secs=parse(b);
+  const valid=from_secs<until_secs && until_secs<=now;
+  const style={width:"100%",minWidth:0,boxSizing:"border-box" as const};
+  return <SafeDialog open title={ru?"Период статистики":"Statistics period"} onClose={close}>
+    <div className="stack-sm">
+      <div className="r82-ranges">
+        {[1,7,30].map(n=><button type="button" key={n} aria-pressed={days===n}
+          onClick={()=>{apply(n);close();}}><strong>{periodLabel(n,ru)}</strong>
+          <small>{utc(now-n*86400).replace("T"," ")} — {utc(now).replace("T"," ")} UTC</small>
+        </button>)}
+      </div>
+      <label>{ru?"Начало (UTC)":"From (UTC)"}
+        <input style={style} type="datetime-local" value={a} min={utc(0)}
+          max={utc(now)} onChange={e=>start(e.target.value)}/></label>
+      <label>{ru?"Конец, не включая (UTC)":"Until, exclusive (UTC)"}
+        <input style={style} type="datetime-local" value={b} min={utc(0)}
+          max={utc(now)} onChange={e=>end(e.target.value)}/></label>
+      {!valid && <small role="alert">{ru?"Конец должен быть позже начала и не в будущем."
+        :"End must be after start and cannot be in the future."}</small>}
+      <button type="button" className="r6-primary" disabled={!valid}
+        onClick={()=>{ if(valid) apply({from_secs,until_secs}); close(); }}>
+        {ru?"Применить":"Apply"}
+      </button>
+    </div>
+  </SafeDialog>;
 }

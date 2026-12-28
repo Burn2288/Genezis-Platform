@@ -1,9 +1,10 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import "./R81Chart.css";
+import { utc, type StatsReply, type Metric } from "./R81Series";
 
 type Props = {
-  points: readonly (number | null)[];
-  days: number;
+  buckets: NonNullable<StatsReply["series"]>;
+  data: StatsReply;
   ru: boolean;
 };
 
@@ -20,13 +21,6 @@ const BASE = 70;
 const TOP = 6;
 const PAD = 5;
 
-function periodLabel(days: number, ru: boolean): string {
-  if (!Number.isSafeInteger(days) || days < 1) return "";
-  if (!ru) return `${days} ${days === 1 ? "day" : "days"}`;
-  const form = new Intl.PluralRules("ru").select(days);
-  return `${days} ${form === "one" ? "день" : form === "few" ? "дня" : "дней"}`;
-}
-
 // Each segment stays between its endpoints. Missing days never get bridged.
 function curve(segment: readonly Dot[]): string {
   const first = segment[0];
@@ -40,14 +34,35 @@ function curve(segment: readonly Dot[]): string {
   return path;
 }
 
-export function R81Chart({ points, days, ru }: Props) {
+export function R81Chart({ buckets, data, ru }: Props) {
   const uid = useId().replace(/:/g, "");
   const gradientId = `r81-active-fill-${uid}`;
   const titleId = `r81-active-title-${uid}`;
   const descriptionId = `r81-active-description-${uid}`;
 
-  const title = ru ? "Активные по дням" : "Daily active users";
-  const period = periodLabel(days, ru);
+  const [metric, select] = useState<Metric>("active_users");
+  const next = metric === "active_users" ? "new_users" :
+    metric === "new_users" ? "known_members" : "active_users";
+  const labels = {
+    active_users: ru ? "Активные" : "Active users",
+    new_users: ru ? "Новые пользователи" : "New users",
+    known_members: ru ? "Участники проектов" : "Project members",
+  };
+  const points = buckets.map(b => b[metric]);
+  const since = metric === "active_users" ? data.activity_since :
+    metric === "known_members" ? data.members_since : data.new_since;
+  const step = buckets.length ? buckets[0].until_secs - buckets[0].from_secs : 0;
+  const period = step >= 86400 ? step/86400 + (ru ? " сут." : " d")
+    : step >= 3600 ? (ru ? "1 ч" : "1 h") : "";
+  const title = <button type="button" className="r81-chart__title"
+    style={{width:"auto",minWidth:0,padding:0,background:"transparent",border:0,
+      color:"inherit",minHeight:36,textAlign:"start"}}
+    aria-label={labels[metric] + (ru ? ". Показать " : ". Show ") + labels[next]}
+    onClick={()=>select(next)}>{labels[metric]} ↻</button>;
+  const note = typeof since==="number" && Number.isSafeInteger(since) && since>=0 &&
+    since<253402300800 && (metric==="known_members" || since>(data.from_secs??0))
+    ? <small className="r6-meta">{ru?"Первая отметка — ":"First observation — "}
+        {utc(since).replace("T"," ")} UTC</small> : null;
   const unavailable = ru ? "Нет данных" : "No data";
 
   const values = points.map(value =>
@@ -66,9 +81,10 @@ export function R81Chart({ points, days, ru }: Props) {
 
   if (!available) {
     return (
-      <div className="r81-chart r81-chart--empty" data-testid="r81-chart-empty">
+      <div className="r81-chart r81-chart--empty" style={{flexWrap:"wrap"}} data-testid="r81-chart-empty">
         <span className="r81-chart__empty-title">{title}</span>
         <span className="r81-chart__empty-status">{ru ? "Нет истории" : "No history"}</span>
+        {note}
       </div>
     );
   }
@@ -97,7 +113,7 @@ export function R81Chart({ points, days, ru }: Props) {
   if (current.length) segments.push(current);
 
   const description = values.map((value, index) => {
-    const day = ru ? `День ${index + 1}` : `Day ${index + 1}`;
+    const day = utc(buckets[index].from_secs)+" – "+utc(buckets[index].until_secs)+" UTC";
     return `${day} — ${value === null ? unavailable : format.format(value)}`;
   }).join("; ");
 
@@ -186,6 +202,10 @@ export function R81Chart({ points, days, ru }: Props) {
           );
         })}
       </svg>
+      {metric==="active_users" && <small className="r6-meta">{ru
+        ? "По началу и последней активности сохранённых сеансов."
+        : "From retained session starts and latest activity."}</small>}
+      {note}
     </figure>
   );
 }
