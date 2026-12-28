@@ -1045,7 +1045,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
       ) : (
         <>
           <div className="s2-head">{back()}
-            <R82RegistryTitle title={t("Администраторы")}
+            <R82RegistryTitle title="admins"
               disabled={busy || older} refresh={() => void load(false)}
               extra={owner ? <button type="button" className="r82-add"
                 disabled={busy || older}
