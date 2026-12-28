@@ -1,0 +1,434 @@
+import { useEffect, useRef, useState } from "react";
+import { callContract, newRequestId } from "../api/client";
+import { SafeDialog } from "./SafeDialog";
+
+type Props = {
+  subjectId: string;
+  ru: boolean;
+  staff?: boolean;
+  projectId?: string;
+};
+type State = "open" | "working" | "answered" | "closed";
+type Item = { id: string; title: string; state: State; updated: string };
+type Page = {
+  items: Item[];
+  more: boolean;
+  projects: string[];
+  can_staff: boolean;
+};
+type Ticket = Item & {
+  category: string;
+  project_id: string | null;
+  version: number;
+  events: { staff: boolean; body: string | null; state: State; sent: string }[];
+};
+type Action = "list" | "get" | "create" | "reply" | "status";
+
+export function PlatformHelp(props: Props) {
+  return (
+    <Inbox
+      key={JSON.stringify([props.subjectId, props.staff, props.projectId])}
+      {...props}
+    />
+  );
+}
+
+function Inbox({ ru, staff = false, projectId }: Props) {
+  const tr = (a: string, b: string) => (ru ? a : b);
+  const states = {
+    open: tr("Открыто", "Open"),
+    working: tr("В работе", "In progress"),
+    answered: tr("Получен ответ", "Answered"),
+    closed: tr("Закрыто", "Closed"),
+  };
+  const categories: Record<string, string> = {
+    account: tr("Аккаунт", "Account"),
+    project: tr("Проект", "Project"),
+    technical: tr("Техническая проблема", "Technical issue"),
+    other: tr("Другое", "Other"),
+  };
+  const date = (s: string) =>
+    new Date(s).toLocaleString(ru ? "ru-RU" : "en-GB");
+  const [queue, setQueue] = useState(staff);
+  const [page, setPage] = useState<Page>();
+  const [offset, setOffset] = useState(0);
+  const [ticket, setTicket] = useState<Ticket>();
+  const [compose, setCompose] = useState(false);
+  const [category, setCategory] = useState("account");
+  const [project, setProject] = useState(projectId ?? "");
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const pending = useRef(false);
+  const retries = useRef(new Map<string, string>());
+  const recipient = tr(
+    "Поддержка платформы GENEZIS",
+    "GENEZIS platform support",
+  );
+  const related = tr("Связанный проект", "Related project");
+  const working = tr("Выполняется…", "Working…");
+  const refresh = tr("Обновить", "Refresh");
+  const send = tr("Отправить", "Send");
+  const reply = ticket ? (drafts[ticket.id] ?? "") : "";
+  async function run(
+    action: Action,
+    fields: Record<string, unknown> = {},
+    target = queue,
+  ) {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const input = { action, staff: target, ...fields };
+    const key = JSON.stringify(input);
+    const write = action !== "list" && action !== "get";
+    try {
+      const request_id = retries.current.get(key) ?? newRequestId("help");
+      if (write) retries.current.set(key, request_id);
+      const { result } = await callContract<Page | { ticket: Ticket }>(
+        "FT.platform.admin.v1",
+        { request_id, operation: "platform_help", input },
+        { mutation: true },
+      );
+      if ("ticket" in result) {
+        setTicket(result.ticket);
+        if (action === "create") {
+          setCompose(false);
+          setTitle("");
+          setBody("");
+          setCategory("account");
+          setProject("");
+          setNotice(
+            tr("Обращение отправлено в GENEZIS", "Ticket sent to GENEZIS"),
+          );
+        }
+        if (action === "reply")
+          setDrafts((d) => ({ ...d, [result.ticket.id]: "" }));
+      } else {
+        setPage(result);
+        setQueue(target);
+        setOffset(Number(fields.offset ?? 0));
+        setTicket(undefined);
+      }
+      retries.current.delete(key);
+    } catch (e) {
+      const status = (e as { httpStatus?: number })?.httpStatus;
+      if (status === 403 && action !== "create") {
+        setPage(undefined);
+        setTicket(undefined);
+      }
+      setError(
+        status === 403
+          ? tr(
+              "Проверьте доступ и выбранный проект.",
+              "Check access and the selected project.",
+            )
+          : status === 409
+            ? tr(
+                "Обращение изменилось. Обновите его перед отправкой.",
+                "Ticket changed. Refresh before sending.",
+              )
+            : write
+              ? tr(
+                  "Отправка не подтверждена. Повторите попытку.",
+                  "Submission unconfirmed. Try again.",
+                )
+              : tr(
+                  "Не удалось загрузить обращения. Обновите список.",
+                  "Could not load tickets. Refresh to retry.",
+                ),
+      );
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
+  useEffect(() => {
+    void run("list");
+  }, []);
+  const list = (start: number, target = queue) =>
+    run("list", { offset: start }, target);
+  const feedback = (
+    <>
+      {busy && <p role="status">{working}</p>}
+      {error && <p role="alert">{error}</p>}
+      {notice && <p role="status">{notice}</p>}
+    </>
+  );
+  const create = tr("Создать обращение", "Create ticket");
+  const change = (state: State) =>
+    ticket && run("status", { id: ticket.id, version: ticket.version, state });
+  return (
+    <section className="at-box r6-panel r6-stack" aria-busy={busy}>
+      <div className="s2-head">
+        {ticket && (
+          <button
+            type="button"
+            className="r4-back r7-back"
+            data-r4-back
+            aria-label={tr("К истории", "Back to history")}
+            disabled={busy}
+            onClick={() => list(offset)}
+          >
+            ‹
+          </button>
+        )}
+        <h2>
+          {queue
+            ? tr("Очередь поддержки GENEZIS", "GENEZIS support queue")
+            : recipient}
+        </h2>
+      </div>
+      {!compose && feedback}
+      <button
+        type="button"
+        className="r4-secondary"
+        disabled={busy}
+        onClick={() => (ticket ? run("get", { id: ticket.id }) : list(offset))}
+      >
+        {refresh}
+      </button>
+      {!ticket ? (
+        <>
+          {!staff && (page?.can_staff || queue) && (
+            <button
+              type="button"
+              className="r4-secondary"
+              disabled={busy}
+              onClick={() => list(0, !queue)}
+            >
+              {queue
+                ? tr("Мои обращения", "My tickets")
+                : tr("Очередь сотрудников", "Staff queue")}
+            </button>
+          )}
+          {!queue && (
+            <button
+              type="button"
+              className="r4-primary"
+              disabled={busy}
+              onClick={() => {
+                setError("");
+                setCompose(true);
+              }}
+            >
+              {create}
+            </button>
+          )}
+          <h3>{tr("История обращений", "Ticket history")}</h3>
+          {page?.items.length === 0 && (
+            <p>{tr("Обращений пока нет", "No tickets yet")}</p>
+          )}
+          <div className="r51-list r6-list">
+            {page?.items.map((row) => (
+              <button
+                type="button"
+                className="r51-row r6-row"
+                key={row.id}
+                disabled={busy}
+                onClick={() => run("get", { id: row.id })}
+              >
+                <strong>{row.title}</strong>
+                <small>
+                  {states[row.state]} · {date(row.updated)}
+                </small>
+              </button>
+            ))}
+          </div>
+          {offset > 0 && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => list(offset - 20)}
+            >
+              {tr("Предыдущие", "Previous")}
+            </button>
+          )}
+          {page?.more && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => list(offset + 20)}
+            >
+              {tr("Следующие", "Next")}
+            </button>
+          )}
+        </>
+      ) : (
+        <>
+          <h3>{ticket.title}</h3>
+          <p>
+            {categories[ticket.category]} · {states[ticket.state]}
+          </p>
+          {ticket.project_id && (
+            <p>
+              {related} · {ticket.project_id}
+            </p>
+          )}
+          <div className="r6-list s6-list">
+            {ticket.events.map((event, index) => (
+              <article key={index}>
+                <strong>
+                  {event.staff
+                    ? "GENEZIS"
+                    : queue
+                      ? tr("Пользователь", "User")
+                      : tr("Вы", "You")}
+                </strong>
+                <small>
+                  {" "}
+                  · {date(event.sent)} · {states[event.state]}
+                </small>
+                {event.body && (
+                  <p
+                    style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+                  >
+                    {event.body}
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
+          {ticket.state !== "closed" && (
+            <>
+              {queue && ticket.state === "open" && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => change("working")}
+                >
+                  {tr("Взять в работу", "Start work")}
+                </button>
+              )}
+              <form
+                className="r4-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (reply.trim())
+                    void run("reply", {
+                      id: ticket.id,
+                      version: ticket.version,
+                      body: reply.trim(),
+                    });
+                }}
+              >
+                <label>
+                  {tr("Ответ", "Reply")}
+                  <textarea
+                    required
+                    disabled={busy}
+                    maxLength={4000}
+                    value={reply}
+                    onChange={(e) =>
+                      setDrafts({ ...drafts, [ticket.id]: e.target.value })
+                    }
+                  />
+                </label>
+                <button className="r4-primary" disabled={busy || !reply.trim()}>
+                  {send}
+                </button>
+              </form>
+              <button
+                type="button"
+                className="r4-secondary"
+                disabled={busy || !!reply.trim()}
+                onClick={() => change("closed")}
+              >
+                {tr("Закрыть обращение", "Close ticket")}
+              </button>
+            </>
+          )}
+        </>
+      )}
+      <SafeDialog
+        open={compose}
+        title={create}
+        onClose={() => {
+          if (!pending.current) {
+            setCompose(false);
+            setError("");
+          }
+        }}
+      >
+        <form
+          className="r4-form r6-stack"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (title.trim() && body.trim())
+              void run("create", {
+                title: title.trim(),
+                category,
+                body: body.trim(),
+                project_id: page?.projects.includes(project) ? project : null,
+              });
+          }}
+        >
+          <p>
+            {tr("Получатель", "Recipient")} · {recipient}
+          </p>
+          <label>
+            {tr("Категория", "Category")}
+            <select
+              disabled={busy}
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              {Object.entries(categories).map(([id, name]) => (
+                <option value={id} key={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {!!page?.projects.length && (
+            <label>
+              {related}
+              <select
+                disabled={busy}
+                value={page.projects.includes(project) ? project : ""}
+                onChange={(e) => setProject(e.target.value)}
+              >
+                <option value="">{tr("Без проекта", "No project")}</option>
+                {page.projects.map((id) => (
+                  <option key={id}>{id}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label>
+            {tr("Тема", "Subject")}
+            <input
+              required
+              maxLength={120}
+              disabled={busy}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </label>
+          <label>
+            {tr("Сообщение", "Message")}
+            <textarea
+              rows={4}
+              required
+              maxLength={4000}
+              disabled={busy}
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+            />
+          </label>
+          {feedback}
+          <button
+            className="r4-primary"
+            disabled={busy || !title.trim() || !body.trim()}
+          >
+            {busy ? working : send}
+          </button>
+        </form>
+      </SafeDialog>
+    </section>
+  );
+}
