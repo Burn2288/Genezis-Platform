@@ -115,3 +115,8 @@ html:has(.atlas > nav) {scroll-padding-bottom:calc(94px + env(safe-area-inset-bo
 .app-shell .btn-primary{background:var(--r6-accent);color:#151122}
 .app-shell .btn-secondary{color:var(--ink-primary);background:#272833}
 .app-shell :is(.app-brand-title,a){color:var(--r6-accent)}
+.atlas[data-mode] .state-panel--danger[role=alert] {
+  --danger:#ffacae;
+  color:#ffe0e0;
+}
+.atlas[data-mode] .state-panel--danger[role=alert] p.text-muted { color:#efc6ca }

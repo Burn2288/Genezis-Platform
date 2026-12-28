@@ -77,9 +77,9 @@ export interface DetectorsCopy {
 
 export const DETECTORS_COPY: Record<Locale, DetectorsCopy> = {
   ru: {
-    title: "Детекторы и режим защиты от рейдов",
+    title: "Защита сообщества",
     subtitle:
-      "Анти-спам, локализованный анти-мат (без перевода исходных токенов), скользящее окно анти-флуда (SHA-256 без хранения текста) и режим защиты новичков/от рейдов с Step-Up.",
+      "Настройте фильтры спама, грубых слов и повторов. Для защиты новичков и режима против рейдов нужно дополнительное подтверждение.",
     refreshBtn: "Обновить",
     goModerationBtn: "Модерация",
     goRulesBtn: "Правила",
@@ -88,9 +88,9 @@ export const DETECTORS_COPY: Record<Locale, DetectorsCopy> = {
     forbiddenTitle: "Доступ к разделу защиты запрещён",
     forbiddenBody:
       "У текущей роли нет права просмотра детекторов и режимов защиты в этом проекте.",
-    nonClaimHeading: "Честные границы наблюдаемости",
+    nonClaimHeading: "Как принимаются решения",
     nonClaimNotice:
-      "Детекторы и режим защиты опираются только на наблюдаемые события (OBSERVED_ONLY): неизвестная история никогда не классифицируется как новичок или бот, а срабатывания создают проверку REVIEW без скрытого авто-бана.",
+      "Система учитывает только известные события. Если истории нет, участника не помечают новичком или ботом. При срабатывании фильтра модератор получает задачу на проверку. Автоматической блокировки нет.",
     readOnlyNotice:
       "Режим ограниченного доступа: изменение политик и запуск/остановка режима защиты требуют административных прав.",
     states: {
@@ -158,9 +158,9 @@ export const DETECTORS_COPY: Record<Locale, DetectorsCopy> = {
     },
   },
   en: {
-    title: "Detectors & Raid Protection",
+    title: "Community protection",
     subtitle:
-      "Anti-spam, locale-bound anti-profanity (raw tokens never translated), SHA-256 sliding-window anti-flood, and Step-Up guarded newcomer/raid protection.",
+      "Set up filters for spam, offensive language and repeated messages. Newcomer and raid protection require extra confirmation.",
     refreshBtn: "Refresh",
     goModerationBtn: "Moderation",
     goRulesBtn: "Rules",
@@ -169,9 +169,9 @@ export const DETECTORS_COPY: Record<Locale, DetectorsCopy> = {
     forbiddenTitle: "Access to protection workspace denied",
     forbiddenBody:
       "Your current role does not hold permission to view detectors or protection modes in this project.",
-    nonClaimHeading: "Honest Observability Boundaries",
+    nonClaimHeading: "How decisions work",
     nonClaimNotice:
-      "Detectors and protection modes rely strictly on observed events (OBSERVED_ONLY): unknown history is never classified as a newcomer or bot, and matches emit REVIEW items without hidden auto-bans.",
+      "Only observed events count. Missing history does not mark someone as a newcomer or bot. Matches go to a moderator for review without an automatic ban.",
     readOnlyNotice:
       "Restricted access mode: updating policies and starting or stopping protection mode require administrative permissions.",
     states: {
