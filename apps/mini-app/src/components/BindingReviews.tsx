@@ -57,7 +57,7 @@ export function BindingReviews({ rows, tenant, name, actor, en, onDecision }: De
 
   if (rows === undefined || (Array.isArray(rows) && !rows.length)) return null;
   const t = (ru: string, english: string) => en ? english : ru;
-  return <section className="stack-sm" style={{ overflowWrap: "anywhere" }}>
+  return <section className="stack-sm s3-scope" style={{ overflowWrap: "anywhere" }}>
     <h3>{t("Перенос привязки бота", "Bot binding transfer")}</h3>
     <p>{t("При переносе бота владелец проекта не меняется.",
       "Transferring a bot leaves project ownership unchanged.")}</p>
@@ -68,7 +68,7 @@ export function BindingReviews({ rows, tenant, name, actor, en, onDecision }: De
       : !current.length
         ? <p role="status">{t("Срок согласования истёк. Обновите заявки.",
           "The review period has expired. Refresh the requests.")}</p>
-        : <ul className="stack-sm">{current.map(r => {
+        : <ul className="s3-register">{current.map(r => {
           const release = r.command === "CR-01.binding.transfer.v1";
           const expiry = new Date(r.expiresAtMs);
           return <li key={JSON.stringify(r)}>

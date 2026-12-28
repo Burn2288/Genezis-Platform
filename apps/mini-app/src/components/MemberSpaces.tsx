@@ -99,7 +99,7 @@ function Catalog({ projectId, locale }: Pick<Props, "projectId" | "locale">) {
 
   const visible = spaces?.filter(space => !filter || filter === space.state);
   return (
-    <section className="r3-card s4-panel stack-sm" style={{ overflowWrap: "anywhere" }}>
+    <section className="r3-card s4-panel stack-sm s3-scope" style={{ overflowWrap: "anywhere" }}>
       <button type="button" disabled={busy} onClick={() => void refresh()}>
         {busy ? (ru ? "Подождите…" : "Please wait…") : (ru ? "Обновить" : "Refresh")}
       </button>
@@ -123,7 +123,8 @@ function Catalog({ projectId, locale }: Pick<Props, "projectId" | "locale">) {
           {ru ? "Показать все" : "Show all"}
         </button>}
       </div>}
-      {visible?.map(space => (
+      {filter && !visible?.length && spaces && !error && !busy && <p role="status">{ru ? "По этому фильтру ничего нет" : "No spaces match this filter"}</p>}
+      <div className="s3-register">{visible?.map(space => (
         <div key={space.resource_id} className="s4-item stack-xs">
           <strong><bdi>{space.name}</bdi></strong>
           <small>{labels[space.state][locale]}</small>
@@ -148,7 +149,7 @@ function Catalog({ projectId, locale }: Pick<Props, "projectId" | "locale">) {
             </button>
           )}
         </div>
-      ))}
+      ))}</div>
     </section>
   );
 }

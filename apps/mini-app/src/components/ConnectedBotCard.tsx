@@ -43,7 +43,7 @@ export function ConnectedBotCard({ en, binding, bindings, resources }: Props) {
   const primaryName = resources.find(r => r.resource_id === binding.primary_resource_id)?.name?.trim();
   const checked = Date.parse(binding.checked_at ?? "");
   return (
-    <article data-testid="connected-bot" style={{ overflowWrap: "anywhere" }}>
+    <article className="s3-scope r6-panel" data-testid="connected-bot" style={{ overflowWrap: "anywhere" }}>
       <h3>{en ? "Bot" : "Бот"}{primaryName && <> · <bdi>{primaryName}</bdi></>}</h3>
       <strong data-testid="bot-binding-state">{bindingLabel(binding.binding_state, en)}</strong>
       <div className="text-sm">
@@ -64,7 +64,7 @@ export function ConnectedBotCard({ en, binding, bindings, resources }: Props) {
           {en ? "Linked resources" : "Связанные ресурсы"} · {linked.length}
         </summary>
         <p className="text-sm">{en ? "Bot ID" : "ID бота"} · <bdi>{binding.bot_id}</bdi></p>
-        <ul data-testid="bot-resources" className="stack-sm" style={{ paddingInlineStart: 20 }}>
+        <ul data-testid="bot-resources" className="s3-register">
           {linked.map(link => {
             const resource = resources.find(r => r.resource_id === link.primary_resource_id);
             const kind = resource?.resource_type === "CHANNEL"

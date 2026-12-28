@@ -146,7 +146,7 @@ export function SecondaryGroup({ tenantId, communityId, onResourcesChanged, reso
   }
 
   return (
-    <form className="r4-form" onSubmit={event => { event.preventDefault(); void submit(); }}>
+    <form className="r4-form s3-scope" onSubmit={event => { event.preventDefault(); void submit(); }}>
       {policy ? <p>{ru ? "Название изменится только в проекте. Настройки входа сохранятся."
         : "Only the project label changes. Entry settings stay the same."}</p> : resource ? <p>{ru
         ? "Вы и бот должны быть администраторами. Тип ресурса определится при проверке."
@@ -158,6 +158,9 @@ export function SecondaryGroup({ tenantId, communityId, onResourcesChanged, reso
           placeholder={resource && !policy ? "-100…" : undefined} readOnly={!policy && !!resource?.provider_chat_id}
           value={value} disabled={busy || !!pending} onChange={event => setValue(event.target.value)} />
       </label>
+      {!policy && resource && !!value.trim() && !valid && !resource.provider_chat_id &&
+        <p role="alert">{ru ? "Введите отрицательный номер чата без пробелов." : "Enter a negative chat ID without spaces."}</p>}
+      {pending && <p role="status">{ru ? "Проверьте данные перед подписью." : "Review the details before signing."}</p>}
       <button className="r4-primary" disabled={busy || !valid} type="submit">
         {policy ? pending ? (ru ? "Подписать и сохранить" : "Sign and save") : (ru ? "Изменить название" : "Rename")
           : resource

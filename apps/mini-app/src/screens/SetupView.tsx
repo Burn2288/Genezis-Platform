@@ -390,7 +390,9 @@ export function SetupView({
                 }}
                 onClick={() => { returnToLinks(showLinks); selectGroup(undefined); setActiveTab(id); }}
               >
-                {copy.tabs[id]}
+                <span>{copy.tabs[id]}</span>
+                {showLinks && (id === "custody" || id === "binding" || id === "lifecycle") &&
+                  <small className="r6-meta">{copy.actions[id]}</small>}
               </button>
             );
           })}
@@ -398,24 +400,27 @@ export function SetupView({
     );
     return (
       <section
-        className="stack-md"
+        className="stack-md s3-scope s3-settings"
         data-r4-level={fromLinks && !showLinks ? "group" : undefined}
         data-testid="setup-view"
+        data-s3-surface=""
         aria-labelledby="setup-view-heading"
       >
-        <h1 id="setup-view-heading" data-route-heading="true" tabIndex={-1}>
-          {showLinks ? copy.tabs.links : copy.title}
-        </h1>
+        <div className="s3-setup-title">
+          {fromLinks && !showLinks && <button type="button" data-r4-back className="r4-back"
+            aria-label={currentBot?.scope === scope ? (locale === "ru" ? "К боту" : "Back to bot") : copy.tabs.links}
+            onClick={() => { returnToLinks(false); selectGroup(undefined); setActiveTab("links"); }}>←</button>}
+          <h1 id="setup-view-heading" data-route-heading="true" tabIndex={-1}>
+            {showLinks ? copy.tabs.links : copy.title}
+          </h1>
+        </div>
         {project && !showLinks && activeTab !== "projects" && <strong>{project.name}</strong>}
-        {fromLinks && !showLinks && <button data-r4-back className="r4-back" onClick={() => {
-          returnToLinks(false); selectGroup(undefined); setActiveTab("links");
-        }}>← {currentBot?.scope === scope ? (locale === "ru" ? "К боту" : "Bot") : copy.tabs.links}</button>}
         {panel}
         {!(showLinks && currentBot?.scope === scope) && <details className="r4-card" key={activeTab}>
           <summary style={{ minHeight: 44, cursor: "pointer", fontWeight: 600 }}>
             {locale === "ru" ? "Другие настройки" : "Other settings"}
           </summary>
-          {project && <p>{project.name}</p>}
+          {project && showLinks && <p>{project.name}</p>}
           {navigation}
         </details>}
         <button
@@ -445,6 +450,7 @@ export function SetupView({
     <section
       className="stack-md"
       data-testid="setup-view"
+      data-s3-surface=""
       aria-labelledby="setup-view-heading"
     >
       <header className="card stack-sm">

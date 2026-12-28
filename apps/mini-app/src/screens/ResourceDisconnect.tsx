@@ -96,8 +96,8 @@ export function ResourceDisconnect({ resource, binding, refresh }: {
       if (live.current) wait(false);
     }
   }
-  return <div className="stack-sm">
-    {review && <p>{ru
+  return <div className="stack-sm s3-scope">
+    {review && <p role="alert">{ru
       ? "Бот перестанет обслуживать единственную группу проекта. Владелец сохранится. Права бота в Telegram не изменятся."
       : "The bot will stop serving this project’s only group. Ownership and Telegram permissions will stay unchanged."}
       {" "}<bdi>{resource.name}</bdi> · {ru ? "Бот" : "Bot"} <bdi>{binding.bot_id}</bdi></p>}

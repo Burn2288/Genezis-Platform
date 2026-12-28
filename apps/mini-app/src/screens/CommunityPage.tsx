@@ -176,7 +176,7 @@ export function CommunityPage({ project, community, application, settings }: Pro
     home.onboarding?.state === "NOT_STARTED" && !home.onboarding.submission_id;
 
   return (
-    <section className="at-box">
+    <section className="at-box s3-scope s3-community">
       {invited && !settings && <header>
         <h2>{en ? "Community invitation" : "Приглашение в сообщество"}</h2>
         <p>{en ? "Read the description and rules before applying. Opening this invitation grants no access."
@@ -277,8 +277,9 @@ function CommunityEditor({ project, community, home, en, editing, edit, saved }:
 
   const title = name.trim();
   const text = description.trim();
-  const invalid = !title || Array.from(title).length > 120 || Array.from(text).length > 2048 ||
-    /\p{Cc}/u.test(title + text.replaceAll("\n", ""));
+  const badName = !title || Array.from(title).length > 120 || /\p{Cc}/u.test(title);
+  const badDescription = Array.from(text).length > 2048 || /\p{Cc}/u.test(text.replaceAll("\n", ""));
+  const invalid = badName || badDescription;
   async function submit() {
     const signal = controller.current?.signal;
     if (!signal || signal.aborted || writing.current || version === undefined || invalid) return;
@@ -314,14 +315,16 @@ function CommunityEditor({ project, community, home, en, editing, edit, saved }:
       <p>{en ? "These changes also update the project. Members can see the description."
         : "Название и описание изменятся и в проекте. Описание видно участникам."}</p>
       <label>{en ? "Community name" : "Название сообщества"}
-        <input className="field-input" required disabled={busy} value={name} onChange={e => rename(e.target.value)} />
+        <input className="field-input" required disabled={busy} value={name} aria-invalid={badName} onChange={e => rename(e.target.value)} />
+        {badName && <small role="alert">{en ? "Use 1–120 characters without control characters." : "Введите от 1 до 120 символов без управляющих знаков."}</small>}
       </label>
       <label>{en ? "Community description" : "Описание сообщества"}
-        <textarea className="field-input" rows={4} disabled={busy} value={description}
+        <textarea className="field-input" rows={4} disabled={busy} aria-invalid={badDescription} value={description}
           onChange={e => describe(e.target.value)} />
       </label>
-      {invalid && <p role="alert">{en ? "Use 1–120 characters for the name and up to 2048 for the description. Remove control characters."
-        : "Название должно содержать от 1 до 120 символов, описание — до 2048. Уберите управляющие символы."}</p>}
+      <small className="r6-meta">{Array.from(text).length} / 2048</small>
+      {badDescription && <p role="alert">{en ? "Use up to 2048 characters. Remove control characters."
+        : "Введите до 2048 символов. Уберите управляющие знаки."}</p>}
       <button type="submit" disabled={busy || invalid || (title === home.name && text === home.description)}>
         {en ? "Save changes" : "Сохранить изменения"}
       </button>

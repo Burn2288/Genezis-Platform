@@ -156,9 +156,9 @@ function AvailableRoles({ compact = false }: { compact?: boolean }) {
     <section className="at-box" data-testid="personal-roles">
       {!compact && <h2>{title}</h2>}
       {active.length ? active.map(p => (
-        <p key={JSON.stringify([p.project_id, p.community_id])}>
-          {p.name} — {t.roles[p.presentation_role]?.title}
-        </p>
+        <div className="s3-heading" key={JSON.stringify([p.project_id, p.community_id])}>
+          <bdi>{p.name}</bdi><small className="r6-meta">{t.roles[p.presentation_role]?.title}</small>
+        </div>
       )) : <p>{locale === "ru"
         ? "В активных проектах пока нет ролей. Создайте проект или попросите владельца пригласить вас."
         : "You have no roles in active projects yet. Create a project or ask an owner to invite you."}</p>}
@@ -414,7 +414,7 @@ export function PersonalProjects({
       project:target.project_id, community:target.community_id, open:connect,
     }}>{shared}</ResourceConnectionContext.Provider>;
     if (setup.links && !resume) return advanced;
-    if (resume) return <section data-r4-level="connection" className="r4-section">
+    if (resume) return <section data-r4-level="connection" className="r4-section s3-scope">
       <button data-r4-back className="r4-back" onClick={() => returnFromConnection(true)}>
         ← {setup.links ? (locale === "ru" ? "Боты и группы" : "Bots and groups") : setup.heading}
       </button>
@@ -422,7 +422,7 @@ export function PersonalProjects({
       <ProjectConnection key={target.project_id} project={target} />
     </section>;
     return (
-      <>
+      <div className="r6-stack s3-scope">
         <h1>{setup.heading}</h1>
         <strong style={{overflowWrap: "anywhere"}}>{target.name}</strong>
           <section className="r4-card">
@@ -440,7 +440,7 @@ export function PersonalProjects({
           <summary style={{cursor: "pointer", paddingBlock: 12}}>{setup.advanced}</summary>
           {advancedOpened && advanced}
         </details>
-      </>
+      </div>
     );
   }
   if (resumeProfile) {
@@ -475,7 +475,7 @@ export function PersonalProjects({
   if (create)
     return (
       <form
-        className="r4-card r4-form r3-project-create"
+        className="r4-card r4-form r3-project-create s3-scope"
         onSubmit={(e) => {
           e.preventDefault();
           if (!name.trim() || busy || atLimit) return;
@@ -500,7 +500,8 @@ export function PersonalProjects({
             placeholder={copy.example}
           />
         </label>
-        <p id="name-hint">{copy.hint}</p>
+        <small id="name-hint" className="r6-meta">{copy.hint}</small>
+        {name.length > 0 && !name.trim() && <p role="alert">{locale === "ru" ? "В названии не могут быть только пробелы." : "Enter a name containing more than spaces."}</p>}
         <ProjectDescription value={description} change={describe} busy={busy} />
         <FtProjectQuota quota={data.quota} locale={locale} />
         <button className="r4-primary" disabled={busy || !name.trim() || atLimit}>
@@ -524,7 +525,7 @@ export function PersonalProjects({
         binding_id: selected.binding_id,
       });
     return (
-      <section data-r4-level="project" className="r4-section">
+      <section data-r4-level="project" className="r4-section s3-scope">
         <div className="r5-overview">
           <button data-r4-back aria-label={copy.all}
             className="r4-back"
@@ -542,7 +543,10 @@ export function PersonalProjects({
               : "Review project settings here. Management options depend on your role and the project state."} />
         </div>
         <section className={ready && guided ? "at-box ft-open-project" : "at-box"}>
-          <h2 style={{overflowWrap:"anywhere"}}>{selected.name}</h2>
+          <div className="s3-heading">
+            <h2><bdi>{selected.name}</bdi></h2>
+            <span className="s3-status" data-state={selected.state}>{status[selected.state]}</span>
+          </div>
           {ready && guided && managementLink && (
             <div className="r5-manage" aria-busy={busy}>
               {!busy && managementLink(selected.project_id, selected.community_id)}
@@ -574,7 +578,7 @@ export function PersonalProjects({
           {!guided && selected.state === "ACTIVE" && (
             <>
               <p role="status">
-                {status[selected.state]} · {copy.step(index + 1)} ·{" "}
+                {copy.step(index + 1)} ·{" "}
                 {steps[selected.step]}
               </p>
               <progress aria-label={copy.progress} max={4} value={index + 1} />

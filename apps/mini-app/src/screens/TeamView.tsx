@@ -1108,6 +1108,7 @@ function StandardTeam({
     <section
       className="team-view stack-md"
       data-testid="team-view"
+      data-s3-surface=""
       aria-labelledby={headingId}
     >
       {/* Header & Context Bar */}
@@ -1355,7 +1356,7 @@ function StandardTeam({
               />
             </div>
 
-            <div className="stack-sm" data-testid="team-members-list">
+            <div className="s3-register" data-testid="team-members-list">
               {teamData.members.length === 0 ? (
                 <EmptyState
                   testId="team-members-empty"
@@ -1385,7 +1386,9 @@ function StandardTeam({
                             {member.subject_id}
                           </strong>
                         </div>
-                        <StatusBadge tone="ok" label={copy.memberStateActive} />
+                        <StatusBadge tone={member.state === "ACTIVE" ? "ok" : "neutral"}
+                          label={member.state === "ACTIVE" ? copy.memberStateActive :
+                            (effectiveLocale === "ru" ? "Активность не подтверждена" : "Activity unconfirmed")} />
                       </div>
 
                       <dl className="status-dl">
@@ -1414,8 +1417,8 @@ function StandardTeam({
                         )}
                       </dl>
 
-                      <div className="stack-xs">
-                        <span className="text-xs text-muted">{copy.capabilitiesLabel}</span>
+                      <details>
+                        <summary>{copy.capabilitiesLabel} · {member.capabilities.length}</summary>
                         {member.capabilities.length === 0 ? (
                           <span className="text-xs text-muted">{copy.noCapabilitiesText}</span>
                         ) : (
@@ -1431,7 +1434,7 @@ function StandardTeam({
                             ))}
                           </div>
                         )}
-                      </div>
+                      </details>
 
                       <div className="row-wrap">
                         {multiGrants ? (
@@ -1529,7 +1532,7 @@ function StandardTeam({
               </div>
             </div>
 
-            <div className="stack-sm" data-testid="team-invitations-list">
+            <div className="s3-register" data-testid="team-invitations-list">
               {teamData.invitations.length === 0 ? (
                 <EmptyState
                   testId="team-invitations-empty"

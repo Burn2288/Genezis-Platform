@@ -285,6 +285,7 @@ export function ProjectsSetupPanel({
     <section
       className="stack-md"
       data-testid="projects-setup-panel"
+      data-s3-surface=""
       aria-labelledby="projects-setup-heading"
     >
       <div className="card stack-sm">
@@ -708,11 +709,11 @@ export function OperatorProjectPanel({
   const group = detail?.resource_setup;
   const state = detail?.state ?? project.state;
   return (
-    <section className="at-box" data-testid="projects-setup-panel">
+    <section className="at-box s3-scope" data-testid="projects-setup-panel">
       <h2>{copy.title}</h2>
-      <div data-testid="project-detail-card">
+      <div className="s3-heading" data-testid="project-detail-card">
         <strong>{detail?.name ?? project.name}</strong>
-        <div data-testid="project-detail-state-badge">
+        <div className="s3-status" data-state={state} data-testid="project-detail-state-badge">
           {Object.hasOwn(projectStates, state)
             ? projectStates[state as HomeProjectSummary["state"]]
             : copy.unknown}
@@ -770,22 +771,17 @@ export function OperatorProjectPanel({
       {others.length > 0 && (
         <div className="stack-sm" data-testid="projects-list">
           <h3>{copy.switchProject}</h3>
-          {others.map((p) => (
+          <div className="s3-register">{others.map((p) => (
             <button
               key={p.project_id}
               type="button"
               data-testid={`project-item-${p.project_id}`}
-              style={{
-                width: "100%",
-                background: "var(--accent-soft)",
-                color: "var(--ink-primary)",
-                overflowWrap: "anywhere",
-              }}
+              className="s3-heading"
               onClick={() => select(p.project_id)}
             >
-              {p.name} · {projectStates[p.state]}
+              <bdi>{p.name}</bdi><small>{projectStates[p.state]} ›</small>
             </button>
-          ))}
+          ))}</div>
         </div>
       )}
     </section>

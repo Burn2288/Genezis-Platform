@@ -473,6 +473,7 @@ export function CustodyPanel({
     <section
       className="stack-md"
       data-testid="custody-panel"
+      data-s3-surface=""
       aria-labelledby="custody-panel-heading"
     >
       {!synthetic ? (
@@ -724,7 +725,7 @@ export function CustodyPanel({
         )}
 
         {loadPhase === "READY" && (
-          <div className="stack-sm" data-testid="custody-status-list">
+          <div className="s3-register" data-testid="custody-status-list">
             {receipts.length === 0 ? (
               <EmptyState
                 title={copy.emptyTitle}
@@ -747,7 +748,7 @@ export function CustodyPanel({
                     />
                   </div>
 
-                  <p>{receipt.receipt_usable ? copy.usableYes : copy.usableNo} · {copy.expiresAtLabel} {formatUtcDateTime(receipt.expires_at)}</p>
+                  <p className="r6-meta">{receipt.receipt_usable ? copy.usableYes : copy.usableNo} · {copy.expiresAtLabel} {formatUtcDateTime(receipt.expires_at)}</p>
                   <details>
                     <summary>{ru ? "Технические подробности" : "Technical details"}</summary>
                     <code className="mono-id">{receipt.custody_receipt_id}</code>

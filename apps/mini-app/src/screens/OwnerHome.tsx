@@ -608,7 +608,7 @@ export function OwnerHome({
 
   if (home.viewState === "LOADING") {
     return (
-      <section className="stack-md" data-testid="home-owner" aria-labelledby="owner-home-heading">
+      <section className="stack-md s3-scope" data-testid="home-owner" aria-labelledby="owner-home-heading">
         {renderHeaderCard(false)}
         <LoadingState detail={t.a11y.loadingData} />
       </section>
@@ -617,7 +617,7 @@ export function OwnerHome({
 
   if (home.viewState === "ERROR") {
     return (
-      <section className="stack-md" data-testid="home-owner" aria-labelledby="owner-home-heading">
+      <section className="stack-md s3-scope" data-testid="home-owner" aria-labelledby="owner-home-heading">
         {renderHeaderCard(false)}
         <ErrorState
           code={home.lastError?.code}
@@ -631,7 +631,7 @@ export function OwnerHome({
 
   if (home.viewState === "UNKNOWN") {
     return (
-      <section className="stack-md" data-testid="home-owner" aria-labelledby="owner-home-heading">
+      <section className="stack-md s3-scope" data-testid="home-owner" aria-labelledby="owner-home-heading">
         {renderHeaderCard(false)}
         <UnknownOutcomeBanner
           correlationId={home.lastCorrelationId}
@@ -648,7 +648,7 @@ export function OwnerHome({
       : snap?.community_id ?? undefined;
 
     return (
-      <section className="stack-md" data-testid="home-owner" aria-labelledby="owner-home-heading">
+      <section className="stack-md s3-scope" data-testid="home-owner" aria-labelledby="owner-home-heading">
         {renderHeaderCard(false)}
         <OfflineLimitedBanner
           cachedAt={snap?.cachedAt ?? null}
@@ -737,7 +737,7 @@ export function OwnerHome({
 
   if (home.viewState === "EMPTY" && !home.activeProject && !home.homeRead) {
     return (
-      <section className="stack-md" data-testid="home-owner" aria-labelledby="owner-home-heading">
+      <section className="stack-md s3-scope" data-testid="home-owner" aria-labelledby="owner-home-heading">
         {renderHeaderCard(false)}
         <EmptyState
           title={t.app.noProjectSelected}
@@ -759,7 +759,7 @@ export function OwnerHome({
   ];
 
   return (
-    <section className="stack-md" data-testid="home-owner" aria-labelledby="owner-home-heading">
+    <section className="stack-md s3-scope" data-testid="home-owner" aria-labelledby="owner-home-heading">
       {renderHeaderCard(true)}
 
       {community && (

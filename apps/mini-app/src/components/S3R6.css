@@ -1,0 +1,184 @@
+/* Project surfaces keep the host role palette, including embedded non-operator views. */
+:is(.s3-scope,[data-s3-surface],.s3-register,.s3-progress,.s3-invite-list) {
+  --s3-line:var(--r6-line,var(--border-subtle,#343642));
+  --s3-surface:var(--r6-surface,var(--bg-surface,#16191f));
+  --s3-accent:var(--r6-accent,var(--r3-accent,var(--accent-primary,#c6aaff)));
+  --s3-muted:var(--r6-muted,var(--ink-secondary,#b6bdcc));
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  box-sizing:border-box;
+}
+.atlas[data-mode] :is(.s3-scope,[data-s3-surface]) {
+  font-size:14px;
+  font-weight:400;
+  line-height:1.4;
+}
+.atlas[data-mode] :is(.s3-scope,[data-s3-surface]) :is(h1,h2,h3) {
+  font-size:16px;
+  font-weight:600;
+  line-height:1.3;
+  margin-block:4px;
+}
+.atlas[data-mode] :is(.s3-scope,[data-s3-surface]) h1 { font-size:18px }
+.atlas[data-mode] :is(.s3-scope,[data-s3-surface]) :is(.card,.at-box,.r4-card,.s4-panel) {
+  min-width:0;
+  padding:12px;
+  border-radius:14px;
+  border-color:var(--s3-line);
+  box-shadow:none;
+  background:var(--s3-surface);
+}
+.atlas[data-mode] :is(.s3-scope,[data-s3-surface]) :is(.row-between,.row-wrap,.status-dl-row,.r4-tabs) {
+  flex-wrap:wrap;
+  gap:8px;
+}
+:is(.s3-scope,[data-s3-surface]) :is(.row-between,.row-wrap,.status-dl-row,.s3-heading) > * {
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+:is(.s3-scope,[data-s3-surface]) :is(input,select,textarea,button,summary) {
+  box-sizing:border-box;
+  max-width:100%;
+  min-width:0;
+  scroll-margin-block:80px 112px;
+}
+.atlas[data-mode] :is(.s3-scope,[data-s3-surface]) :is(input:not([type=radio],[type=checkbox],[type=hidden]),select,textarea) {
+  width:100%;
+  min-height:44px;
+  border-radius:10px;
+  padding:10px 12px;
+  font-size:16px;
+}
+:is(.s3-scope,[data-s3-surface]) :is(button,summary) {
+  min-height:44px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+:is(.s3-scope,[data-s3-surface]) summary { cursor:pointer; align-content:center }
+:is(.s3-scope,[data-s3-surface]) button:disabled { cursor:not-allowed }
+:is(.s3-scope,[data-s3-surface]) :is(button,input,textarea,select,summary):focus-visible {
+  outline:2px solid var(--s3-accent);
+  outline-offset:-2px;
+}
+:is(.s3-scope,[data-s3-surface]) [aria-invalid=true] { border-color:#f19a9a }
+:is(.s3-scope,[data-s3-surface]) :is(small,.r6-meta,.text-xs) { font-size:12px; line-height:1.4 }
+:is(.s3-scope,[data-s3-surface]) :is(input,textarea)[readonly] { border-style:dashed; color:var(--s3-muted) }
+.s3-heading,.s3-progress { display:flex; align-items:center; gap:8px; justify-content:space-between }
+.s3-progress { font-size:13px; font-weight:500; color:var(--s3-accent) }
+.atlas[data-mode] .s3-progress progress { flex:1; min-width:40px; width:auto; height:6px; accent-color:var(--s3-accent) }
+.s3-status { flex:none; font-size:12px; color:var(--s3-muted); background:var(--r6-soft,#ffffff0a); border-radius:8px; padding:4px 8px }
+.s3-status[data-state=ACTIVE] { color:#8de5bc }
+.s3-status[data-state=DISABLED] { color:#ffaaa5 }
+.s3-register,.s3-scope.r3-links .rl-list {
+  list-style:none;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:0;
+  background:var(--s3-surface);
+  margin:0;
+  padding:0;
+  border-radius:14px;
+}
+.s3-register:empty { display:none }
+.atlas[data-mode] .s3-register > :is(article,li,details,.s4-item,.r3-row,button),
+.atlas[data-mode] .s3-scope.r3-links .rl-list > details {
+  background:none;
+  border:none;
+  border-radius:0;
+  box-shadow:none;
+  padding:8px 12px;
+  min-width:0;
+  margin:0;
+}
+.atlas[data-mode] .s3-register > :not([hidden]) ~ :is(article,li,details,.s4-item,.r3-row,button),
+.atlas[data-mode] .s3-scope.r3-links .rl-list > details + details {
+  border-top:1px solid var(--s3-line);
+}
+.atlas[data-mode] .s3-scope.r3-links .rl-list > details { padding:0 }
+.s3-scope.r3-links .rl-list summary { padding:8px 12px; gap:12px }
+.s3-scope.r3-links summary > span { min-width:0; flex:1 }
+.s3-scope.r3-links .rl-tiles summary > svg:last-child { display:none }
+.s3-scope.r3-links details[open] summary > svg:last-child { transform:rotate(90deg) }
+.s3-scope.r3-links .rl-info { padding:4px 12px 12px }
+.s3-scope.r3-links .rl-binding-note { font-size:13px; color:var(--s3-muted) }
+.s3-scope.r3-links > section { margin-top:12px }
+.s3-scope.r3-links > input { margin-bottom:8px }
+.atlas[data-mode] .s3-roster .s3-register > details { padding:0 }
+.atlas[data-mode] .s3-roster .s3-register > details > summary { gap:8px; padding:8px 0 }
+.s3-roster .s3-register summary > span { min-width:0 }
+.s3-roster .s3-register summary > span:last-child { font-size:12px }
+.s3-team time { color:var(--s3-muted); font-size:12px }
+.atlas[data-mode] .s3-community,.s3-team,.s3-settings,.s3-grant[open] {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+}
+.s3-community > article.s4-panel { padding:0; border:none }
+.s3-community > [data-testid=community-publication] { border-top:1px solid var(--s3-line); padding-top:8px }
+.atlas[data-mode] .s3-settings .setup-tabs { display:grid; grid-template-columns:minmax(0,1fr); gap:4px }
+.atlas[data-mode] .s3-settings .setup-tabs .setup-tab { text-align:start; padding:8px 12px; width:100% }
+.atlas[data-mode] .s3-invite-list > details.at-profile-details {
+  padding:0 12px;
+  margin:0;
+  background:none;
+  border:none;
+  border-radius:0;
+  border-top:1px solid var(--s3-line);
+}
+.atlas[data-mode] .s3-invite-list > details.at-profile-details > summary {
+  display:flex;
+  gap:12px;
+  min-height:44px;
+  align-items:center;
+  color:var(--ink-primary);
+  cursor:pointer;
+  font-size:15px;
+  font-weight:550;
+  padding:0;
+}
+.s3-invite-list > details > summary::before {
+  content:"";
+  width:20px;
+  height:20px;
+  flex:none;
+  background:var(--s3-accent);
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M20 8v6m-3-3h6'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.s3-invite-list > details > summary::after { content:""; margin-inline-start:auto; width:7px; height:7px; border-right:1.5px solid; border-bottom:1.5px solid; transform:rotate(45deg) }
+.s3-invite-list > details[open] > summary::after { transform:rotate(225deg) }
+.s3-invite-list > details[open] { padding-bottom:12px }
+.s3-invite-list > p { padding:8px 12px }
+.s3-invite-list > details > summary:focus-visible { outline:2px solid var(--s3-accent) }
+@media (prefers-reduced-motion:no-preference) {
+  :is(.s3-scope,[data-s3-surface],.s3-invite-list) :is(summary,button) { transition:background-color 160ms ease,color 160ms ease }
+  .s3-scope.r3-links summary > svg:last-child,.s3-invite-list > details > summary::after { transition:transform 160ms ease }
+}
+:is(.s3-scope,[data-s3-surface],.s3-invite-list) :is(summary,button:enabled):active { background-color:var(--r6-soft,#ffffff12) }
+.atlas[data-mode] .s3-register > button {
+  color:var(--s3-accent);
+  text-align:start;
+  width:100%;
+}
+.atlas[data-mode] .s3-binding-actions > button.r4-danger { color:#ffaaa5 }
+.atlas[data-mode] .s3-register > button:enabled:active { background:var(--r6-soft,#ffffff0f) }
+.atlas[data-mode] .s3-settings .setup-tabs button.setup-tab { display:grid; gap:4px; justify-items:start }
+.s3-settings .setup-tab small { text-align:start; color:var(--s3-muted) }
+.s3-setup-title { display:flex; gap:8px; align-items:center }
+.s3-setup-title .r4-back { flex:0 0 44px }
+.atlas[data-mode] .s3-invite-list > details.at-profile-details[open] { padding-bottom:12px }
+.atlas[data-mode] .s3-invite-list > details.at-profile-details > summary { list-style:none }
+.s3-invite-list > details > summary::-webkit-details-marker { display:none }
+.s3-heading { flex-wrap:wrap }
+.s3-heading > :first-child { flex:1 1 140px }
+.s3-register > article > .row-between { min-width:0 }
+.atlas[data-mode] .s3-register > article > .row-between > .stack-xs { flex:1 1 128px }
+.atlas[data-mode] .s3-team .s3-register > details > summary > span:last-child { max-width:36% }
+.atlas[data-mode] .s3-register > article > :is(p,small), .s3-team .s3-register time { margin-block:0 }
+.s3-register > details[open] > summary { color:var(--s3-accent) }
+.atlas[data-mode] .s3-register > article > details > summary { color:var(--s3-accent); font-size:14px }
+.r51-projects .r5-roles .s3-heading { padding-block:8px; gap:8px }
+.r51-projects .r5-roles .s3-heading + .s3-heading { border-top:1px solid var(--r6-line,#343642) }
+.atlas[data-mode] .s3-scope.r3-links :is(.rl-list,.rl-tiles) summary:focus-visible { outline-offset:-3px }
+.atlas[data-mode] .s3-scope.r3-links [aria-pressed=true] { background:var(--s3-accent); color:#11121a }

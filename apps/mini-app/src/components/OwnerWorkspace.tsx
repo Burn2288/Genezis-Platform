@@ -55,7 +55,7 @@ export function OwnerWorkspace({ tenant, actor, name, en, onChanged, taskOnly = 
   }
   const unknown = t("Не удалось подтвердить результат. Откройте проект заново и проверьте статус передачи перед повтором.",
     "Outcome unknown. Reopen the project and check the transfer status before retrying.");
-  const body = <section className="r4-card r4-form">
+  const body = <section className="r4-card r4-form s3-scope">
     <p className="r4-hint">{taskOnly ? t("Проверьте запросы, адресованные вам.", "Review requests addressed to you.")
       : t("Предложение → Независимое согласование → Принятие новым владельцем",
           "Offer → Independent approval → Acceptance by the new owner")}</p>

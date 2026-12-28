@@ -664,6 +664,7 @@ function ManagementResources({
     <section
       className="stack-md"
       data-testid="resources-panel"
+      data-s3-surface=""
       aria-labelledby="resources-panel-heading"
     >
       {/* Header & Security Boundary Card */}
@@ -951,7 +952,7 @@ function ManagementResources({
         )}
 
         {!loading && !loadError && resources.length > 0 && (
-          <div className="stack-md" data-testid="resources-list">
+          <div className="s3-register" data-testid="resources-list">
             {resources.map((resource) => {
               const stateMeta = resourceStateMeta(resource.state, copy);
               const adminRight = triStateMeta(resource.is_administrator, copy);
@@ -994,7 +995,10 @@ function ManagementResources({
                   <div className="row-between">
                     <div className="stack-xs">
                       <strong className="text-base">{resource.name}</strong>
-                      <code className="mono-id">{resource.resource_id}</code>
+                      <small className="r6-meta">{resource.resource_type === "CHANNEL"
+                        ? (locale === "ru" ? "Канал" : "Channel")
+                        : resource.resource_type === "GROUP" ? (locale === "ru" ? "Группа" : "Group")
+                        : (locale === "ru" ? "Ресурс" : "Resource")}</small>
                     </div>
                     <StatusBadge
                       tone={stateMeta.tone}
@@ -1004,7 +1008,9 @@ function ManagementResources({
                     />
                   </div>
 
-                  {/* Resource Core Metadata */}
+                  <details>
+                  <summary>{locale === "ru" ? "Идентификаторы и данные проверки" : "Identifiers and verification details"}</summary>
+                  <code className="mono-id">{resource.resource_id}</code>
                   <dl className="status-dl">
                     <div className="status-dl-row">
                       <dt>{copy.typeKindLabel}</dt>
@@ -1059,6 +1065,7 @@ function ManagementResources({
                     </div>
                   </dl>
 
+                  </details>
                   {/* Distinct Bot Rights Indicators */}
                   <div
                     className="card stack-xs"

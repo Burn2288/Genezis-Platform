@@ -59,7 +59,7 @@ export function BotIntakeStatus({ tenant, history, en, original }: {
       if (generation === seq.current) wait(false);
     }
   }
-  return <details>
+  return <details className="s3-scope">
     <summary>{en ? "Token intake status" : "Статус приёма токена"}</summary>
     {original && <button type="button" disabled={busy} onClick={() => void check({ intake_request_id: original })}>
       {en ? "Check the last request" : "Проверить последний запрос"}
@@ -73,11 +73,11 @@ export function BotIntakeStatus({ tenant, history, en, original }: {
           : "Не отправляйте токен повторно для проверки. Нажмите «Обновить подключения» внизу и снова откройте «Статус приёма токена». Если появилась запись, нажмите «Проверить» рядом с ботом."}</p>
       </details>
     </>}
-    {history.map((row, i) => <button type="button" key={row.intake_request_id} disabled={busy}
+    <div className="s3-register">{history.map((row, i) => <button type="button" key={row.intake_request_id} disabled={busy}
       onClick={() => void check(row)}>
       {en ? "Check" : "Проверить"} · {row.purpose === "ROTATE" ? (en ? "Replacement" : "Замена")
         : (en ? "Connection" : "Подключение")} · {row.bot_id} · №{history.length - i}
-    </button>)}
+    </button>)}</div>
     {busy && <p role="status">{en ? "Checking…" : "Проверяем…"}</p>}
     {failed && <p role="alert">{en ? "Status unavailable. Refresh connections." : "Статус недоступен. Обновите подключения."}</p>}
     {status && <div role="status">

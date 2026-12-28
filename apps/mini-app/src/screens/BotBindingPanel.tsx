@@ -799,6 +799,7 @@ export function BotBindingPanel({
     <section
       className="stack-md"
       data-testid="binding-panel"
+      data-s3-surface=""
       aria-labelledby="binding-panel-heading"
     >
       <header className="card stack-sm">
@@ -1121,7 +1122,7 @@ export function BotBindingPanel({
             message={copy.listEmptyMessage}
           />
         ) : (
-          <div className="stack-sm">
+          <div className="s3-register">
             {bindings.map((binding) => {
               const linkedResource = resourceById.get(binding.primary_resource_id);
               const isStaged = binding.binding_state === "STAGED";
@@ -1144,7 +1145,8 @@ export function BotBindingPanel({
                 >
                   <div className="row-between">
                     <div className="stack-xs">
-                      <strong className="text-sm">{binding.bot_id}</strong>
+                      <strong className="text-sm">{linkedResource?.name || (locale === "ru" ? "Привязка бота" : "Bot binding")}</strong>
+                      <small className="r6-meta">{locale === "ru" ? "Бот" : "Bot"} · {binding.bot_id}</small>
 
                     </div>
                     <div className="row-wrap">
@@ -1167,9 +1169,7 @@ export function BotBindingPanel({
                   </div>
 
                   <dl className="status-dl">
-                    {linkedResource && <div className="status-dl-row">
-                      <dt>{copy.fieldPrimaryResource}</dt><dd>{linkedResource.name}</dd>
-                    </div>}
+
                     <div className="status-dl-row">
                       <dt>{copy.fieldVerificationStatus}</dt>
                       <dd>

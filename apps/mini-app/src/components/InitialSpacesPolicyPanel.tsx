@@ -222,7 +222,7 @@ export function InitialSpacesPolicyPanel({
 
   return (
     <section
-      className="card stack-sm policy-panel"
+      className="card stack-sm policy-panel s3-scope"
       data-testid="spaces-policy-panel"
       aria-label={copy.heading}
       style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
@@ -423,7 +423,7 @@ export function InitialSpacesPolicyPanel({
         ) : (
           <ul
             data-testid="policy-history-list"
-            className="stack-xs"
+            className="s3-register"
             style={{ listStyle: "none", margin: 0, padding: 0, minWidth: 0 }}
           >
             {sortedHistory.map((rev) => {
