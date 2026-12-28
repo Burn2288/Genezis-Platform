@@ -12,6 +12,10 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct MfaState {
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub(crate) idle_floor_us: std::collections::BTreeMap<String, i64>,
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub(crate) idle_minutes: std::collections::BTreeMap<String, i64>,
     #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
     #[serde(default)]
     pub(crate) platform_restrictions: crate::core_ops::browser_session::platform_admin::UserRestrictions,
