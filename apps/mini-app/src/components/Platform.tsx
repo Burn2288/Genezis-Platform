@@ -3,6 +3,7 @@ import { R3Icon, R3Row, R3Title } from "./R3";
 import "./PlatformR3.css";
 import "./Admin51.css";
 import "./S2R6.css";
+import "./S2R61.css";
 import { PlatformSettings } from "./PlatformSettings";
 import { PlatformOp } from "./PlatformOp";
 import { useHome } from "../state/homeContext";
@@ -1792,7 +1793,7 @@ type Destination =
   | { kind: "event"; event: Event };
 
 // Keep the source mounted. Only identifiers cross into a new authorization check.
-export function Related({ target, audit }: { target: Destination; audit: boolean }) {
+export function Related({ target, audit, trigger }: { target: Destination; audit: boolean; trigger?: React.ReactNode }) {
   const { t, locale } = usePlatformText();
   const dialog = useRef<HTMLDialogElement>(null);
   const [opened, show] = useState<Destination>();
@@ -1802,7 +1803,10 @@ export function Related({ target, audit }: { target: Destination; audit: boolean
     : target.kind === "resource" ? (target.group ? "Открыть группу" : "Открыть ресурс")
     : target.kind === "project" ? (target.timeline ? "Журнал проекта" : "Открыть проект") : "Карточка события");
   return <>
-    <button type="button" onClick={() => { show(target); dialog.current?.showModal(); }}>{label}</button>
+    <button type="button" className={trigger ? "s61-resource" : undefined}
+      onClick={() => { show(target); dialog.current?.showModal(); }}>
+      {trigger ? <>{trigger}<R3Icon name="go" size={16} /></> : label}
+    </button>
     <dialog ref={dialog} aria-label={label} onClose={event => {
       // React forwards nested dialog close events to the parent cards.
       if (event.target === event.currentTarget) show(undefined);
@@ -2408,8 +2412,8 @@ function Overview({ reportTickets, searching, audit, days, setDays, totals, show
       <div className="s2-head">
         <button data-r4-back className="r4-back" onClick={() => { explain(""); showTotals(false); }}>{t("← Назад")}</button>
         <R3Title title={ru ? "Статистика" : "Statistics"} help={ru
-          ? "Активные — пользователи с активностью в сохранённых сессиях за выбранный скользящий период. Новые — зарегистрированные за это окно. Участники — уникальные активные участники действующих проектов. Учитываются опубликованные правила, расхождения в привязках и незакрытые обращения в пределах ваших прав."
-          : "Active users had activity in retained sessions during the rolling window. New users registered in that window. Members are distinct active members of active projects. Counts include published rules, binding discrepancies and open tickets visible to you."} />
+          ? "Активные — пользователи с активностью в сохранённых сессиях за выбранный скользящий период. Новые — зарегистрированные за это окно. В действующих проектах каждый человек с активным членством учитывается один раз. Учитываются опубликованные правила, расхождения в привязках и незакрытые обращения в пределах ваших прав."
+          : "Active users had activity in retained sessions during the rolling window. New users registered in that window. Each person with active membership in an active project is counted once. Counts include published rules, binding discrepancies and open tickets visible to you."} />
       </div>
       <div className="s2-line"><small>{ru ? "Активность и регистрации" : "Activity and signups"}</small>
       <select aria-label={t("Период")} value={days} onChange={e => {
@@ -2432,7 +2436,7 @@ function Overview({ reportTickets, searching, audit, days, setDays, totals, show
       </div>
       <div className="s6-counters">
         {metric(t("Новые пользователи"), periodCount("new_users"), () => users("new"))}
-        {metric(ru ? "Участники сообществ" : "Community members", registryCount("known_members"))}
+        {metric(ru ? "Участники проектов" : "Project members", registryCount("known_members"))}
         {metric(t("Открытые обращения"), registryCount("open_tickets"), support)}
       </div>
       {explanation && <p role="status">{explanation} · {ru ? "Для этого показателя доступно только общее число." : "Only the total is available for this metric."}</p>}
@@ -2481,7 +2485,8 @@ function UserProjectLinks({ id, audit }: { id: string; audit: boolean }) {
 }
 
 function LinkedResources({ subject, audit }: { subject: string; audit: boolean }) {
-  const { t } = usePlatformText();
+  const { t, locale } = usePlatformText();
+  const ru = locale === "ru";
   const [links, set] = useState<UserLinks>();
   const [busy, loading] = useState(false);
   const [error, fail] = useState<TextKey>();
@@ -2513,30 +2518,48 @@ function LinkedResources({ subject, audit }: { subject: string; audit: boolean }
   }
   return (
     <section className="stack-sm" aria-label={t("Связанные боты и группы")}>
-      <button disabled={busy} onClick={() => void load(0)}>{t("Связанные боты и группы")}</button>
+      <div className="s2-line">
+        <h2>{t("Связанные боты и группы")}</h2>
+        <button className="r4-secondary" disabled={busy} onClick={() => void load(0)}>{t("Обновить")}</button>
+      </div>
       {busy && <p role="status">{t("Загружаем…")}</p>}
       {error && <p role="alert">{t(error)}</p>}
       {links && <>
         <small>{t("Активные привязки ботов и группы в действующих проектах пользователя.")}</small>
         {!links.items.length && <p>{t("Доступных связей нет.")}</p>}
-        <div className="r6-list s6-list">{links.items.map((item) => (
-          <article key={JSON.stringify([item.kind, item.project_id, item.id])} style={{ overflowWrap: "anywhere" }}>
-            <strong>{item.name || (item.kind === "BOT" ? t("Бот") : t("Группа"))}</strong>
-            <p>{item.project} · {t(item.owner ? "Владелец" : "Участник")}</p>
-            <RecordDetails lines={[item.id,item.project_id]} />
-            <div className="stack-xs" style={{ minWidth: 0 }}>
-              <UserProjectLinks audit={audit} id={item.project_id} />
-              {item.kind === "GROUP" && <Related audit={audit}
-                target={{ kind: "resource", id: item.id, project: item.project_id, group: true }} />}
-              {item.kind === "BOT" && (item.binding_id && item.resource_id && item.version ? (
-                <Related audit={audit} target={{ kind: "bot", bot: {
-                  binding_id: item.binding_id, resource_id: item.resource_id, version: item.version,
-                  status: "ACTIVE", project_id: item.project_id, bot_id: item.id,
-                } }} />
-              ) : <small>{t("Карточка бота недоступна. Проверьте ресурсы проекта.")}</small>)}
-            </div>
-          </article>
-        ))}</div>
+        <div className="r6-list s6-list s61-links">{links.items.map(item => {
+          const bot = item.kind === "BOT";
+          const kind = t(bot ? "Бот" : "Группа");
+          const name = (typeof item.name === "string" && item.name.trim()) || kind + " · " + item.id;
+          const status = bot ? (ru ? "Привязка активна" : "Active binding")
+            : (ru ? "Проект активен" : "Active project");
+          const target: Destination | undefined = !bot
+            ? { kind: "resource", id: item.id, project: item.project_id, group: true }
+            : item.binding_id && item.resource_id && item.version ? { kind: "bot", bot: {
+                binding_id: item.binding_id, resource_id: item.resource_id, version: item.version,
+                status: "ACTIVE", project_id: item.project_id, bot_id: item.id,
+              }} : undefined;
+          const summary = <>
+            <R3Icon name={bot ? "bot" : "team"} size={18} />
+            <span className="s61-copy">
+              <strong>{name}</strong>
+              <small>{kind} · {item.project}</small>
+              <small className="s61-status">{status}</small>
+            </span>
+          </>;
+          return <article key={JSON.stringify([item.kind, item.project_id, item.id])}>
+            {target ? <Related audit={audit} target={target} trigger={summary} /> : <>
+              <div className="s61-resource">{summary}</div>
+              <small>{t("Карточка бота недоступна. Проверьте ресурсы проекта.")}</small>
+            </>}
+            <details>
+              <summary>{ru ? "Действия проекта" : "Project actions"}</summary>
+              <small>{item.project} · {t(item.owner ? "Владелец" : "Участник")}</small>
+              <div className="s61-actions"><UserProjectLinks audit={audit} id={item.project_id} /></div>
+              <RecordDetails lines={[item.id,item.project_id]} />
+            </details>
+          </article>;
+        })}</div>
         {links.offset > 0 && <button onClick={() => void load(links.offset - 25)}>{t("Предыдущая страница")}</button>}
         {links.next_offset !== null && <button onClick={() => void load(links.next_offset!)}>{t("Следующая страница")}</button>}
       </>}
@@ -2606,7 +2629,8 @@ function CardPlanAccess({ actor, subject, project, fixture, enter }: {
   </button> : null;
 }
 
-function UserPlans({ subject, audit, autoLoad, editable = false }: {
+function UserPlans({ subject, audit, autoLoad, editable = false, directory }: {
+  directory?: { identity: string; back: () => void };
   subject: string; audit: boolean; autoLoad?: boolean; editable?: boolean;
 }) {
   const { t, locale } = usePlatformText();
@@ -2655,11 +2679,18 @@ function UserPlans({ subject, audit, autoLoad, editable = false }: {
     return Array.isArray(pair) && pair.length === 2 && pair.every((n) => Number.isSafeInteger(n) && n >= 0)
       ? pair.join(" / ") : t("нет данных");
   }
+  function planHeader(back: () => void) {
+    return <>
+      <div className="s2-head">
+        <button data-r4-back className="r4-back" onClick={back}>{t("← Назад")}</button>
+        <h2>{locale === "ru" ? "Тарифы" : "Plans"}</h2>
+      </div>
+      {directory && <strong>{directory.identity}</strong>}
+    </>;
+  }
   if (editing && editable && actor && active === editing.id && fixture) {
     return <section data-r4-level="client-plan" className="r4-section">
-      <button data-r4-back className="r4-back" onClick={() => { editPlan(undefined); void load(page?.offset ?? 0); }}>
-        {t("← Назад")}
-      </button>
+      {planHeader(() => { editPlan(undefined); void load(page?.offset ?? 0); })}
       <AdminPlanScope.Provider value={{project: editing.name, change:true}}>
         <UserCardTestPlan standalone locale={locale} activeTenantId={active} ownedProjectId={editing.id}
           subjectId={actor} cardSubjectId={subject} permittedActions={editing.actions} />
@@ -2668,6 +2699,7 @@ function UserPlans({ subject, audit, autoLoad, editable = false }: {
   }
   return (
     <section className="stack-sm" aria-label={t("Тарифы и лимиты")}>
+      {directory && planHeader(directory.back)}
       <button disabled={busy} onClick={() => void load(0)}>{t(autoLoad ? "Обновить тарифы и лимиты" : "Тарифы и лимиты")}</button>
       {busy && <p role="status">{t("Загружаем…")}</p>}
       {error && <p role="alert">{t(error)}</p>}
@@ -3110,6 +3142,12 @@ function Directory({
       {u.admin_status && u.admin_status !== "active" && <span>{t(states[u.admin_status])}</span>}
     </span>;
   }
+  if (selected && verified && area === "plans") return (
+    <section className="r4-section" data-r4-level="plans">
+      <UserPlans editable={!plansFirst} subject={selected.subject_id} audit={audit} autoLoad
+        directory={{ identity: personLabel(selected), back: () => visit(undefined) }} />
+    </section>
+  );
   if (selected && area) return <section className="r4-section" data-r4-level={area}>
     <div className="s2-head"><button className="r4-back" data-r4-back onClick={() => visit(undefined)}>{t("← Назад")}</button>
       <h2>{identity}</h2></div>
@@ -3129,7 +3167,6 @@ function Directory({
       {area === "access" && manageAccess && manageAccess !== selected.subject_id && !selected.global_owner && <UserAccess subject={selected.subject_id} />}
       {area === "tickets" && support && <TicketHistory subject={selected.subject_id} />}
       {area === "history" && audit && <UserActions subject={selected.subject_id} />}
-      {area === "plans" && <UserPlans editable={!plansFirst} subject={selected.subject_id} audit={audit} autoLoad />}
       {area === "links" && <LinkedResources audit={audit} subject={selected.subject_id} />}
     </>}
   </section>;
@@ -3516,7 +3553,7 @@ function RecentEvents() {
           <button className="r51-row r6-row" key={event.seq} onClick={() => select(event)}>
             <span style={{flex:1, textAlign:"start"}}>
               <span className="r51-title">{t(eventTitles[event.operation])}</span>
-              <span className="r51-meta">{readableSubject(event.target)} · <time dateTime={event.occurred_at}>
+              <span className="r51-meta s61-event"><span>{readableSubject(event.target)}</span><time dateTime={event.occurred_at}>
                 {new Date(event.occurred_at).toLocaleString(locale === "en" ? "en-US" : "ru-RU", {day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}
               </time></span>
             </span>

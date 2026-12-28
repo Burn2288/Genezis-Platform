@@ -312,7 +312,7 @@ export function PlansEntitlementsPanel({
         </small>
       </div>}
       {admin && entitlements && <>
-        <strong>{admin.project}</strong>
+        {!admin.change && <strong>{admin.project}</strong>}
         {!canManagePlan && <small className="r6-meta">{ru ? "Смена тарифа недоступна" : "Plan changes unavailable"}</small>}
         <div className="r4-tabs at-tabs">
           {(["usage","compare","change"] as const).map(key => key === "change" && !canManagePlan ? null :
