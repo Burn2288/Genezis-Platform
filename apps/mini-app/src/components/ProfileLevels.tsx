@@ -26,7 +26,15 @@ export const ProfileLevel = createContext<{
   reportOwn?: (profile: R7OwnProfile | null) => void;
 }>({ page:"data", open:() => {}, title: key => names[key][0] });
 
-export function ProfileLevels({ children, menu, footer, project, resume, identity, privacyPolicyUrl, projectEntry, comparePlans }: {
+export function ProfileLevels(props: Parameters<typeof ScopedProfileLevels>[0]) {
+  const session = useSession();
+  return <ScopedProfileLevels
+    key={JSON.stringify([session.authenticated, session.sessionKey, session.subjectId])}
+    {...props}
+  />;
+}
+
+function ScopedProfileLevels({ children, menu, footer, project, resume, identity, privacyPolicyUrl, projectEntry, comparePlans }: {
   children: ReactNode; menu: ReactNode; footer: ReactNode; project?: string; resume: boolean;
   identity?: R7Identity;
   privacyPolicyUrl?: string;
@@ -57,7 +65,12 @@ export function ProfileLevels({ children, menu, footer, project, resume, identit
     if (restoring.current) {
       restoring.current = false;
       const saved = history.current.pop();
-      saved?.node?.focus({preventScroll:true});
+      const trigger = saved?.node;
+      if (trigger?.isConnected && !trigger.matches(":disabled") && !trigger.closest("[hidden]")) {
+        trigger.focus({preventScroll:true});
+      } else if (page !== "menu") {
+        heading.current?.focus({preventScroll:true});
+      }
       window.scrollTo({top:saved?.y ?? 0,behavior:"instant"});
     } else if (page !== "menu") {
       window.scrollTo({top:0,behavior:"instant"});

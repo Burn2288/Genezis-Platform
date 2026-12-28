@@ -268,20 +268,24 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
     [tenant, subjectId, privacyOnly],
   );
 
-  const refresh = useCallback((manual = false) => {
+  const refresh = useCallback((manual = false, section?: ProfilePage) => {
     if (!validContext || active.current) return;
     const controller = new AbortController();
     active.current = controller;
-    wait(false);
+    // A same-version read should not discard edits or publication choices.
+    // The form key still resets them on a new profile generation/version.
+    const preserveForm = manual && (section === "edit" || section === "visibility");
+    wait(preserveForm);
     const preservePlan = manual && usage.current !== null;
     setRefreshingPlan(preservePlan);
-    if (!preservePlan) setData(null);
+    if (!preservePlan && !preserveForm) setData(null);
     setAvailability(null);
     fail(null);
     notify(null);
     void load(controller.signal, preservePlan).finally(() => {
       if (active.current === controller) {
         active.current = null;
+        wait(false);
         setRefreshingPlan(false);
       }
     });
@@ -411,7 +415,8 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
           )}
           {!data && !failure && <p role="status">{text("loading")}</p>}
           {data && !canPlan && !canView && !canProfile && !canHandle && !canExport && <p role="status">{text("denied")}</p>}
-          {section === "data" && data && <div className="r6-stack">
+          {/* Keep the original trigger mounted for ProfileLevels back navigation. */}
+          {!privacyOnly && data && <div hidden={section !== "data"} className="r6-stack">
             <div className="r6-list">
             {canProfile && (!data.operation || completed === data.operation) && row("edit", "user")}
             {canProfile && profile && row("visibility", "shield")}
@@ -569,7 +574,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
               disabled={busy || refreshingPlan}
               aria-busy={refreshingPlan}
               data-testid="profile-refresh-btn"
-              onClick={() => refresh(true)}
+              onClick={() => refresh(true, section)}
             >
               {text(refreshingPlan ? "loading" : "retry")}
             </button>
