@@ -16,7 +16,8 @@ import { useRef, useLayoutEffect, useState, type ReactNode } from "react";
 import { useI18n } from "../i18n";
 import { useHome } from "../state/homeContext";
 import { useSession } from "../state/sessionContext";
-import { PersonalHelp } from "./PersonalHelp";
+import { PlatformHelp } from "./PlatformHelp";
+import { PersonalHelp, ProjectFAQ, supportZone } from "./PersonalHelp";
 import { StaffQueue } from "../screens/SupportView";
 import { PersonalProjects, type ProjectEntry } from "./PersonalProjects";
 import { R5Home } from "./R5Home";
@@ -553,7 +554,7 @@ function AtlasContent({
   const kind = route.kind;
   const r7Trail = useContext(R7Trail);
   const requested = useRef<{projectId:string;communityId:string} | null>(null);
-  useLayoutEffect(() => { if (kind !== "support") requested.current = null; }, [kind]);
+  useLayoutEffect(() => { if (route.kind !== "support" || !route.project) requested.current = null; }, [route]);
   useLayoutEffect(() => { if (kind !== "profile") askExit(false); }, [kind]);
   const prefs = useSpacePreferences(session.subjectId);
   const canSwitch = !!(platform.allowed && platform.context?.subject_id === session.subjectId &&
@@ -773,7 +774,8 @@ function AtlasContent({
       if (to === "setup" && primary) {
         const groups = { kind: "setup", links: true } as const;
         go(groups);
-      } else go({ kind: to } as AppRoute);
+      } else if (to === "support" && kind === "workspace") go({kind:"support", project:true});
+      else go({ kind: to } as AppRoute);
     };
     const icon = icons[to] ?? "log";
     if (kind !== "workspace" || !active)
@@ -945,7 +947,7 @@ function AtlasContent({
             rules: automation ? () => go({kind:"rules"}) : undefined,
             analytics: quick.some(([to]) => to === "analytics") ? () => go({kind:"analytics"}) : undefined,
             setup: manage ? () => go({kind:"setup"}) : undefined,
-            support: staffSupport || ownerSupport || support ? () => go({kind:"support"}) : undefined,
+            support: () => go({kind:"support"}),
             queue: serviceTools && tools.some(([to,,ok]) => to === "queue" && ok) ? () => go({kind:"queue"}) : undefined,
             entryControl: serviceTools && tools.some(([to,,ok]) => to === "entryControl" && ok) ? () => go({kind:"entryControl"}) : undefined,
           }}>{invitations}</R5Home>}
@@ -1094,7 +1096,7 @@ function AtlasContent({
             (staffSupport || ownerSupport) && link("support", ru ? "Поддержка проекта" : "Project support"),
             !staffSupport && (support || ownerSupport) && active && <button type="button" className="r4-secondary" onClick={() => {
               requested.current = {projectId:active.project_id, communityId:active.community_id};
-              go({kind:"support"});
+              go({kind:"support", project:true});
             }}>{ru ? "Обратиться в поддержку" : "Contact support"}</button>,
             manage && diagnostics && link("diagnostics", copy.diagnostics),
           ]}>
@@ -1195,6 +1197,16 @@ function AtlasContent({
         {children}
       </ProfileLevels>
     );
+  else if (route.kind === "support" && !route.project && session.subjectId) {
+    const platformInfo = platform.context?.subject_id === session.subjectId ? platform.context : undefined;
+    content = <PlatformHelp key={session.sessionKey} subjectId={session.subjectId} ru={ru}
+      projectEntry={active && !draftSelected && (staffSupport || ownerSupport || support) ?
+        <button className="r4-secondary" type="button" onClick={() => go({kind:"support",project:true})}>
+          {ru ? "Поддержка проекта" : "Project support"} · {active.name}
+        </button> : null}
+      faq={<ProjectFAQ contacts={platformInfo?.support_contacts}
+        zone={supportZone(undefined, platformInfo?.support_default_timezone)} />} />;
+  }
   else if (kind === "support" && staffSupport && active && session.subjectId)
     content = <>
       <h1>{copy.support}</h1>
@@ -1305,7 +1317,7 @@ function AtlasContent({
           <R82RouteBack label={copy.back} onBack={back} />
         )}
         <AppearanceContext.Provider value={kind === "platform" ? prefs : null}>
-          <ComposeTarget.Provider value={kind === "support" && requested.current ? {...requested.current, onCancel:back} : undefined}>
+          <ComposeTarget.Provider value={route.kind === "support" && route.project && requested.current ? {...requested.current, onCancel:back} : undefined}>
             {content}
           </ComposeTarget.Provider>
         </AppearanceContext.Provider>

@@ -360,7 +360,7 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
         return;
       }
       if (slug === "support" || slug === "tickets" || slug === "appeals" || slug === "support_portal") {
-        goTo({ kind: "support" });
+        goTo({ kind: "support", project: true });
         return;
       }
       if (slug === "profile" || slug === "handles" || slug === "profile_privacy") {

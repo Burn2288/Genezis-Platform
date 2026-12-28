@@ -257,7 +257,7 @@ impl Request {
         {
             return Err(invalid);
         }
-        if (op == "support") != self.input.is_some() {
+        if matches!(op, "support" | "platform_help") != self.input.is_some() {
             return Err(invalid);
         }
         if op == "op_workspace" {
@@ -287,7 +287,7 @@ impl Request {
             "restrict_user" | "unrestrict_user" => true,
             "registrations" | "project_creations" | "appointments" | "rights_changes" | "connections" => false,
             _ if self.history() => false,
-            "support" | "operations" | "op_workspace" => false,
+            "support" | "platform_help" | "operations" | "op_workspace" => false,
             "projects" | "resources" | "timeline" | "users" => false,
             "context" | "list" | "audit" | "permissions" | "overview" | "bots" | "resource_registry" => false,
             "grant" | "change" | "suspend" | "resume" | "revoke" | "review" => true,
@@ -1250,7 +1250,17 @@ impl BrowserSessionService {
             } else { None };
             let restriction = matches!(req.operation.as_str(),
                 "user_restriction" | "restrict_user" | "unrestrict_user");
-            let payload = if restriction {
+            let payload = if req.operation == "platform_help" {
+                // A related project is only a reference. It never grants ticket access.
+                let authority = &locked.state.authority;
+                let projects: Vec<_> = authority.projects.values()
+                    .filter(|p| p.status == ProjectStatus::Active &&
+                        (p.owner_subject_id == session.subject_id ||
+                         authority.membership(&p.id, &session.subject_id)
+                            .is_some_and(|m| m.status == Status::Active)))
+                    .map(|p| &p.id).collect();
+                json!({"request_id":req.request_id,"input":req.input,"projects":projects}).to_string()
+            } else if restriction {
                 req.target_id.clone().ok_or(E::InvalidRequest("TARGET_REQUIRED"))?
             } else if req.telegram_username.is_some() {
                 json!({"ids":telegram.iter().collect::<Vec<_>>(),"offset":req.offset.unwrap_or(0)}).to_string()
@@ -1263,7 +1273,9 @@ impl BrowserSessionService {
             } else {
                 String::from_utf8(body.to_vec()).map_err(|_| E::InvalidRequest("INVALID_JSON"))?
             };
-            let query = if req.rights.is_some() {
+            let query = if req.operation == "platform_help" {
+                "SELECT ft_platform.platform_help($1,$2,$3::text::jsonb)"
+            } else if req.rights.is_some() {
                 if req.target_id.as_deref() == Some(session.subject_id.as_str()) {
                     return Err(E::Forbidden("PLATFORM_ADMIN_DENIED"));
                 }
@@ -1549,7 +1561,13 @@ impl BrowserSessionService {
                 }
                 value["spaces"] = Value::Array(spaces);
             }
-            let completion = if mutation {
+            // The SQL function checks staff delegation or ticket authorship.
+            // Personal support writes do not require platform administrator rights.
+            let help_write = req.operation == "platform_help" && matches!(
+                req.input.as_ref().and_then(|i| i["action"].as_str()),
+                Some("create" | "reply" | "status")
+            );
+            let completion = if mutation || help_write {
                 Some(mfa_store::write_op(&mut uow,locked,"FT.platform.admin.v1",
                     fresh_id("ft-admin")?,&session.session_id).await.map_err(unavailable)?.0)
             } else { None };

@@ -1,3 +1,4 @@
+import { R7FAQLink, R7Hint } from "./R7Support";
 import { useEffect, useRef, useState } from "react";
 import { callContract, newRequestId } from "../api/client";
 import { SafeDialog } from "./SafeDialog";
@@ -5,6 +6,8 @@ import { SafeDialog } from "./SafeDialog";
 type Props = {
   subjectId: string;
   ru: boolean;
+  faq?: React.ReactNode;
+  projectEntry?: React.ReactNode;
   staff?: boolean;
   projectId?: string;
 };
@@ -33,7 +36,7 @@ export function PlatformHelp(props: Props) {
   );
 }
 
-function Inbox({ ru, staff = false, projectId }: Props) {
+function Inbox({ ru, staff = false, projectId, faq, projectEntry }: Props) {
   const tr = (a: string, b: string) => (ru ? a : b);
   const states = {
     open: tr("Открыто", "Open"),
@@ -163,49 +166,24 @@ function Inbox({ ru, staff = false, projectId }: Props) {
   const change = (state: State) =>
     ticket && run("status", { id: ticket.id, version: ticket.version, state });
   return (
-    <section className="at-box r6-panel r6-stack" aria-busy={busy}>
-      <div className="s2-head">
-        {ticket && (
-          <button
-            type="button"
-            className="r4-back r7-back"
-            data-r4-back
-            aria-label={tr("К истории", "Back to history")}
-            disabled={busy}
-            onClick={() => list(offset)}
-          >
-            ‹
-          </button>
-        )}
-        <h2>
-          {queue
-            ? tr("Очередь поддержки GENEZIS", "GENEZIS support queue")
-            : recipient}
-        </h2>
+    <section className="stack-md" data-r7-help="" aria-busy={busy}>
+      <div className="r3-title r82-help-title">
+        <h1>
+          {ticket && <button type="button" className="r4-back r7-back r82-route-back" data-r4-back
+            aria-label={tr("К истории", "Back to history")} disabled={busy}
+            onClick={() => list(offset)}>‹</button>}
+          {queue ? tr("Очередь GENEZIS", "GENEZIS queue") : tr("Поддержка","Support")}
+        </h1>
+        {!queue && !ticket && faq && <R7FAQLink en={!ru} compact />}
+        <button className="r7-icon-action" type="button" disabled={busy} aria-label={refresh}
+          onClick={() => ticket ? run("get",{id:ticket.id}) : list(offset)}>↻</button>
+        <R7Hint ru={ru} title={recipient} detail={tr("Обращения получает команда GENEZIS. Выбор проекта добавляет его к вопросу, но не меняет получателя.",
+          "GENEZIS receives these tickets. Selecting a project adds context without changing the recipient.")}/>
       </div>
+      <section className="at-box r7-history">
       {!compose && feedback}
-      <button
-        type="button"
-        className="r4-secondary"
-        disabled={busy}
-        onClick={() => (ticket ? run("get", { id: ticket.id }) : list(offset))}
-      >
-        {refresh}
-      </button>
       {!ticket ? (
         <>
-          {!staff && (page?.can_staff || queue) && (
-            <button
-              type="button"
-              className="r4-secondary"
-              disabled={busy}
-              onClick={() => list(0, !queue)}
-            >
-              {queue
-                ? tr("Мои обращения", "My tickets")
-                : tr("Очередь сотрудников", "Staff queue")}
-            </button>
-          )}
           {!queue && (
             <button
               type="button"
@@ -219,7 +197,7 @@ function Inbox({ ru, staff = false, projectId }: Props) {
               {create}
             </button>
           )}
-          <h3>{tr("История обращений", "Ticket history")}</h3>
+
           {page?.items.length === 0 && (
             <p>{tr("Обращений пока нет", "No tickets yet")}</p>
           )}
@@ -344,6 +322,21 @@ function Inbox({ ru, staff = false, projectId }: Props) {
           )}
         </>
       )}
+      </section>
+      {!ticket && !queue && faq}
+      {!ticket && !queue && projectEntry}
+          {!ticket && !staff && (page?.can_staff || queue) && (
+            <button
+              type="button"
+              className="r4-secondary"
+              disabled={busy}
+              onClick={() => list(0, !queue)}
+            >
+              {queue
+                ? tr("Мои обращения", "My tickets")
+                : tr("Очередь сотрудников", "Staff queue")}
+            </button>
+          )}
       <SafeDialog
         open={compose}
         title={create}

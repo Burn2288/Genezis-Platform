@@ -30,7 +30,7 @@ export type AppRoute =
   // A bot chosen in Setup is a UI hint only. It never enters the URL or history state.
   | { kind: "rules"; fromBot?: { id: string; project: string; community: string; session: string } }
   | { kind: "protection" }
-  | { kind: "support" }
+  | { kind: "support"; project?: boolean }
   | { kind: "profile" }
   | { kind: "plans" }
   | { kind: "owner" }
@@ -86,7 +86,7 @@ export function routeToPath(route: AppRoute): string {
     case "protection":
       return `${APP_BASE_PATH}/protection`;
     case "support":
-      return `${APP_BASE_PATH}/support`;
+      return `${APP_BASE_PATH}/support${route.project ? "/project" : ""}`;
     case "profile":
       return `${APP_BASE_PATH}/profile`;
     case "plans":
@@ -183,6 +183,7 @@ export function parseRoutePath(pathname: string): AppRoute {
   if (sub === "protection") {
     return { kind: "protection" };
   }
+  if (sub === "support/project") return {kind:"support", project:true};
   if (sub === "support") {
     return { kind: "support" };
   }
