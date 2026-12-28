@@ -109,10 +109,13 @@ function Signals({ tenant, community, subject, support, queue }: Scope & {
       </span><R3Icon name="go" size={16} />
     </button>;
   }
-  return <>
-    {row(queue, pending, true)}
-    {row(support, fresh, false)}
-  </>;
+  const applications = row(queue, pending, true);
+  const ticketsRow = row(support, fresh, false);
+  if (!applications && !ticketsRow) return null;
+  return <div className="r61-attention" role="group" aria-label={t("Требуют внимания", "Needs attention")}>
+    {applications}
+    {ticketsRow}
+  </div>;
 }
 
 function Totals({ tenant, community, projects, connections }: Scope & { projects: number; connections: boolean }) {

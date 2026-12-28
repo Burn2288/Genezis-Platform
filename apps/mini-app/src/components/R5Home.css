@@ -112,3 +112,8 @@
 .r5-widget-options label { display: block; min-width: 0; }
 .r5-widget-options select { display: block; width: 100%; min-height: 44px; margin-top: 5px; }
 .r5-widget-options input { margin-inline-end: 8px; accent-color: var(--r3-accent, #c6aaff); }
+.s5-home .r61-attention { display: grid; gap: 4px; grid-template-columns: minmax(0, 1fr); }
+.s5-home:has([data-attention="queue"]) .r5-quick [data-shortcut="log"],
+.s5-home:has([data-attention="support"]) .r5-quick [data-shortcut="chat"] { display: none; }
+.s5-home:has(.r61-attention) .r5-quick { display: flex; flex-wrap: wrap; }
+.s5-home:has(.r61-attention) .r5-quick button { flex: 1 1 calc(50% - 4px); min-width: min(144px, 100%); box-sizing: border-box; }

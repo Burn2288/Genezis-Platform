@@ -832,8 +832,8 @@ export function RuleSimpleEditorPanel({
 export default RuleSimpleEditorPanel;
 
 // Read only validated candidates, including the advanced editor's nested expressions.
-export function RuleSentence({ spec, locale, group }: {
-  spec: RuleSpec; locale: "ru" | "en"; group?: string;
+export function RuleSentence({ spec, locale, group, saved = false }: {
+  spec: RuleSpec; locale: "ru" | "en"; group?: string; saved?: boolean;
 }) {
   const ru = locale === "ru";
   const i = ru ? 0 : 1;
@@ -857,25 +857,26 @@ export function RuleSentence({ spec, locale, group }: {
       return "(" + p.args.map(condition).join(join) + ")";
     }
     const field = p.field === "subject.isBot" ? (ru ? "Автор — бот" : "Author is a bot")
-      : labels[p.field as Field][i];
+      : labels[p.field as Field]?.[i] ?? p.field;
     const value = [p.value].flat().map(v => {
       if (typeof v === "boolean") return v ? (ru ? "да" : "yes") : (ru ? "нет" : "no");
       if (typeof v !== "string") return String(v);
       return "«" + (p.field === "fact.kind" || p.field === "event.type" ? terms.get(v) ?? v : v) + "»";
     }).join(", ");
-    return [field, opLabels[p.op as keyof typeof opLabels][i].toLowerCase(), value].join(" ");
+    return [field, opLabels[p.op as keyof typeof opLabels]?.[i].toLowerCase() ?? p.op, value].join(" ");
   }
   const actions = spec.actions.map(a => a.type === "restrict"
     ? (ru ? "запретить писать на " : "restrict messages for ") + a.durationSeconds + (ru ? " с" : " s")
-    : actionLabel(a.type as SimpleActionType, copy).toLowerCase());
+    : actionLabel(a.type as SimpleActionType, copy)?.toLowerCase() ?? a.type);
   return <aside className="rule-sentence stack-xs" data-testid="rule-sentence">
-    <strong>{ru ? "Предпросмотр без отправки" : "Preview without sending"}</strong>
+    {!saved && <strong>{ru ? "Предпросмотр без отправки" : "Preview without sending"}</strong>}
     {group && <small>{ru ? "Группа" : "Group"} · <bdi>{group}</bdi></small>}
-    <div>{ru ? "Событие" : "Event"} · {terms.get(spec.trigger)}</div>
+    <div>{ru ? "Событие" : "Event"} · {terms.get(spec.trigger) ?? spec.trigger}</div>
     <div>{ru ? "Условие" : "Condition"} · {condition(spec.predicate)}</div>
+    {saved && <strong>{ru ? "Действия" : "Actions"}</strong>}
     <ol aria-label={ru ? "Действия" : "Actions"}>{actions.map((a, i) => <li key={i}>{a}</li>)}</ol>
-    <small>{!spec.enabled ? (ru ? "Правило выключено." : "Rule disabled.") : (ru
+    {!saved && <small>{!spec.enabled ? (ru ? "Правило выключено." : "Rule disabled.") : (ru
       ? "Это описание настройки. Сохранение черновика не меняет действующие правила."
-      : "This describes the configuration. Saving a draft leaves active rules unchanged.")}</small>
+      : "This describes the configuration. Saving a draft leaves active rules unchanged.")}</small>}
   </aside>;
 }

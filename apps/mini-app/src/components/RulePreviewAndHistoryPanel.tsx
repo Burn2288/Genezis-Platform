@@ -1,3 +1,4 @@
+import { RuleSentence } from "./RuleSimpleEditorPanel";
 import { useEffect, useMemo, useState } from "react";
 import type {
   RuleAuditWire,
@@ -680,7 +681,11 @@ export function RulePreviewAndHistoryPanel({
                   {personal && <details>
                     <summary>{locale === "ru" ? "Сохранённая версия" : "Saved version"} · {term(v.spec.trigger, ru ? "Событие" : "Event")}
                       {" · "}{locale === "ru" ? "Приоритет" : "Priority"} {v.spec.priority ?? 0}</summary>
-                    <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(v.spec, null, 2)}</pre>
+                    <RuleSentence spec={v.spec} locale={locale} saved />
+                    <details data-testid="saved-rule-json">
+                      <summary>{ru ? "Технические данные · JSON" : "Technical details · JSON"}</summary>
+                      <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(v.spec, null, 2)}</pre>
+                    </details>
                   </details>}
                   {v.rolled_back_from_version !== null && (
                     <div className="text-xs">

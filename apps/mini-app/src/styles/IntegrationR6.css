@@ -121,3 +121,5 @@ html:has(.atlas > nav) {scroll-padding-bottom:calc(94px + env(safe-area-inset-bo
   color:#ffe0e0;
 }
 .atlas[data-mode] .state-panel--danger[role=alert] p.text-muted { color:#efc6ca }
+
+.app-shell a.btn.btn-primary.touch-target { color:#191329; text-decoration:none }
