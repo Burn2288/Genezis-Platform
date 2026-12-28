@@ -121,6 +121,8 @@ export function EntryGate({
   const isSynthetic = syntheticEntryAvailable && runtimeEnvironment === "synthetic"
     && bridgeSource === "SYNTHETIC_ADAPTER";
   const isTelegram = bridgeSource === "TELEGRAM_WEBAPP";
+  const browser = !isSynthetic && !isTelegram;
+  const ordinaryEntry = !authenticated && !nativeBootstrapSession && !nativeProjectSetup && !providerBootstrap;
   const isBusy = loading || submitting;
   const canPrepareNativeAction = !nativeRegistration
     || nativeRegistration.phase === "REGISTERED" || nativeRegistration.phase === "COMPLETED";
@@ -171,6 +173,24 @@ export function EntryGate({
       data-testid="entry-card"
       aria-labelledby="entry-heading"
     >
+      {browser ? (
+        <div className="card stack-sm">
+          <h1 id="entry-heading">{ordinaryEntry ? (locale === "ru" ? "Вход через Telegram" : "Sign in with Telegram") : t.entry.title}</h1>
+          {loading ? <p role="status">{t.states.ui.loading}</p> : (
+            <div className="stack-sm" data-testid="telegram-open-notice">
+              <p style={{ margin: 0 }}>{locale === "ru"
+                ? "Откройте @GenezisPlatformBot и запустите мини-приложение."
+                : "Open @GenezisPlatformBot and launch the Mini App."}</p>
+              <a className={ordinaryEntry ? "btn btn-primary touch-target" : "btn btn-secondary touch-target"} href="https://t.me/GenezisPlatformBot">
+                {locale === "ru" ? "Открыть Telegram" : "Open Telegram"}
+              </a>
+              <a className="touch-target text-sm" style={{display:"flex", alignItems:"center"}} href="https://genezis-platform.jcmir.ru/app/">
+                {locale === "ru" ? "Прямая ссылка на приложение" : "Direct app link"}
+              </a>
+            </div>
+          )}
+        </div>
+      ) : (
       <div className="card stack-sm">
         <div
           style={{
@@ -205,20 +225,14 @@ export function EntryGate({
               {t.app.telegramNativeBadge}
             </span>
           )}
-          {!isSynthetic && !isTelegram && (
-            <span className="status-badge status-badge--neutral" role="status">
-              <span aria-hidden="true" style={{ marginRight: "6px", fontWeight: 700 }}>
-                •
-              </span>
-              {t.app.browserPreviewBadge}
-            </span>
-          )}
+
         </div>
 
         <p className="text-muted" style={{ margin: 0, fontSize: "0.9rem" }}>
           {t.entry.telegramLaunchHint}
         </p>
       </div>
+      )}
 
       {sessionExpiredNotice && (
         <div className="card state-panel state-panel--warn" role="alert">
@@ -258,19 +272,6 @@ export function EntryGate({
         </div>
       )}
 
-      {!isSynthetic && !isTelegram && !loading && (
-        <div className="card stack-sm" data-testid="telegram-open-notice" role="status">
-          <strong>{locale === "ru" ? "Обычный вход через Telegram" : "Standard Telegram sign-in"}</strong>
-          <p style={{ margin: 0 }}>
-            {locale === "ru"
-              ? "Откройте @GenezisPlatformBot в Telegram и запустите Mini App."
-              : "Open @GenezisPlatformBot in Telegram and launch the Mini App."}
-          </p>
-          <a href="https://t.me/GenezisPlatformBot">@GenezisPlatformBot</a>
-          <a href="https://genezis-platform.jcmir.ru/app/">https://genezis-platform.jcmir.ru/app/</a>
-        </div>
-      )}
-
       {ownerBootstrapRequired && isTelegram && (
         <div className="card stack-sm" data-testid="owner-bootstrap-card">
           <p style={{ margin: 0 }}>
@@ -291,21 +292,24 @@ export function EntryGate({
       )}
 
       {runtimeEnvironment === "pilot" && !nativeBootstrapSession && !nativeProjectSetup && (
-        <div className="card stack-sm" data-testid="provider-bootstrap-entry">
-          <h2 style={{ margin: 0, fontSize: "1rem" }}>
-            {locale === "ru" ? "Служебный вход первого владельца" : "First owner setup · staff only"}
-          </h2>
-          <p style={{ margin: 0 }}>
-              {locale === "ru"
-                ? "Только для первичной настройки платформы. Первому владельцу потребуется независимое подтверждение. Для обычного входа откройте Mini App в Telegram."
-                : "For initial platform setup only. The first owner needs independent confirmation. For regular sign-in, open the Mini App in Telegram."}
+        <details className="card" data-testid="provider-bootstrap-entry"
+          open={!browser || !!providerBootstrap}>
+          <summary style={{ cursor: "pointer", fontWeight: 550 }}>
+            {locale === "ru" ? "Служебный вход первого владельца" : "First owner setup"}
+          </summary>
+          <div className="stack-sm">
+          {providerBootstrapAvailable && (
+            <p className="text-muted" style={{ margin: 0 }}>
+              {locale === "ru" ? "Для первичной настройки платформы. Вход открывает ограниченный сеанс и сам по себе не даёт прав владельца."
+                : "For initial platform setup. Signing in opens a restricted session and does not grant owner access."}
             </p>
-            {!providerBootstrapAvailable && (
+          )}
+          {!providerBootstrapAvailable && (
             <p role="status" style={{ margin: 0 }}>
               {locale === "ru" ? "Подтверждённый вход владельца пока недоступен." : "Verified owner sign-in is currently unavailable."}
             </p>
           )}
-          {(!providerBootstrap || ["EXPIRED", "REVOKED", "CONSUMED"].includes(providerBootstrap.state)) && (
+          {providerBootstrapAvailable && (!providerBootstrap || ["EXPIRED", "REVOKED", "CONSUMED"].includes(providerBootstrap.state)) && (
             <button type="button" className="btn btn-primary touch-target" data-testid="provider-bootstrap-begin"
               disabled={isBusy || !providerBootstrapAvailable} onClick={() => void beginProviderBootstrap()}>
               {locale === "ru" ? "Начать подтверждённый вход" : "Begin verified sign-in"}
@@ -357,7 +361,8 @@ export function EntryGate({
               )}
             </>
           )}
-        </div>
+          </div>
+        </details>
       )}
 
       {runtimeEnvironment === "pilot" && subjectId && (

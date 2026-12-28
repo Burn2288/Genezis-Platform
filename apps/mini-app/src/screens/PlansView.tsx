@@ -394,7 +394,7 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
       >
         <div className="row-between row-wrap" style={{ gap: "10px", minWidth: 0 }}>
           <div className="stack-xs" style={{ minWidth: 0 }}>
-            {adminScope ? <h2>{copy.plans.title}</h2> :
+            {adminScope?.change ? <strong>{adminScope.project}</strong> : adminScope ? <h2>{copy.plans.title}</h2> :
               <h1 style={{ margin: 0, fontSize: "1.25rem", overflowWrap: "anywhere" }}>{copy.plans.title}</h1>}
           </div>
 

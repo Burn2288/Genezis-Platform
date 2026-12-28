@@ -1,5 +1,6 @@
 import "./S4R6.css";
 import "./SupportR5.css";
+import "./Support61.css";
 import "./Queue51.css";
 import { ReplyField } from "./ReplyField";
 import { R3Title } from "./R3";
@@ -259,6 +260,16 @@ function Queue({ subjectId, locale, back, initial }: Props) {
       .find(el => el.dataset.ticket === key)?.focus({preventScroll:true});
     window.scrollTo({top:y,behavior:"instant"});
   }, [page]);
+  function message(customer: boolean, body: string, created?: number, key?: number) {
+    return <div key={key} data-message={customer ? "customer" : "staff"}>
+      <div className="s461-byline">
+        <strong>{customer ? (ru ? "Клиент" : "Customer") : (ru ? "Поддержка" : "Support")}</strong>
+        {typeof created === "number" && Number.isSafeInteger(created) && created > 0 &&
+          <time>{date(created)}</time>}
+      </div>
+      <p style={{whiteSpace:"pre-wrap"}}>{body}</p>
+    </div>;
+  }
   const customer = ru ? "Автор обращения" : "Ticket author";
   const count = [query.filters.kind,query.filters.state,query.filters.assignment].filter(Boolean).length;
   const search = ru ? "Тема, номер или код проекта" : "Subject, ticket or project ID";
@@ -336,17 +347,14 @@ function Queue({ subjectId, locale, back, initial }: Props) {
         <small>{ru ? "Автор · имя недоступно" : "Author · name unavailable"}</small>
         <span>{card.project} · {kinds[card.kind][ru ? 0 : 1]}</span>
         <span>{ru ? "Статус" : "Status"} · {states[card.state][ru ? 0 : 1]}</span>
-        <span>{ru ? "Ответственный" : "Assignee"} · {assignments[card.assignment][ru ? 0 : 1]}</span>
+        <span>{card.assignment === "UNASSIGNED"
+          ? (ru ? "Не назначен" : "Unassigned")
+          : assignments[card.assignment][ru ? 0 : 1]}</span>
       </section>
       {!actionMode && <>
       <h3>{ru ? "История переписки" : "Conversation history"}</h3>
-      <div data-message="customer"><strong>{ru ? "Клиент" : "Customer"} · {date(card.created)}</strong>
-      <p style={{whiteSpace:"pre-wrap"}}>{card.body}</p></div>
-      {card.messages.map((m,i) => <p data-message={m.customer ? "customer" : "staff"} key={i} style={{whiteSpace:"pre-wrap"}}>
-        <strong>{m.customer ? (ru ? "Клиент" : "Customer") : (ru ? "Поддержка" : "Support")}</strong>
-        {typeof m.created === "number" && Number.isSafeInteger(m.created) && m.created > 0 &&
-          <small> · {date(m.created)}</small>}
-        <br/>{m.body}</p>)}
+      {message(true, card.body, card.created)}
+      {card.messages.map((m,i) => message(m.customer, m.body, m.created, i))}
       {card.resolution && <p data-message="event">{ru ? "Итог" : "Outcome"} · {card.resolution}</p>}
       {!!card.notes?.length && <section data-message="note" className="s2-note">
         <h3>{ru ? "Внутренние заметки · только команде" : "Internal notes · team only"}</h3>

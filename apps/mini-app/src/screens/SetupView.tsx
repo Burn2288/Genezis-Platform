@@ -401,6 +401,7 @@ export function SetupView({
     return (
       <section
         className="stack-md s3-scope s3-settings"
+        data-resource-directory={showLinks && currentBot?.scope !== scope ? "true" : undefined}
         data-r4-level={fromLinks && !showLinks ? "group" : undefined}
         data-testid="setup-view"
         data-s3-surface=""

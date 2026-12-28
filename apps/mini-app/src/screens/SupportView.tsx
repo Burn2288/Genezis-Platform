@@ -1,3 +1,4 @@
+import "../components/Support61.css";
 import "../components/S4R6.css";
 import { ReplyField } from "../components/ReplyField";
 import { R3Title } from "../components/R3";
@@ -535,6 +536,9 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
       {rows.map(t => {
         const operations = Array.isArray(t.diagnostic_operations)
           ? t.diagnostic_operations.filter(op => typeof op === "string" && op.trim()) : [];
+        const linked = t.author_subject_id !== viewer && Array.isArray(t.diagnostic_operations)
+          ? t.linked_diagnostics?.filter(d => d.visibility === "OP_REDACTED") ?? [] : [];
+        const canLink = t.author_subject_id !== viewer && t.state !== "CLOSED" && operations.length > 0;
         const basis = t.review_basis;
         const review = draft?.id === t.ticket_id ? draft : undefined;
         const options = page.assignees.filter(id => id !== t.assignee_id && id !== t.author_subject_id);
@@ -546,7 +550,7 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
           modes.push(["outcome", t.state === "CLOSED" ? text.reopen : (ru ? "Закрыть" : "Close")]);
         const current = modes.find(([mode]) => editor?.ticket === t.ticket_id && editor.mode === mode)?.[0] ?? modes[0]?.[0];
         const outcome = draftKey(t, "outcome");
-        return <details className="s4-item r4-card" key={t.ticket_id} open={expanded} style={{minWidth:0}}>
+        return <details className="s4-item s461-thread" key={t.ticket_id} open={expanded} style={{minWidth:0}}>
           <summary style={{cursor:"pointer", paddingBlock:12}} onClick={event => {
             event.preventDefault();
             setExpandedId(expanded ? undefined : t.ticket_id);
@@ -587,9 +591,8 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
             if ((note ? t.can_note : t.can_reply) !== true) return null;
             const label = note ? (ru ? "Внутренняя заметка" : "Internal note")
               : (ru ? "Ответ автору" : "Public reply");
-            return <form data-message={note ? "note" : undefined} key={visibility} className="stack-sm"
-              style={{scrollMarginBlock: 96, borderInlineStart: note ? "3px solid var(--warning, #e8ad56)" :
-                "3px solid var(--r3-accent)", paddingInlineStart: 8}} onSubmit={e => {
+            return <form key={visibility} className="s461-editor" data-visibility={visibility}
+              onSubmit={e => {
               e.preventDefault();
               const body = String(new FormData(e.currentTarget).get("body") ?? "").trim();
               if (body) void refresh(t, {kind:"reply", visibility, body});
@@ -620,13 +623,13 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
                 (ru ? "Сохранить итог и закрыть" : "Save outcome and close")}</button>
             </form>}
           {appealResult(t, ru)}
-          {t.author_subject_id !== viewer && Array.isArray(t.diagnostic_operations) &&
-            t.linked_diagnostics?.filter(d => d.visibility === "OP_REDACTED").map(d =>
-              <p key={d.operation_id}>{ru ? "Связанная операция" : "Linked operation"} · {d.operation_id}</p>)}
-          {t.author_subject_id !== viewer && t.state !== "CLOSED" && operations.length > 0 &&
+          {(linked.length > 0 || canLink) &&
             <details className="r4-section">
               <summary>{ru ? "Диагностика обращения" : "Ticket diagnostics"}</summary>
-            <form className="r4-form" onSubmit={event => {
+              {linked.map(d => <p key={d.operation_id}>
+                {ru ? "Связанная операция" : "Linked operation"} · {d.operation_id}
+              </p>)}
+              {canLink && <form className="r4-form" onSubmit={event => {
               event.preventDefault();
               const operation = String(new FormData(event.currentTarget).get("operation"));
               if (operations.includes(operation)) void refresh(t, {kind:"link", operation});
@@ -638,7 +641,7 @@ function ProjectQueue({zone, tenant, community, locale, disabled, viewer, staffE
                 </select>
               </label>
               <button className="at-link" disabled={disabled}>{ru ? "Связать диагностику с обращением" : "Link diagnostic"}</button>
-            </form>
+            </form>}
             </details>}
           {t.can_review === true && t.kind === "APPEAL" && t.restriction_id && !t.appeal_decision &&
             t.assignee_id === viewer && t.author_subject_id !== viewer &&
@@ -1549,7 +1552,12 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
         <div hidden={tab !== "mine"}>
         <div hidden={!!ticket && !composing}>
         <section data-s4r6="" className="at-box">
-          <h2>{text.mine}</h2>
+          <div className="s461-listbar">
+            {projectQueue || hours
+              ? <small>{locale === "ru" ? "В списке" : "In list"} · {mine.length}</small>
+              : <h2>{text.mine}</h2>}
+            {(!ticket || composing) && refreshHistory}
+          </div>
           {isOffline && (
             <p role="alert">
               {text.offline}
@@ -1596,7 +1604,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
             </div>
           )}
           {writable && !composing && (
-            <button
+            <button type="button" className="r6-primary s461-create"
               disabled={disabled}
               onClick={() => {
                 reset();
@@ -1608,14 +1616,13 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
               {text.create}
             </button>
           )}
-          {writable && !composing && <button disabled={disabled} onClick={() => {
+          {writable && !composing && <button type="button" className="r4-secondary s461-appeal" disabled={disabled} onClick={() => {
             reset();
             setCategory("APPEAL");
             setRestriction("");
             setComposing(true);
           }}>{locale === "ru" ? "Обжаловать ограничение" : "Appeal a restriction"}</button>}
           {!replyAllowed && <p>{text.readOnly}</p>}
-          {(!ticket || composing) && refreshHistory}
         </section>
         </div>
         {composing && writable ? (

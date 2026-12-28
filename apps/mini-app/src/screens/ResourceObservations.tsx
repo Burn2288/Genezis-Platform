@@ -40,14 +40,31 @@ export function ResourceObservations({ resources, controls }: {
               {kind}
               {item.role === "PRIMARY" && (ru ? " · Основной ресурс" : " · Primary")}
             </small></div>
-            <small>{observed
-              ? (ru ? "На момент проверки " : "As checked on ") + new Date(date).toLocaleString(ru ? "ru-RU" : "en-GB")
-              : (ru ? "Нет подтверждённой проверки" : "No verified observation")}</small>
-            <div>{ru ? "Присутствие бота" : "Bot presence"} — {observed && item.is_administrator === true
-              ? (ru ? "Подтверждено" : "Confirmed")
-              : (ru ? "Не подтверждено" : "Unconfirmed")}</div>
-            <div>{ru ? "Администратор" : "Administrator"} — {observed ? permission(item.is_administrator) : unknown}</div>
-            <div>{ru ? "Приглашение участников" : "Invite members"} — {observed ? permission(item.can_invite_users) : unknown}</div>
+            <div className="s3-saved-check">
+              <div className="s3-check-heading">
+                <strong>{observed
+                  ? (ru ? "Проверено" : "Verified")
+                  : (ru ? "Нет подтверждённой проверки" : "No verified check")}</strong>
+                {observed && date && <time dateTime={date}>{new Date(date).toLocaleString(ru ? "ru-RU" : "en-GB", {
+                  dateStyle: "short", timeStyle: "short",
+                })}</time>}
+              </div>
+              <dl>
+                <div>
+                  <dt>{ru ? "Бот в чате" : "Bot in chat"}</dt>
+                  <dd>{observed && item.is_administrator === true
+                    ? (ru ? "Да" : "Yes") : (ru ? "Не подтверждено" : "Unconfirmed")}</dd>
+                </div>
+                <div>
+                  <dt>{ru ? "Администратор" : "Admin"}</dt>
+                  <dd>{observed ? permission(item.is_administrator) : unknown}</dd>
+                </div>
+                <div>
+                  <dt>{ru ? "Приглашение участников" : "Invite members"}</dt>
+                  <dd>{observed ? permission(item.can_invite_users) : unknown}</dd>
+                </div>
+              </dl>
+            </div>
             {controls && item.role === "SECONDARY" &&
               (item.resource_type === "GROUP" || item.resource_type === "CHANNEL") &&
               (item.state === "STAGED" || item.state === "VERIFIED") &&
@@ -126,7 +143,7 @@ export function ProjectResources({ tenantId, communityId, onResourcesChanged, se
         : "These are saved checks. Refreshing the list does not query Telegram for permissions."}</p>
       <button type="button" className="r4-secondary" disabled={items === undefined}
         onClick={refresh}>
-        {ru ? "Обновить сведения" : "Refresh saved results"}
+        {ru ? "Обновить сохранённые сведения" : "Refresh saved information"}
       </button>
       {disconnected && <p role="status">{ru
         ? "Привязка отключена в проекте. Текущий статус в Telegram неизвестен."
