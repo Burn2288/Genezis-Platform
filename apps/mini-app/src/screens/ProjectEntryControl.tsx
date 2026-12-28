@@ -103,7 +103,7 @@ function ProjectResources({ tenantId, communityId, projectName, openProjects, op
   const groups = snapshot.phase === "ready" ? snapshot.groups : [];
   const verified = groups.filter(g => g.state === "VERIFIED" || g.state === "ACTIVE");
   const resource = verified.find(g => g.resource_id === selected) ?? verified[0];
-  return <section className="s4-panel stack-md" aria-labelledby="entry-title">
+  return <section className="s4-panel stack-md s3-scope" aria-labelledby="entry-title">
     <div className="r3-card stack-xs">
       <div id="entry-title"><R3Title title={en ? "Access control" : "Контроль доступа"} help={en ? "Policy changes apply to new attempts. Check previous attempts and deadlines separately." : "Изменения режима применяются к новым попыткам. У предыдущих попыток свои условия и сроки."} /></div>
       <p className="text-muted">{projectName}</p>

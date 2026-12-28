@@ -178,7 +178,7 @@ function Verification({ session, en }: { session: Session; en: boolean }) {
 
   return <SafeDialog open title={en ? "Verify ownership transfer" : "Подтверждение передачи"}
     closeOnBackdrop={false} onClose={() => { if (!lock.current) resolve(null); }}>
-    <form className="r4-form" onSubmit={submit}>
+    <form className="r4-form s3-scope" onSubmit={submit}>
       <strong>{g.projectName || g.tenant}</strong>
       <p>{g.ownerName || g.owner} → {g.recipientName || g.recipient}</p>
       <p className="r4-hint">{en ? "Confirm by" : "Подтвердите до"} {new Date(until).toLocaleString(en ? "en-GB" : "ru-RU")}</p>
@@ -231,7 +231,7 @@ function Review({ row, en, done }: { row: PendingOwnerApproval; en: boolean; don
     }
   }
   if (status === "expired") return null;
-  return <form className="r4-form" onSubmit={approve}>
+  return <form className="r4-form s3-scope" onSubmit={approve}>
     <h3>{en ? "Review ownership transfer" : "Согласование передачи владения"}</h3>
     <p><bdi>{row.projectName}</bdi> · {new Date(row.expiresAtMs).toLocaleString()}</p>
     <p><bdi>{row.ownerName}</bdi> → <bdi>{row.recipientName}</bdi></p>
@@ -334,7 +334,7 @@ function Revoke({ row, en, done }: {
 
   if (status === "expired" || status === "finished") return null;
   const busy = status === "busy";
-  return <form className="stack-sm" onSubmit={submit} aria-busy={busy}>
+  return <form className="stack-sm s3-scope" onSubmit={submit} aria-busy={busy}>
     <h3>{en ? "Your approval of ownership transfer" : "Ваше одобрение передачи владения"}</h3>
     <p><bdi>{row.projectName}</bdi> · {en ? "Project version" : "Версия проекта"} {row.version}</p>
     <p><bdi>{row.ownerName}</bdi> → <bdi>{row.recipientName}</bdi></p>

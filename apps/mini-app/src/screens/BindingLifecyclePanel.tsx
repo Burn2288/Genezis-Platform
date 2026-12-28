@@ -831,6 +831,7 @@ export function BindingLifecyclePanel({
     <section
       className="stack-md"
       data-testid="lifecycle-panel"
+      data-s3-surface=""
       aria-label={copy.title}
       style={{ minWidth: 0, boxSizing: "border-box" }}
     >
@@ -1238,9 +1239,9 @@ export function BindingLifecyclePanel({
             </details>
           </div>
 
-          {!actionView ? <div className="r4-section">
-            <button className="r4-secondary" onClick={() => viewAction("ROTATE")}>{copy.rotateTitle}</button>
-            <button className="r4-secondary" onClick={() => viewAction("TRANSFER")}>{copy.transferTitle}</button>
+          {!actionView ? <div className="s3-register s3-binding-actions">
+            <button className="r4-secondary" onClick={() => viewAction("ROTATE")}>{copy.rotateTitle} ›</button>
+            <button className="r4-secondary" onClick={() => viewAction("TRANSFER")}>{copy.transferTitle} ›</button>
             <button className="r4-danger" onClick={() => viewAction("DISCONNECT")}>{copy.disconnectTitle}</button>
           </div> : <section data-r4-level="binding-action" className="r4-section">
             <button data-r4-back className="r4-back" disabled={busyAction !== null || disconnectDialogOpen}

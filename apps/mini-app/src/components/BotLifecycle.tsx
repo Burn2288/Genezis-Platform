@@ -169,7 +169,11 @@ export function BotLifecycle({ binding: b, group, soleResource, receipts, subjec
           {t("Отключить привязку целиком", "Disconnect entire binding")}
         </button>}
   </div>;
-  return <form data-r4-level="lifecycle" className="r4-form" onSubmit={e => { e.preventDefault(); void submit(); }}>
+  return <form data-r4-level="lifecycle" className="r4-form s3-scope" onSubmit={e => { e.preventDefault(); void submit(); }}>
+    <div className="s3-heading">
+      <strong>{action === "disconnect" ? t("Отключение бота", "Disconnect bot") : t("Замена токена", "Replace token")}</strong>
+      <span className="r6-meta">{review ? t("Подтверждение", "Confirmation") : t("Проверка", "Review")}</span>
+    </div>
     <p>{action === "disconnect"
       ? t("Бот перестанет обслуживать все ресурсы этой привязки. Отключение не отзывает токен в Telegram.",
           "The bot will stop serving all resources on this binding. Disconnecting does not revoke the Telegram token.")

@@ -23,6 +23,7 @@ import { OwnerWorkspace } from "./OwnerWorkspace";
 import { AppearanceContext, NoticeBell, PersonalOptions, SpacePicker, useSpacePreferences } from "./R3Space";
 import { WorkspaceSummary } from "./WorkspaceSummary";
 import "./Projects51.css";
+import "./S3R6.css";
 import { R3Icon, R3Row, R3Title } from "./R3";
 import { personalProjects, type Workspace } from "../api/ftProjects";
 import { ParticipantsView } from "../screens/ParticipantsView";
@@ -217,15 +218,18 @@ const workspacePaths: Partial<Record<Link, string>> = {
   diagnostics: "M2 12h5l3-8 4 16 3-8h5",
 };
 
-function WorkspaceGroup({ title, rows, children }: {
-  title: string; rows: ReactNode[]; children?: ReactNode;
+function WorkspaceGroup({ title, rows, children, inline }: {
+  title: string; inline?: boolean; rows: ReactNode[]; children?: ReactNode;
 }) {
   const visible = rows.filter(Boolean);
   if (!visible.length && !(Array.isArray(children) ? children.some(Boolean) : children)) return null;
   return <section className="r52-group">
     <h2>{title}</h2>
-    {!!visible.length && <div className="r51-list">{visible}</div>}
-    {children}
+    {(!!visible.length || inline) && <div className={inline ? "r51-list s3-invite-list" : "r51-list"}>
+      {visible}
+      {inline && children}
+    </div>}
+    {!inline && children}
   </section>;
 }
 type Props = {
@@ -864,8 +868,8 @@ function AtlasContent({
           <WorkspaceGroup title={ru ? "Подключения" : "Connections"} rows={[
             manage && link("setup", ru ? "Боты и группы" : "Bots and groups", true),
           ]} />
-          <WorkspaceGroup title={ru ? "Участники" : "Members"} rows={[
-            canListPeople && link("participants", ru ? "Участники" : "Participants"),
+          <WorkspaceGroup inline title={ru ? "Участники" : "Members"} rows={[
+            canListPeople && link("participants", ru ? "Список участников" : "Member list"),
             tool("queue"),
             manage && canReadForm && link("forms", ru ? "Вступление" : "Joining", false,
               ru ? "Настройка правил и анкеты" : "Configure rules and application form"),

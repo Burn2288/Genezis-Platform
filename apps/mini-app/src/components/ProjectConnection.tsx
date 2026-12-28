@@ -1,3 +1,4 @@
+import { S3R6Step } from "./S3R6Step";
 import { ProjectFactor } from "./ProjectFactor";
 import { BotTransfer } from "./BotTransfer";
 import { BotIntakeStatus } from "./BotIntakeStatus";
@@ -988,21 +989,9 @@ function ConnectionStep({
         </button>
       );
   return (
-    <form className="r4-form stack-md" onSubmit={submit} autoComplete="off">
+    <form className="r4-form stack-md s3-scope" onSubmit={submit} autoComplete="off">
       {deviceMode && !activeCheck && (
-        <div role="status" data-testid="connection-step" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <strong className="text-sm">
-            {en ? `Step ${step} of 5` : `Шаг ${step} из 5`}
-          </strong>
-          <span aria-hidden="true" style={{ display: "flex", flex: 1, gap: 4 }}>
-            {[1, 2, 3, 4, 5].map(n => (
-              <span key={n} style={{
-                flex: 1, height: 4, borderRadius: 4,
-                background: "var(--accent-primary)", opacity: n <= step ? 1 : 0.2,
-              }} />
-            ))}
-          </span>
-        </div>
+        <S3R6Step current={step} total={5} testId="connection-step" />
       )}
       <h3>{actionLabel}</h3>
       {phase === "input" && action === "binding.activate" && repeatCheck}

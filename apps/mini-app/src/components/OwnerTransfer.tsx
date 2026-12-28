@@ -88,7 +88,7 @@ function Confirmation({ grant: g, en, authorize, finish, setPending }:
   }
 
   const deadline = new Date(g.expiresAtMs);
-  return <section className="r4-form" aria-label={title} aria-busy={busy}>
+  return <section className="r4-form s3-scope" aria-label={title} aria-busy={busy}>
     <h3>{title}</h3>
     <p>{en ? "Project" : "Проект"} <bdi>{g.projectName?.trim() || g.tenant}</bdi></p>
     <details><summary>{en ? "Details" : "Подробности"}</summary>{en ? "Version" : "Версия"} {g.version}</details>

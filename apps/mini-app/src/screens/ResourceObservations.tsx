@@ -18,7 +18,7 @@ export function ResourceObservations({ resources, controls }: {
     value === true ? (ru ? "Да" : "Yes") : value === false ? (ru ? "Нет" : "No") : unknown;
 
   return (
-    <div className="stack-md" data-testid="resources-list">
+    <div className="s3-register" data-testid="resources-list">
       {resources.map((item) => {
         // Synthetic verification also sets rights. Only project dated live observations.
         const date = item.observed_at;
@@ -35,11 +35,11 @@ export function ResourceObservations({ resources, controls }: {
         return (
           <article key={item.resource_id} className="at-box stack-sm"
             style={{ padding: 12, overflowWrap: "anywhere" }}>
-            <strong>{item.name}</strong>
-            <span>
+            <div className="s3-heading"><strong><bdi>{item.name}</bdi></strong>
+            <small className="r6-meta">
               {kind}
               {item.role === "PRIMARY" && (ru ? " · Основной ресурс" : " · Primary")}
-            </span>
+            </small></div>
             <small>{observed
               ? (ru ? "На момент проверки " : "As checked on ") + new Date(date).toLocaleString(ru ? "ru-RU" : "en-GB")
               : (ru ? "Нет подтверждённой проверки" : "No verified observation")}</small>
@@ -100,12 +100,12 @@ export function ProjectResources({ tenantId, communityId, onResourcesChanged, se
   const controls = !disconnected && primary?.is_administrator && primary.can_invite_users
     ? { tenantId, communityId, onResourcesChanged: changed } : undefined;
 
-  if (adding && controls && !selectedId) return <section data-r4-level="add-resource" className="r4-form">
+  if (adding && controls && !selectedId) return <section data-r4-level="add-resource" className="r4-form s3-scope">
     <button className="r4-back" data-r4-back onClick={() => add(false)}>← {ru ? "Ресурсы проекта" : "Project resources"}</button>
     <SecondaryGroup {...controls} />
   </section>;
   return (
-    <section className="stack-md" data-testid="resources-panel">
+    <section className="stack-md s3-scope" data-testid="resources-panel">
       <h2>{ru ? "Ресурсы проекта" : "Project resources"}</h2>
       <details>
         <summary style={{ cursor: "pointer", minHeight: 44, paddingBlock: 10 }}>{ru ? "Как добавить бота и проверить права" : "How to add the bot and check permissions"}</summary>

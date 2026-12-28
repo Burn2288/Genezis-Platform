@@ -564,13 +564,15 @@ function ScopedSpaces({
     }
   };
 
-  const isFiltered = requestedOnly || kindFilter !== "ALL" || searchQuery.trim().length > 0;
+  const filterCount = [requestedOnly, kindFilter !== "ALL", searchQuery.trim()].filter(Boolean).length;
+  const isFiltered = filterCount > 0;
   const pinnedStarter = projection?.pinned_starter ?? projection?.pinned_admission ?? null;
 
   return (
     <section
       className="spaces-workspace s4-panel stack-md"
       data-testid="spaces-view"
+      data-s3-surface=""
       aria-label={copy.title}
       style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
     >
@@ -867,7 +869,7 @@ function ScopedSpaces({
               )}
 
               <details className="r4-section">
-                <summary>{locale === "ru" ? "Поиск и фильтры" : "Search and filters"}</summary>
+                <summary>{locale === "ru" ? "Поиск и фильтры" : "Search and filters"}{isFiltered && ` · ${filterCount}`}</summary>
               <div
                 className="spaces-filters-grid"
                 style={{
@@ -1005,12 +1007,12 @@ function ScopedSpaces({
                 />
               ) : (
                 <div
-                  className="spaces-grid"
+                  className="spaces-grid s3-register"
                   data-testid="spaces-catalog-grid"
                   style={{
                     display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit, minmax(min(270px, 100%), 1fr))",
-                    gap: "12px",
+                    gridTemplateColumns: "minmax(0,1fr)",
+                    gap: 0,
                     minWidth: 0,
                     maxWidth: "100%",
                   }}
@@ -1038,9 +1040,7 @@ function ScopedSpaces({
                         className="card-subtle spaces-item-card stack-xs"
                         data-testid={`space-card-${space.resource_id}`}
                         style={{
-                          padding: "14px",
-                          borderRadius: "10px",
-                          border: "1px solid var(--border-subtle, #E2E8F0)",
+                          padding: "12px",
                           minWidth: 0,
                           maxWidth: "100%",
                           boxSizing: "border-box",
@@ -1357,7 +1357,8 @@ function SpaceAssignments({ projection, ru, disabled, reload }: {
       <input className="input" disabled={busy || disabled} value={reason} maxLength={256}
         onChange={e => explain(e.target.value)} />
     </label>}
-    {manage && <>
+    {manage && <details className="s3-grant">
+      <summary>{ru ? "Назначить доступ" : "Grant access"}</summary>
       <label>{ru ? "Пространство" : "Space"}
         <select className="input" value={resource} disabled={busy || disabled} onChange={e => choose(e.target.value)}>
           <option value="">{ru ? "Выберите пространство" : "Select space"}</option>
@@ -1372,28 +1373,31 @@ function SpaceAssignments({ projection, ru, disabled, reload }: {
         onClick={() => void act({ kind: "grant", row: { resource_id: resource, subject_id: "subj-tg-" + number } })}>
         {labels.grant}
       </button>
-    </>}
+    </details>}
     {(reviews || grants) && <div className="s4-controls">
       <input type="search" className="field-input" autoComplete="off" disabled={busy}
         value={query} onChange={e => search(e.target.value)}
         aria-label={ru ? "Поиск по пространству" : "Filter by space"}
         placeholder={ru ? "Пространство в заявках и назначениях" : "Space in requests and assignments"} />
+      {query && <button type="button" disabled={busy} onClick={() => search("")}>{ru ? "Очистить" : "Clear"}</button>}
     </div>}
     {reviews && <>
       <h3>{ru ? "Заявки на дополнительный доступ" : "Additional requests"} · {reviews.filter(matches).length} / {reviews.length}</h3>
-      {reviews.filter(matches).map(row => <article className="s4-item" key={row.request_id}>
+      {reviews.length > 0 && !reviews.some(matches) && <p role="status">{ru ? "Заявок по запросу нет" : "No matching requests"}</p>}
+      <div className="s3-register">{reviews.filter(matches).map(row => <article className="s4-item" key={row.request_id}>
         <strong>{name(row.resource_id)} · {person(row.subject_id)}</strong>
         <div>{button({ kind: "approve", row })}{button({ kind: "decline", row })}</div>
-      </article>)}
+      </article>)}</div>
     </>}
     {grants && <>
       <h3>{ru ? "Действующие назначения" : "Active assignments"} · {grants.filter(matches).length} / {grants.length}</h3>
-      {grants.filter(matches).map(row => <article className="s4-item" key={row.grant_id}>
+      {grants.length > 0 && !grants.some(matches) && <p role="status">{ru ? "Назначений по запросу нет" : "No matching assignments"}</p>}
+      <div className="s3-register">{grants.filter(matches).map(row => <article className="s4-item" key={row.grant_id}>
         <strong>{name(row.resource_id)} · {person(row.subject_id)}</strong>
         {tracksMembership(findSpace(row.resource_id)?.kind) &&
           <p>{SPACES_COPY[ru ? "ru" : "en"].catalog.observationStates[row.observation_state]}</p>}
         {manage && <div>{button({ kind: "revoke", row })}{button({ kind: "expire", row })}</div>}
-      </article>)}
+      </article>)}</div>
     </>}
   </section>;
 }

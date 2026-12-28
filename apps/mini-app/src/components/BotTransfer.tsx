@@ -99,7 +99,8 @@ export function BotTransfer({ binding: b, evidence, en, finish }: Props) {
       if (live.current) wait(false);
     }
   }
-  return <form className="r4-form" onSubmit={submit}>
+  return <form className="r4-form s3-scope" onSubmit={submit}>
+    <strong>{evidence ? t("Принятие переноса", "Accept transfer") : t("Выбор проекта", "Choose a project")}</strong>
     {evidence ? <p>{t("Ожидается принятие переноса. Для активации требуется отдельное согласование.",
       "Transfer pending. Activation requires separate approval.")}</p> : choices && <>
       <p>{t("Сначала подготовьте этого же бота в целевом проекте. Перенос отключит исходную привязку. В целевом проекте понадобится отдельная активация.",

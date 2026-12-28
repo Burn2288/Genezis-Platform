@@ -1,3 +1,4 @@
+import { S3R6Step } from "../components/S3R6Step";
 import { R3Title } from "../components/R3";
 import { useEffect, useRef, useState } from "react";
 import { callContract, newRequestId, newIdempotencyKey, isApiError } from "../api/client";
@@ -487,7 +488,8 @@ function Roster({
                   timeStyle: "short",
                 },
               )
-            : (states[i.state]?.[locale] ?? states.EXPIRED[locale])}
+            : (states[i.state]?.[locale] ?? (i.state === "PENDING" && Date.parse(i.expires_at) <= now
+              ? states.EXPIRED[locale] : ru ? "Статус неизвестен" : "Status unknown"))}
         </p>
         {active(i) && (
           <>
@@ -513,7 +515,7 @@ function Roster({
   const ru = locale === "ru";
   const canInvite = team && teamInviteOptions(team, subject).length > 0;
   if (team && canInvite && (view === "invite" || replacement)) return (
-    <section className="r4-section" data-r4-level="invite">
+    <section className="r4-section s3-scope" data-r4-level="invite">
       <h1>{ru ? "Приглашение в проект" : "Project invitation"}</h1>
       <strong>{name}</strong>
       <TeamInvite cancelWork={() => { replace(undefined); navigate("members"); }}
@@ -523,7 +525,7 @@ function Roster({
     </section>
   );
   return (
-    <>
+    <div className="s3-scope r6-stack s3-team">
       <div style={row}>
         <R3Title title={copy.title} help={ru ? "Здесь вы управляете составом команды и правами в проекте. Приглашения не дают доступ к управлению платформой." :
           "Manage project members and permissions here. Invitations do not grant platform administration access."} />
@@ -541,6 +543,7 @@ function Roster({
           {(["members","invites","history"] as const).map((id,i) => <button key={id} type="button"
             aria-pressed={view === id} disabled={busy} onClick={() => navigate(id)}>
             {(ru ? ["Состав","Приглашения","История"] : ["Roster","Invites","History"])[i]}
+            {id === "invites" && pending.length > 0 && ` · ${pending.length}`}
             {id === "invites" && pending.length > 0 ? " · " + pending.length : ""}
           </button>)}
         </div>
@@ -582,16 +585,16 @@ function Roster({
           {view === "invites" && mine.length > 0 && (
             <section className="at-box" style={stack}>
               <h2>{copy.incoming}</h2>
-              {mine.map(invitation)}
+              <div className="s3-register">{mine.map(invitation)}</div>
             </section>
           )}
           {view === "invites" && sent.length > 0 && (
             <section className="at-box" style={stack}>
               <h2>{copy.pending}</h2>
-              {sent.map(invitation)}
+              <div className="s3-register">{sent.map(invitation)}</div>
             </section>
           )}
-          {view === "members" && <section className="r4-card" style={stack}>
+          {view === "members" && <section className="r4-card s3-roster" style={stack}>
             <h2 style={{ margin: 0 }}>
               {copy.members} · {team.members.length}
             </h2>
@@ -602,7 +605,7 @@ function Roster({
               {!team.members.some(matches) && <p role="status">{locale === "ru" ? "Совпадений нет" : "No matches"}</p>}
             </>}
             {!team.members.length && <p>{copy.empty}</p>}
-            {team.members.map((m) => (
+            <div className="s3-register">{team.members.map((m) => (
               <details key={m.subject_id} hidden={team.members.length > 1 && !matches(m)}>
                 <summary
                   style={{
@@ -632,11 +635,13 @@ function Roster({
                     <strong>{person(m.subject_id)}</strong>
                     <br />
                     <span style={{ color: "var(--ink-secondary)" }}>
-                      {role(m.role_label)}
+                      {role(m.role_label)} · {m.state === "ACTIVE"
+                        ? (ru ? "Активен" : "Active")
+                        : (ru ? "Активность не подтверждена" : "Activity unconfirmed")}
                     </span>
                   </span>
                   <span style={{ color: "var(--accent-primary)" }}>
-                    {copy.permissions}
+                    {copy.permissions} · {m.capabilities.length}
                   </span>
                 </summary>
                 {m.grants.map(g => g.resource_id && (
@@ -664,7 +669,7 @@ function Roster({
                     }
                   }} />}
               </details>
-            ))}
+            ))}</div>
           </section>}
           {view === "history" && !history.length && !team.team_activity?.length && <p>{ru ? "История пуста" : "No activity yet"}</p>}
           {view === "history" && history.length > 0 && (
@@ -672,7 +677,7 @@ function Roster({
               <summary style={summary}>
                 {copy.history} · {history.length}
               </summary>
-              {history.map(invitation)}
+              <div className="s3-register">{history.map(invitation)}</div>
             </details>
           )}
           {view === "history" && !busy && Array.isArray(team.team_activity) && (
@@ -683,7 +688,7 @@ function Roster({
               {team.team_activity.length === 0 && (
                 <p>{locale === "ru" ? "Действий пока нет" : "No activity yet"}</p>
               )}
-              {team.team_activity.map((event, index) => (
+              <div className="s3-register">{team.team_activity.map((event, index) => (
                 <article key={index} style={{ ...stack, paddingBlock: 8 }}>
                   <strong>{activityLabels[event.action]?.[locale]}</strong>
                   <span>{person(event.recipient_subject_id)} · {event.action === "ACCEPTED" && event.previous_role_label
@@ -698,12 +703,12 @@ function Roster({
                     <span>{locale === "ru" ? "Дата не записана" : "Date not recorded"}</span>
                   )}
                 </article>
-              ))}
+              ))}</div>
             </details>
           )}
         </>
       )}
-    </>
+    </div>
   );
 }
 
@@ -858,6 +863,7 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
           if (unknown || step === first) cancelWork();
           else { review(undefined); report(""); go(step-1); }
         }}>← {step === first || unknown ? messages[locale].title : (ru ? "Назад" : "Back")}</button>
+        <S3R6Step current={step-first+1} total={3-first} />
         <h2>{(ru ? ["Получатель и роль","Ресурсы и права","Проверьте приглашение"] :
           ["Recipient and role","Resources and permissions","Review invitation"])[step]}</h2>
         <p className="r4-hint">{ru ? "Доступ действует только в проекте. Права платформы не меняются." :

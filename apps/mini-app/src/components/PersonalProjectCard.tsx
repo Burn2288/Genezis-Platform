@@ -16,15 +16,16 @@ export function ProjectDescription({ value, change, busy }: {
       {ru ? "Описание проекта" : "Project description"}
       <textarea
         rows={3}
+        placeholder={ru ? "Например, встречи и обсуждения книг" : "For example, book meetups and discussions"}
         maxLength={2048}
         disabled={busy}
         value={value}
         onChange={(e) => change(e.target.value)}
         style={{ font: "inherit", padding: 12, borderRadius: 12, border: "1px solid var(--border-strong)", resize: "vertical" }}
       />
-      <small>{ru
-        ? "Необязательно. До 2048 символов. Описание может быть видно участникам сообщества."
-        : "Optional. Up to 2048 characters. Community members may see this description."}</small>
+      <small className="r6-meta">{value.length} / 2048 · {ru
+        ? "Необязательно. Описание может быть видно участникам сообщества."
+        : "Optional. Community members may see this description."}</small>
     </label>
   );
 }
