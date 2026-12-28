@@ -72,8 +72,9 @@ export function CurrentSessionSettings({ ru, saving }: { ru: boolean; saving: bo
           {ru ? " по местному времени" : " local time"}
         </p>
       )}
-      {!expired && <small className="r6-meta">{ru ? "Срок задаёт сервер. После истечения войдите снова." :
-        "The server sets the expiry. Sign in again when the session expires."}</small>}
+      {!expired && <small className="r6-meta">{ru
+        ? "Срок сеанса задаёт сервер. Настройка выхода при бездействии недоступна."
+        : "The server sets session expiry. The inactivity timeout cannot be configured here."}</small>}
       <button type="button" className="r4-danger" disabled={disabled}
         data-testid="session-end" onClick={() => setConfirming(true)}>
         {ru ? "Завершить сеанс" : "End session"}

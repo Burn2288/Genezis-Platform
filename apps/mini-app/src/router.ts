@@ -271,6 +271,17 @@ export function isHomeRoute(route: AppRoute): boolean {
   );
 }
 
+const r7Document = typeof performance !== "undefined"
+  ? performance.timeOrigin : Date.now();
+
+export function routeHistoryDepth(): number {
+  if (typeof window === "undefined") return 0;
+  const state = window.history.state;
+  return state?.r7Document === r7Document &&
+    Number.isSafeInteger(state.r7Depth) && state.r7Depth >= 0
+    ? state.r7Depth : 0;
+}
+
 export function navigateToRoute(route: AppRoute, options?: { replace?: boolean }): AppRoute {
   if (typeof window === "undefined") {
     return route;
@@ -280,10 +291,16 @@ export function navigateToRoute(route: AppRoute, options?: { replace?: boolean }
   if (currentPath === targetPath) {
     return route;
   }
+  const depth = routeHistoryDepth();
+  const marker = {
+    routeKind: route.kind,
+    r7Document,
+    r7Depth: options?.replace ? depth : depth + 1,
+  };
   if (options?.replace) {
-    window.history.replaceState({ routeKind: route.kind }, "", targetPath);
+    window.history.replaceState(marker, "", targetPath);
   } else {
-    window.history.pushState({ routeKind: route.kind }, "", targetPath);
+    window.history.pushState(marker, "", targetPath);
   }
   return route;
 }

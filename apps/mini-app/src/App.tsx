@@ -1,4 +1,5 @@
 import { Atlas } from "./components/Atlas";
+import { R7Trail } from "./components/R3Space";
 import { useRoutePosition } from "./state/useRoutePosition";
 import { localBack, useLocalNavigation } from "./state/useLocalNavigation";
 import { FormExitContext, type FormExit } from "./state/formExit";
@@ -52,6 +53,7 @@ import {
   getCurrentRoute,
   isHomeRoute,
   navigateToRoute,
+  routeHistoryDepth,
   parseRoutePath,
   roleToRoute,
   routeToPath,
@@ -186,8 +188,10 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
     focusHeadingOrMain("main-content");
   }, [routeKey]);
 
+  const rootTab = session.operatorUI &&
+    (route.kind === "projects" || route.kind === "profile" || route.kind === "support");
   const atRoot = route.kind === "entry" || (session.operatorUI &&
-    (isHomeRoute(route) || route.kind === "platform"));
+    (isHomeRoute(route) || route.kind === "platform" || (rootTab && historyDepth === 0)));
   const nested = useLocalNavigation(routeKey, session.operatorUI ? session.sessionKey : null);
   const canGoBack = nested || (!atRoot && (historyDepth > 0 || !isHomeRoute(route)));
 
@@ -644,7 +648,7 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
             setWorkspaceCommunityId(cid);
             goTo({ kind: "community" });
           }}
-          onBackHome={handleGoHome}
+          onBackHome={session.operatorUI ? handleBack : handleGoHome}
         />
       );
       break;
@@ -822,7 +826,8 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
   }
 
   if (session.operatorUI || session.runtimeEnvironment === null) {
-    return <Atlas key={JSON.stringify([session.subjectId, session.sessionId])} route={route} go={goTo} back={handleBack} logout={handleLogout}
+    return <R7Trail.Provider value={historyDepth > 0 && !atRoot}>
+      <Atlas key={JSON.stringify([session.subjectId, session.sessionId])} route={route} go={goTo} back={handleBack} logout={handleLogout}
       support={supportPermitted} profile={profilePermitted} plans={plansPermitted}
       tools={[
         ["analytics", locale === "en" ? "Analytics" : "Аналитика", canViewAnalytics],
@@ -832,7 +837,8 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
         ["moderation", locale === "en" ? "Moderation" : "Модерация", moderationPermitted],
         ["rules", locale === "en" ? "Rules" : "Правила", rulesPermitted],
         ["protection", locale === "en" ? "Protection" : "Защита", protectionPermitted],
-      ]}>{screen}</Atlas>;
+      ]}>{screen}</Atlas>
+    </R7Trail.Provider>;
   }
   return (
     <AppShell
@@ -922,7 +928,7 @@ function AppWithSession() {
   const formExit = useRef<FormExit | null>(null);
   const session = useSession();
   const [route, setRoute] = useState<AppRoute>(() => getCurrentRoute());
-  const [historyDepth, setHistoryDepth] = useState<number>(0);
+  const [historyDepth, setHistoryDepth] = useState<number>(routeHistoryDepth);
   const routeRef = useRef<AppRoute>(route);
   routeRef.current = route;
 
@@ -932,7 +938,7 @@ function AppWithSession() {
     }
     const handlePopState = () => {
       setRoute(getCurrentRoute());
-      setHistoryDepth((prev) => Math.max(0, prev - 1));
+      setHistoryDepth(routeHistoryDepth());
     };
     window.addEventListener("popstate", handlePopState);
     return () => {
@@ -941,13 +947,9 @@ function AppWithSession() {
   }, []);
 
   const commitRoute = useCallback((next: AppRoute, options?: { replace?: boolean }) => {
-    const currentPath = routeToPath(routeRef.current);
-    const nextPath = routeToPath(next);
     navigateToRoute(next, options);
     setRoute(next);
-    if (!options?.replace && currentPath !== nextPath) {
-      setHistoryDepth((prev) => prev + 1);
-    }
+    setHistoryDepth(routeHistoryDepth());
   }, []);
 
   const goTo = useCallback((next: AppRoute, options?: { replace?: boolean }) => {

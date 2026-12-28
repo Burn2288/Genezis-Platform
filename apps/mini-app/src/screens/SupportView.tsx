@@ -1,3 +1,5 @@
+import {createContext, useContext} from "react";
+import { R7FAQLink } from "../components/R7Support";
 import "../components/Support61.css";
 import "../components/S4R6.css";
 import { ReplyField } from "../components/ReplyField";
@@ -202,10 +204,14 @@ function Message({
   );
 }
 
-type SupportProps = PortalScreenProps & { openProjects?: () => void; supportContacts?: unknown; userTimezone?: string; defaultTimezone?: string };
+type SupportProps = PortalScreenProps & {
+  composeFor?: {projectId:string; communityId:string; onCancel:() => void};
+  openProjects?: () => void; supportContacts?: unknown; userTimezone?: string; defaultTimezone?: string };
+export const ComposeTarget = createContext<SupportProps["composeFor"]>(undefined);
 export function SupportView(props: SupportProps) {
+  const composeFor = useContext(ComposeTarget);
   return props.openProjects ? (
-    <PersonalSupport {...props} openProjects={props.openProjects} />
+    <PersonalSupport {...props} composeFor={props.composeFor ?? composeFor} openProjects={props.openProjects} />
   ) : (
     <SupportWorkspace {...props} />
   );
@@ -217,6 +223,23 @@ function PersonalSupport(props: SupportProps & { openProjects: () => void }) {
   const communityId = home.activeCommunityId;
   if (home.viewState === "LOADING")
     return <p role="status">{text.loading}</p>;
+  const target = props.composeFor;
+  if (target && (target.projectId !== props.activeTenantId ||
+      target.communityId !== communityId || home.lastError ||
+      home.activeProject?.project_id !== target.projectId ||
+      home.activeProject.community_id !== target.communityId ||
+      home.homeContext?.subject_id !== props.subjectId ||
+      home.homeContext?.active_project_id !== target.projectId ||
+      home.homeContext?.active_community_id !== target.communityId ||
+      home.homeRead?.community_id !== target.communityId)) {
+    return <section className="r6-panel r6-stack">
+      <p role="status">{props.locale === "ru"
+        ? "Поддержка выбранного проекта недоступна. Проверьте выбор проекта и доступ."
+        : "Support is unavailable for the selected project. Check the project and your access."}</p>
+      <button type="button" data-r4-back onClick={target.onCancel}>
+        {props.locale === "ru" ? "Назад" : "Back"}</button>
+    </section>;
+  }
   if (
     home.lastError ||
     !communityId ||
@@ -240,7 +263,7 @@ function PersonalSupport(props: SupportProps & { openProjects: () => void }) {
     );
   return (
     <SupportWorkspace
-      key={JSON.stringify([props.subjectId, props.activeTenantId, communityId])}
+      key={JSON.stringify([props.subjectId, props.activeTenantId, communityId, !!target])}
       {...props}
       communityId={communityId}
       projectName={home.activeProject.name}
@@ -910,7 +933,11 @@ function SupportSchedule({zone, defaultTimezone, tenant, community, disabled, ed
 function SupportWorkspace(props: SupportProps & { communityId?: string; projectName?: string }) {
   const [area, setArea] = useState<"mine" | "queue" | "hours">("mine");
   const [advanced, setAdvanced] = useState(false);
-  const [composing, setComposing] = useState(false);
+  const [composing, setComposing] = useState(!!props.composeFor);
+  const [historyState, filterHistory] = useState("");
+  const editorRef = useRef<HTMLFormElement>(null);
+  const origin = useRef<{y:number; button:HTMLButtonElement} | null>(null);
+  const direct = useRef(!!props.composeFor);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [restriction, setRestriction] = useState("");
@@ -948,6 +975,22 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
     conversation.current.focus({ preventScroll: true });
     conversation.current.scrollIntoView({ block: "start", behavior: "instant" });
   }, [revealTicket]);
+  useLayoutEffect(() => {
+    if (phase !== "READY" && phase !== "OFFLINE_LIMITED") return;
+    if (area !== "mine" || advanced) return;
+    if (composing && editorRef.current) {
+      editorRef.current.scrollIntoView({block:"start",behavior:"instant"});
+      return;
+    }
+    if (selectedTicketId || composing || !origin.current) return;
+    const place = origin.current;
+    origin.current = null;
+    const frame = requestAnimationFrame(() => {
+      if (place.button.isConnected) place.button.focus({preventScroll:true});
+      window.scrollTo({top:place.y,behavior:"instant"});
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [phase, area, advanced, composing, selectedTicketId]);
   const prevTenantRef = useRef<string>(activeTenantId);
   const loadedAnnouncementRef = useRef(copy.announcements.supportLoaded);
   loadedAnnouncementRef.current = copy.announcements.supportLoaded;
@@ -1222,6 +1265,8 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
             created.kind !== p.kind || created.state !== "OPEN" ||
             (created.restriction_id ?? null) !== (p.restrictionId ?? null)) throw new Error();
         createIntent.current = null;
+        direct.current = false;
+        filterHistory("");
         setCategory("GENERAL");
         setComposing(false);
         setBody("");
@@ -1440,6 +1485,20 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
     [activeTenantId, copy.support.opJitRevoked, runAction],
   );
 
+  if (props.openProjects && props.composeFor && direct.current &&
+      (phase === "FORBIDDEN" || phase === "ERROR" ||
+       (phase !== "LOADING" && (!projection || isOffline ||
+        !projection.permitted_actions.includes("portal.support.self"))))) {
+    return <section className="r6-panel r6-stack">
+      <p role="status">{locale === "ru"
+        ? "Сейчас отправить обращение в этот проект нельзя."
+        : "You cannot send a ticket to this project right now."}</p>
+      {phase === "ERROR" && <button type="button" onClick={() => void loadWorkspace()}>
+        {locale === "ru" ? "Повторить" : "Retry"}</button>}
+      <button type="button" data-r4-back onClick={props.composeFor.onCancel}>
+        {locale === "ru" ? "Назад" : "Back"}</button>
+    </section>;
+  }
   if (props.openProjects && (phase === "FORBIDDEN" || phase === "ERROR")) {
     return <PersonalHelp contacts={props.supportContacts} userTimezone={props.userTimezone} defaultTimezone={props.defaultTimezone} openProjects={props.openProjects}
       retry={phase === "ERROR" ? () => void loadWorkspace() : undefined} />;
@@ -1472,6 +1531,11 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
           t.author_subject_id === props.subjectId,
       )
       .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+    const ru = locale === "ru";
+    const destination = props.projectName?.trim() ||
+      (ru ? "Поддержка выбранного проекта" : "Selected project support");
+    const visible = historyState ? mine.filter(t => t.state === historyState) : mine;
+    const hasFAQ = activeTenantId.startsWith("ft-project-");
     const ticket =
       mine.find((t) => t.ticket_id === selectedTicketId);
     const restrictions = projection.appealable_restrictions.filter(
@@ -1507,7 +1571,8 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
       setRevealTicket(id);
     };
     const refreshHistory = (
-      <button type="button" disabled={busy} onClick={async () => {
+      <button type="button" className="r7-icon-action"
+        title={text.refresh} aria-label={text.refresh} disabled={busy} onClick={async () => {
         reset();
         const reading = !!ticket && !composing;
         // Keep the personal thread mounted while loading. A staff refresh
@@ -1524,13 +1589,13 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
           if (keepThread) setRefreshing(false);
         }
       }}>
-        {text.refresh}
+        ↻
       </button>
     );
     return (
       <section data-s4r6=""
         className="stack-md"
-        data-testid="support-view"
+        data-testid="support-view" data-r7-help=""
         style={{
           overflowWrap: "anywhere",
           minWidth: 0,
@@ -1542,7 +1607,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
         {props.communityId ? <R3Title title={text.support} help={locale === "ru" ? "Здесь обращения в команду выбранного сообщества. Внутренние заметки видит только команда." : "These tickets go to the selected community. Internal notes are visible only to its team."} /> : <h1>{text.support}</h1>}
         {props.projectName && <p style={{ overflowWrap: "anywhere" }}>{props.projectName}</p>}
         {(projectQueue || hours) && <div className="r4-tabs row-wrap">
-          <button type="button" aria-pressed={tab === "mine"} onClick={() => setArea("mine")}>{text.mine}</button>
+          <button type="button" aria-pressed={tab === "mine"} onClick={() => setArea("mine")}>{text.mine} · {mine.length}</button>
           {projectQueue && <button type="button" aria-pressed={tab === "queue"} onClick={() => setArea("queue")}>
             {locale === "ru" ? "Очередь проекта" : "Project queue"}</button>}
           {hours && <button type="button" aria-pressed={tab === "hours"} onClick={() => setArea("hours")}>
@@ -1550,30 +1615,63 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
         </div>}
         <div hidden={tab !== "queue"}>{projectQueue}</div>
         <div hidden={tab !== "mine"}>
-        <div hidden={!!ticket && !composing}>
-        <section data-s4r6="" className="at-box">
+        <div hidden={!!ticket || (composing && writable)}>
+        <div className="r7-s4-bar">
+          <h2>{ru ? "Чем помочь?" : "How can we help?"}</h2>
+          {hasFAQ && <R7FAQLink en={!ru}/>}
+        </div>
+        <section data-s4r6="" className="at-box r7-history">
+          {writable && !composing && (
+            <button type="button" className="r6-primary s461-create"
+              disabled={disabled}
+              onClick={e => {
+                origin.current = {y:window.scrollY,button:e.currentTarget};
+                reset();
+                setCategory("GENERAL");
+                setRestriction("");
+                setComposing(true);
+              }}
+            >
+              {ru ? "Создать обращение" : "Create ticket"}
+            </button>
+          )}
+          {writable && !composing && <button type="button" className="r4-secondary s461-appeal" disabled={disabled} onClick={e => {
+            origin.current = {y:window.scrollY,button:e.currentTarget};
+            reset();
+            setCategory("APPEAL");
+            setRestriction("");
+            setComposing(true);
+          }}>{locale === "ru" ? "Обжаловать ограничение" : "Appeal a restriction"}</button>}
           <div className="s461-listbar">
             {projectQueue || hours
-              ? <small>{locale === "ru" ? "В списке" : "In list"} · {mine.length}</small>
-              : <h2>{text.mine}</h2>}
-            {(!ticket || composing) && refreshHistory}
+              ? <small>{ru ? "В списке" : "In list"} · {mine.length}</small>
+              : <h2>{text.mine} · {mine.length}</h2>}
+            {refreshHistory}
           </div>
+          {!!mine.length && <label>
+            {ru ? "Статус" : "Status"}
+            <select value={historyState} onChange={e => filterHistory(e.target.value)}>
+              <option value="">{ru ? "Все статусы" : "All statuses"}</option>
+              {Array.from(text.states, ([id,name]) =>
+                <option value={id} key={id}>{name}</option>)}
+            </select>
+          </label>}
+          {historyState && !!mine.length && <small role="status">
+            {ru ? "Найдено" : "Found"} · {visible.length} / {mine.length}
+          </small>}
+          {!!mine.length && !visible.length && <button type="button"
+            className="r4-secondary" onClick={() => filterHistory("")}>
+            {ru ? "Нет совпадений · сбросить фильтр" : "No matches · clear filter"}
+          </button>}
           {isOffline && (
             <p role="alert">
               {text.offline}
             </p>
           )}
           {!mine.length && <p>{text.empty}</p>}
-          {!!mine.length && (
-            <div className="s4r6-list r6-list"
-              style={{
-                display: "grid",
-                gap: 8,
-                maxHeight: "32vh",
-                overflowY: "auto",
-              }}
-            >
-              {mine.map((t) => (
+          {!!visible.length && (
+            <div className="s4r6-list r6-list">
+              {visible.map((t) => (
                 <button
                   key={t.ticket_id} className="s4r6-link"
                   data-testid={`ticket-row-${t.ticket_id}`}
@@ -1587,7 +1685,10 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
                         : "var(--bg-subtle, var(--bg-canvas))",
                     color: "inherit",
                   }}
-                  onClick={() => openConversation(t.ticket_id)}
+                  onClick={e => {
+                    origin.current = {y:window.scrollY,button:e.currentTarget};
+                    openConversation(t.ticket_id);
+                  }}
                 >
                   {t.kind === "COMPLAINT" && (locale === "ru" ? "Жалоба · " : "Complaint · ")}
                   {t.kind === "APPEAL" && (locale === "ru" ? "Апелляция · " : "Appeal · ")}
@@ -1596,38 +1697,19 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
                     <strong> · {locale === "ru" ? "Есть решение" : "Decision available"}</strong>}
                   <br />
                   <small>
-                    {text.states.get(t.state) ?? text.unknown} ·{" "}
-                    {formatTime(t.updated_at, locale, zone)}
+                    <bdi>{destination}</bdi> · {text.states.get(t.state) ?? text.unknown}
+                    <time dateTime={t.updated_at}>{formatTime(t.updated_at, locale, zone)}</time>
                   </small>
                 </button>
               ))}
             </div>
           )}
-          {writable && !composing && (
-            <button type="button" className="r6-primary s461-create"
-              disabled={disabled}
-              onClick={() => {
-                reset();
-                setCategory("GENERAL");
-                setRestriction("");
-                setComposing(true);
-              }}
-            >
-              {text.create}
-            </button>
-          )}
-          {writable && !composing && <button type="button" className="r4-secondary s461-appeal" disabled={disabled} onClick={() => {
-            reset();
-            setCategory("APPEAL");
-            setRestriction("");
-            setComposing(true);
-          }}>{locale === "ru" ? "Обжаловать ограничение" : "Appeal a restriction"}</button>}
           {!replyAllowed && <p>{text.readOnly}</p>}
         </section>
         </div>
         {composing && writable ? (
-          <form
-            className="at-box"
+          <form ref={editorRef} data-r4-level="support-compose"
+            className="at-box r7-compose"
             onSubmit={(e) => {
               e.preventDefault();
               if (!title.trim() || !body.trim() || disabled || (category === "APPEAL" && !appealId)) return;
@@ -1641,7 +1723,11 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
             }}
           >
             <h2>{text.create}</h2>
-            <label>{text.reason}
+            <div className="r7-destination">
+              <small>{ru ? "Куда" : "To"}</small>
+              <strong><bdi>{destination}</bdi></strong>
+            </div>
+            <label>{ru ? "Тема" : "Topic"}
               <select style={field} value={category} disabled={disabled} onChange={e => {
                 const choice = e.target.value;
                 setCategory(choice === "COMPLAINT" || choice === "APPEAL" ? choice : "GENERAL");
@@ -1667,7 +1753,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
                 "No restrictions available to appeal. Only your active restrictions in this community without an existing appeal can be selected."}</p>}
             </>}
             <label>
-              {text.subject}
+              {ru ? "Заголовок обращения" : "Ticket title"}
               <input
                 required
                 maxLength={256}
@@ -1691,13 +1777,17 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
             </label>
             <small>{text.safety}</small>
             <button disabled={disabled || !title.trim() || !body.trim() || (category === "APPEAL" && !appealId)}>
-              {text.send}
+              {ru ? "Отправить" : "Send"}
             </button>
             <button
-              type="button"
+              type="button" data-r4-back
               disabled={busy}
               style={{ background: "transparent", color: "inherit" }}
               onClick={() => {
+                if (direct.current && props.composeFor) {
+                  props.composeFor.onCancel();
+                  return;
+                }
                 reset();
                 setTitle("");
                 setBody("");
@@ -1776,7 +1866,7 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
           <SupportSchedule zone={zone} defaultTimezone={projection.support_default_timezone ?? props.defaultTimezone} editable={effectivePermitted.has("portal.support.schedule")} tenant={activeTenantId} community={props.communityId} disabled={disabled} />
         )}
         </div>
-        {tab === "mine" && activeTenantId.startsWith("ft-project-") && <ProjectFAQ zone={zone} contacts={isOffline ? undefined : projection.support_contacts} />}
+        {tab === "mine" && !ticket && !composing && hasFAQ && <ProjectFAQ zone={zone} contacts={isOffline ? undefined : projection.support_contacts} />}
         <div className="at-box">
           {staff && (
             <button
@@ -1963,6 +2053,8 @@ function SupportWorkspace(props: SupportProps & { communityId?: string; projectN
           <div className="portal-grid stack-md" style={{ minWidth: 0, maxWidth: "100%" }}>
             {projectQueue}
             <SupportTicketsPanel
+              destinationId={projection.community_id}
+              destinationName={props.projectName}
               locale={locale}
               busy={busy || isOffline}
               isTeam={isTeam}

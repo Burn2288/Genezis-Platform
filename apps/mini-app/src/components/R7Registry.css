@@ -1,0 +1,25 @@
+
+dialog.r7-filter{position:fixed;inset:0;margin:auto;width:min(92vw,380px);max-height:78dvh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;background:var(--r6-surface,#16191f);color:var(--ink-primary,#fff);padding:12px;border:1px solid var(--r6-line,#343942);border-radius:16px}
+dialog.r7-filter::backdrop{background:#05070bbb}
+dialog.r7-filter[open]{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+dialog.r7-filter fieldset{display:grid;min-width:0;gap:4px;padding:8px;border:1px solid var(--r6-line,#343942);border-radius:12px}
+dialog.r7-filter :is(button,input){min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+dialog.r7-filter input{width:100%;box-sizing:border-box}
+dialog.r7-filter button[aria-pressed=true]{color:var(--r6-accent,#66dfcf);background:var(--r6-soft,#193633)}
+.r7-head,.r7-project-head,.r7-code,.r7-quota summary{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.r7-project-head .r3-title{flex:1;min-width:0}
+.atlas[data-mode] button.r7-icon-action{width:44px;min-height:44px;flex:none;font-size:20px;padding:4px;background:transparent;color:var(--r6-accent,var(--r3-accent))}
+.atlas[data-mode] .r7-create button{width:auto;min-height:44px;padding:8px 16px}
+.r7-quota summary{cursor:pointer;min-height:44px;border-top:1px solid var(--r6-line,#343942)}
+.r7-quota strong{margin-left:auto}
+.r7-quota summary span{color:var(--r6-accent,var(--r3-accent))}
+.r7-code{flex-wrap:wrap}
+.r7-code code{user-select:text;overflow-wrap:anywhere}
+.atlas[data-mode] button.r7-event-open{width:100%;display:flex;align-items:center;gap:8px;min-height:44px;text-align:start;background:transparent;color:inherit;padding:8px 0}
+.r7-event{display:flex;align-items:start;gap:8px;flex:1;min-width:0;justify-content:space-between;overflow-wrap:anywhere}
+.r7-event small{display:block;font-size:12px}
+.r7-event [data-result]{max-width:40%;text-align:end;color:#dfbe80}
+.r7-event [data-result=FAILED]{color:#ffaaa5}
+.r7-event :is([data-result=SUCCEEDED],[data-result=COMPLETED],[data-result=CONFIRMED]),.r7-ok{color:#85e5b5}
+.r7-warn{color:#efca86}
+.atlas[data-mode] .s2-binding button.s2-badge{font-size:12px;line-height:18px;padding:2px 6px;min-height:24px;align-self:center}

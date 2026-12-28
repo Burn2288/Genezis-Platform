@@ -1,3 +1,4 @@
+import { R7FAQLink } from "./R7Support";
 import { R3Title } from "./R3";
 import { useI18n } from "../i18n";
 
@@ -134,18 +135,21 @@ export function PersonalHelp({
 }) {
   const en = useI18n().locale === "en";
   return (
-    <>
+    <div data-r7-help="" className="r6-stack">
       <R3Title title={en ? "Support" : "Поддержка"} help={en ? "Select a project for tickets. Frequently asked questions are available below." : "Выберите проект для работы с обращениями. Ниже доступны ответы на частые вопросы."} />
       <section className="at-box">
-        <h2>{en ? "Support requests" : "Обращения"}</h2>
+        <div className="r7-s4-bar">
+          <h2>{en ? "How can we help?" : "Чем помочь?"}</h2>
+          <R7FAQLink en={en}/>
+        </div>
         <p role="status">
           {retry
             ? en
               ? "Couldn’t load support requests. Try again."
               : "Не удалось загрузить обращения. Попробуйте ещё раз."
             : en
-              ? "To send a request or view your history, open a project where you have access to support."
-              : "Чтобы написать в поддержку или посмотреть историю, откройте проект с доступной поддержкой."}
+              ? "To create a ticket, select a project with support access. Your ticket history is available there."
+              : "Чтобы создать обращение, выберите проект с доступной поддержкой. Там же находится история обращений."}
         </p>
         <div className="r6-actions">
         {retry && (
@@ -159,7 +163,7 @@ export function PersonalHelp({
         </div>
       </section>
       <ProjectFAQ contacts={contacts} zone={supportZone(userTimezone, defaultTimezone)} />
-    </>
+    </div>
   );
 }
 
@@ -169,7 +173,7 @@ export function ProjectFAQ({ contacts, zone }: { contacts?: unknown; zone: Suppo
     <>
       <SupportContacts contacts={contacts} />
       <section className="at-box r6-faq">
-        <h2>
+        <h2 data-r7-faq="" tabIndex={-1}>
           {locale === "en" ? "Frequently asked questions" : "Частые вопросы"}
         </h2>
         <details>

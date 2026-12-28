@@ -1,0 +1,253 @@
+import { useEffect, useState } from "react";
+import { R3Icon, R3Title } from "./R3";
+import type { R7OverviewDependencies } from "./Platform";
+
+type TextKey = Parameters<ReturnType<R7OverviewDependencies["usePlatformText"]>["t"]>[0];
+
+export function createOverview({ usePlatformText, request }: R7OverviewDependencies) {
+const metrics = {
+  verified_users: "Подтверждённые пользователи",
+  active_admins: "Активные администраторы",
+  suspended_admins: "Приостановленные назначения",
+  revoked_admins: "Отозванные назначения",
+  active_projects: "Активные проекты",
+  staged_projects: "Черновики проектов",
+  resources: "Ресурсы",
+  operations: "Операции",
+} as const;
+type Counts = Record<keyof typeof metrics, number>;
+const countKeys = Object.keys(metrics) as (keyof Counts)[];
+type OverviewCounts = Counts & {
+  known_members?: number | null;
+  active_rules?: number | null;
+  problem_bindings?: number | null;
+  open_tickets?: number | null;
+  bots?: number;
+  bot_bindings?: number;
+  groups?: number;
+  channels?: number;
+  period_days?: number;
+  new_users?: number | null;
+  active_users?: number | null;
+};
+
+return function Overview({ reportTickets, searching, audit, days, setDays, totals, showTotals, openBots, openResources, users, projects, staff, operations }: {
+  reportTickets: (value: number | undefined) => void;
+  searching: boolean;
+  totals: boolean;
+  showTotals: (next: boolean) => void;
+  users: (period?: "active" | "new") => void;
+  projects: () => void;
+  staff: (status: string) => void;
+  operations: () => void;
+  support?: () => void;
+  audit: boolean;
+  days: number;
+  setDays: (days: number) => void;
+  openBots: () => void;
+  openResources: (kind: "" | "GROUP" | "CHANNEL") => void;
+}) {
+  const { t, locale } = usePlatformText();
+  const [revision, bump] = useState(0);
+  const [snapshot, set] = useState<{ counts: OverviewCounts; received: Date }>();
+  const [error, fail] = useState<TextKey | "">("");
+  useEffect(() => {
+    let current = true;
+    request<OverviewCounts>("overview", days === 7 ? {} : { period_days: days })
+      .then((counts) => {
+        if (
+          !countKeys.every(
+            (k) => Number.isSafeInteger(counts[k]) && counts[k] >= 0,
+          )
+        )
+          throw Error();
+        if (!current) return;
+        const received = new Date();
+        set({ counts, received });
+        const tickets = counts.open_tickets;
+        reportTickets(typeof tickets === "number" && Number.isSafeInteger(tickets) && tickets > 0 ? tickets : undefined);
+      })
+      .catch(() => {
+        if (current) fail("Не удалось загрузить обзор.");
+      });
+    return () => {
+      current = false;
+      reportTickets(undefined);
+    };
+  }, [revision, days, reportTickets]);
+  function registryCount(key: "known_members" | "active_rules" | "problem_bindings" | "open_tickets" | "bots" | "bot_bindings" | "groups" | "channels") {
+    const count = snapshot?.counts[key];
+    return typeof count === "number" && Number.isSafeInteger(count) && count >= 0
+      ? count.toLocaleString(locale === "en" ? "en-US" : "ru-RU")
+      : t("нет данных");
+  }
+  function periodCount(key: "new_users" | "active_users") {
+    const value = snapshot?.counts[key];
+    return snapshot?.counts.period_days === days && typeof value === "number" &&
+      Number.isSafeInteger(value) && value >= 0 && value <= snapshot.counts.verified_users
+      ? value.toLocaleString(locale === "en" ? "en-US" : "ru-RU")
+      : t("нет данных");
+  }
+  const [selected, select] = useState<"new" | "members">("new");
+  const ru = locale === "ru";
+  const missing = t("нет данных");
+  function metric(title: string, value: string, open?: () => void) {
+    const content = <>
+      <span style={{flex:1,minWidth:0,textAlign:"start",overflowWrap:"anywhere"}}>
+        {title}
+      </span>
+      <strong style={{fontVariantNumeric:"tabular-nums"}}>{value}</strong>
+    </>;
+    const style = {
+      display:"flex", alignItems:"center", gap:12, width:"100%",
+      minHeight:48, boxSizing:"border-box" as const,
+    };
+    return open && value !== missing
+      ? <button key={title} type="button" className="r51-row r6-row"
+          style={style} onClick={() => open()}>
+          {content}<R3Icon name="go" size={16} />
+        </button>
+      : <div key={title} className="r51-row r6-row" style={style}>
+          {content}
+        </div>;
+  }
+  const period = days === 1 ? (ru ? "24 часа" : "24 hours") : days + (ru ? " дней" : " days");
+  if (searching && !totals) return null;
+  const active = periodCount("active_users");
+  const signedUp = periodCount("new_users");
+  const members = registryCount("known_members");
+  const label = selected === "new"
+    ? t("Новые пользователи")
+    : (ru ? "Участники проектов" : "Project members");
+  const value = selected === "new" ? signedUp : members;
+  const scope = selected === "new"
+    ? (ru ? "За период" : "During period")
+    : (ru ? "Сейчас" : "Now");
+  const verified = snapshot?.counts.verified_users;
+  const total = verified === undefined ? missing : verified.toLocaleString(locale);
+  const newCount = snapshot?.counts.new_users;
+  const share = selected === "new" && signedUp !== missing &&
+    typeof newCount === "number" && verified !== undefined && verified > 0
+    ? newCount / verified : undefined;
+  return <section className="s2-box s2-overview r6-panel"
+      data-r4-level={totals ? "statistics" : undefined}>
+    {totals ? <>
+      <div className="s2-head">
+        <button type="button" data-r4-back className="r4-back r7-back" aria-label={t("Назад")}
+          onClick={() => showTotals(false)}>‹</button>
+        <R3Title title={ru ? "Статистика" : "Statistics"} help={ru
+          ? "Активность учитывается по сохранённым сессиям. Новые пользователи зарегистрировались за выбранный период. Каждый участник действующих проектов учитывается один раз."
+          : "Activity comes from retained sessions. New users registered during the selected period. Each active member of active projects is counted once."} />
+      </div>
+      <div role="group" aria-label={t("Период")}
+        style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:6}}>
+        {[7,30,1].map(n => <button type="button" key={n}
+          className={days === n ? "r6-primary" : "r4-secondary"}
+          aria-pressed={days === n}
+          onClick={() => {
+            if (days === n) return;
+            set(undefined); fail(""); setDays(n);
+          }}>
+          {n === 1 ? (ru ? "24 часа" : "24 hours")
+            : n + (ru ? " дней" : " days")}
+        </button>)}
+      </div>
+    </> : <div className="s2-line">
+      <h2><R3Icon name="graph" size={18} />{t("Обзор платформы")}</h2>
+      <button type="button" className="r4-secondary"
+        onClick={() => showTotals(true)}>
+        {ru ? "Статистика →" : "Statistics →"}
+      </button>
+    </div>}
+    {snapshot ? <>
+      <div className="s6-hero" aria-live="polite">
+        {active !== missing
+          ? <button type="button" className="s2-stat"
+              onClick={() => users("active")}>
+              <small>{t("Активные пользователи")}</small>
+              <strong>{active}</strong>
+            </button>
+          : <div className="s2-stat">
+              <small>{t("Активные пользователи")}</small>
+              <strong>{active}</strong>
+            </div>}
+        {!totals && <span className="s6-period">
+          <R3Icon name="history" size={16} />{period}
+        </span>}
+      </div>
+      <div className="at-box stack-sm r7-stat">
+        <div className="s2-line">
+          <div aria-live="polite" style={{minWidth:0}}>
+            <small className="r6-meta">{scope}</small>
+            <h3 style={{margin:"4px 0"}}>{label}</h3>
+            <strong style={{fontSize:"1.65rem",fontVariantNumeric:"tabular-nums"}}>
+              {value}
+            </strong>
+          </div>
+          <button type="button" className="r4-secondary"
+            onClick={() => select(selected === "new" ? "members" : "new")}
+            aria-label={selected === "new"
+              ? (ru ? "Показать участников проектов" : "Show project members")
+              : (ru ? "Показать новых пользователей" : "Show new users")}>
+            {ru ? "Сменить" : "Switch"} ↻
+          </button>
+        </div>
+        {share !== undefined && <>
+          <div role="img" aria-label={ru
+            ? "Доля новых среди подтверждённых пользователей"
+            : "New users as a share of verified users"}
+            style={{height:9,borderRadius:9,overflow:"hidden",
+              background:"color-mix(in srgb,currentColor 12%,transparent)"}}>
+            <div style={{height:"100%",borderRadius:9,width:(share*100)+"%",
+              background:"var(--r6-accent,#85e0ff)"}} />
+          </div>
+          <small className="r6-meta">
+            {ru ? "Из подтверждённых пользователей" : "Of verified users"}
+            {" · "}{share.toLocaleString(locale,{style:"percent",maximumFractionDigits:2})}
+          </small>
+        </>}
+        {selected === "members" && <small className="r6-meta">
+          {ru ? "Уникальные участники действующих проектов. Каждый человек учтён один раз."
+            : "Unique members of active projects. Each person is counted once."}
+        </small>}
+        {selected === "new" && signedUp !== missing &&
+          <button type="button" className="r4-secondary" onClick={() => users("new")}>
+            {ru ? "Новые пользователи →" : "New users →"}
+          </button>}
+      </div>
+      {!totals && <div className="r6-list">
+        {metric(ru ? "Пользователи" : "Users", total, () => users())}
+      </div>}
+      {totals && <>
+        <small className="r6-meta">{ru ? "Показаны итоги. История по дням недоступна." : "Totals only. Daily history is unavailable."}</small>
+        <h3>{ru ? "За период" : "During period"}</h3>
+        <div className="r6-list">
+          {metric(t("Активные пользователи"),active,() => users("active"))}
+          {metric(t("Новые пользователи"),signedUp,() => users("new"))}
+        </div>
+        <h3>{ru ? "Сейчас" : "Now"}</h3>
+        <div className="r6-list">
+          {metric(ru ? "Пользователи" : "Users",total,() => users())}
+          {metric(ru ? "Участники проектов" : "Project members",members)}
+          {countKeys.filter(k => k !== "verified_users").map(k =>
+            metric(t(metrics[k]),snapshot.counts[k].toLocaleString(locale),
+              k.endsWith("_admins") ? () => staff(k.split("_")[0]) :
+              k === "resources" ? () => openResources("") :
+              k === "operations" ? (audit ? operations : undefined) : projects))}
+          {metric(t("Боты"),registryCount("bots"),openBots)}
+          {metric(t("Привязки"),registryCount("bot_bindings"),openBots)}
+          {metric(t("Группы"),registryCount("groups"),() => openResources("GROUP"))}
+          {metric(t("Каналы"),registryCount("channels"),() => openResources("CHANNEL"))}
+          {metric(t("Проблемные подключения"),registryCount("problem_bindings"))}
+          {metric(t("Активные правила"),registryCount("active_rules"))}
+        </div>
+        <small>{ru ? "Обновлено" : "Updated"} · {snapshot.received.toLocaleString(locale, {
+          day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", timeZoneName:"short"
+        })}</small>
+      </>}
+    </> : error ? <p role="alert">{t(error)}</p> : <p role="status">{t("Загружаем обзор…")}</p>}
+    {totals && <button className="r4-secondary" disabled={!snapshot && !error}
+      onClick={() => { set(undefined); fail(""); bump(n => n+1); }}>{t("Обновить обзор")}</button>}
+  </section>;
+};
+}

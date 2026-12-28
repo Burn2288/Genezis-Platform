@@ -271,13 +271,12 @@ export function AppShell({
               {canGoBack && (
                 <button
                   type="button"
-                  className="btn btn-secondary btn-back touch-target"
+                  className="btn btn-secondary btn-back touch-target r7-back"
                   data-testid="nav-back"
                   aria-label={t.app.nav.back}
                   onClick={onBack}
                 >
-                  <span aria-hidden="true">←</span>
-                  <span>{t.app.nav.back}</span>
+                  <span aria-hidden="true">‹</span>
                 </button>
               )}
               <span className="app-brand-mark" aria-hidden="true">

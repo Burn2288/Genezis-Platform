@@ -414,6 +414,11 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
 
       </header>
 
+      {adminScope && <small className="r6-meta">
+        {locale === "ru"
+          ? "Правила и ресурсы учитываются по проекту. Для экспорта действует суточная квота по UTC."
+          : "Rules and resources are counted per project. Export quotas reset daily at midnight UTC."}
+      </small>}
       {/* Offline limited banner */}
       {isOffline && (
         <OfflineLimitedBanner

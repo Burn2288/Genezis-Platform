@@ -1,3 +1,4 @@
+import { R7Hint } from "./R7Support";
 import "./S4R6.css";
 import { useEffect, useRef, useState } from "react";
 import { ftRequest } from "../api/ftRequest";
@@ -32,7 +33,10 @@ export function ApplicantEntry({ locale }: Props) {
         throw Error();
       }
       setItems(communities);
-      if (code) report("accepted");
+      if (code) {
+        report("accepted");
+        if (communities.length === 1) select(communities[0]);
+      }
     } catch {
       if (!controller.signal.aborted) {
         setItems([]);
@@ -67,9 +71,13 @@ export function ApplicantEntry({ locale }: Props) {
   return (
     <details data-s4r6="" className="at-profile-details" open={opened} onToggle={e => setOpened(e.currentTarget.open)}>
       <summary>{ru ? "Вступить в сообщество" : "Join a community"}</summary>
-      <p>{ru ? "Код откроет анкету сообщества. Для вступления нужно одобрение заявки."
-        : "The code opens a community application. Membership requires approval."}</p>
-      <form className="stack-sm" autoComplete="off" onSubmit={e => {
+      <div className="r7-s4-bar">
+        <small>{ru ? "Вступление после одобрения" : "Membership requires approval"}</small>
+        <R7Hint ru={ru} title={ru ? "Вступление в сообщество" : "Join a community"}
+          detail={ru ? "Код открывает анкету. Если доступно несколько анкет, выберите сообщество. Заполните анкету и дождитесь решения."
+            : "The code opens an application. If several are available, choose the community. Complete the form and wait for a decision."}/>
+      </div>
+      <form className="r7-invite" autoComplete="off" onSubmit={e => {
         e.preventDefault();
         if (busy) return;
         const field = e.currentTarget.elements.namedItem("code") as HTMLInputElement;
@@ -82,28 +90,32 @@ export function ApplicantEntry({ locale }: Props) {
             autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false}
             style={{ width: "100%", minWidth: 0, boxSizing: "border-box" }} />
         </label>
-        <button className="r6-primary" disabled={busy}>{ru ? "Принять приглашение" : "Accept invitation"}</button>
+        <button className="r6-primary" disabled={busy}>{ru ? "Открыть анкету" : "Open application"}</button>
       </form>
-      <section className="at-box stack-sm" style={{overflowWrap:"anywhere"}}>
-        <h3>{ru ? "Анкеты сообществ" : "Community applications"}</h3>
+      <section className="r7-applications">
+        <div className="r7-s4-bar">
+          <h3>{ru ? "Анкеты сообществ" : "Community applications"}</h3>
+          <button type="button" className="r7-icon-action"
+            aria-label={ru ? "Обновить" : "Refresh"}
+            title={ru ? "Обновить" : "Refresh"}
+            disabled={busy} onClick={() => void load()}>↻</button>
+        </div>
         {status === "failed" && <p role="alert">{ru ? "Не удалось загрузить анкеты." : "Could not load applications."}</p>}
         {status === "unconfirmed" && <p role="alert">{ru
           ? "Принятие не подтверждено. Обновите список анкет и проверьте код."
           : "Acceptance could not be confirmed. Refresh the list and check your code."}</p>}
-        {status === "accepted" && <p role="status">{ru ? "Приглашение принято." : "Invitation accepted."}</p>}
-        {busy ? <p role="status">{ru ? "Проверяем…" : "Checking…"}</p>
-          : items.length > 0 && <>
-            <p>{ru ? "Выберите сообщество, чтобы открыть анкету. После одобрения здесь доступна поддержка."
-              : "Choose a community to open your application. Support is available here after approval."}</p>
+        {status === "accepted" && <p role="status">{ru
+          ? "Код принят. Выберите доступную анкету."
+          : "Code accepted. Choose an available application."}</p>}
+        {busy && <p role="status">{ru ? "Загружаем анкеты…" : "Loading applications…"}</p>}
+        {!busy && status !== "failed" && status !== "unconfirmed" &&
+          (items.length ? <details key={status ?? "list"} open={status === "accepted" ? true : undefined}>
+            <summary>{ru ? "Доступные анкеты" : "Available applications"} · {items.length}</summary>
             <div className="s4r6-list r6-list">{items.map(item => (
               <button className="s4r6-link r6-row" type="button" key={JSON.stringify([item.project_id, item.community_id])}
                 onClick={() => select(item)}>{item.name}</button>
             ))}</div>
-          </>}
-        {!busy && !status && !items.length && <small>{ru ? "Доступных анкет пока нет" : "No applications available yet"}</small>}
-        {!busy && <button type="button" onClick={() => void load()}>
-          {ru ? "Обновить анкеты" : "Refresh applications"}
-        </button>}
+          </details> : <small>{ru ? "Доступных анкет пока нет" : "No applications available yet"}</small>)}
       </section>
     </details>
   );

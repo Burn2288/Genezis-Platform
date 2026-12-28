@@ -25,9 +25,9 @@ export function FtProjectQuota({ quota, locale }: {
   const { projects_used: used, max_projects: max } = quota;
   return (
     <section className="stack-sm" data-testid="ft-project-quota">
-      <h3>{ru ? "Новый проект" : "New project"} · {quota.plan_tier}</h3>
+      <h3>{ru?"Тариф нового проекта":"New project plan"} · {quota.plan_tier}</h3>
       <p role="status">
-        {ru ? "Ваши проекты" : "Your projects"} · {used}
+        {ru?"Занято проектов":"Projects used"} · {used}
         {max === null
           ? (ru ? " · Лимит проектов не задан" : " · Project limit not configured")
           : <>
@@ -36,11 +36,15 @@ export function FtProjectQuota({ quota, locale }: {
                 : (ru ? `Можно создать ещё ${max - used}` : `${max - used} remaining`)}
             </>}
       </p>
-      <ul>
-        <li>{ru ? "Правила" : "Rules"} · {limits.max_rules}</li>
-        <li>{ru ? "Ресурсы" : "Resources"} · {limits.max_resources}</li>
-        <li>{ru ? "Экспорты за сутки" : "Daily exports"} · {limits.max_exports_per_day}</li>
-      </ul>
+      <div className="r7-quota">
+        {([
+          [ru?"Правила":"Rules",limits.max_rules,ru?"Правила автоматизации проекта связывают событие с условиями и действиями.":"Automation rules connect events with conditions and actions."],
+          [ru?"Ресурсы":"Resources",limits.max_resources,ru?"Подключаемые ресурсы проекта, например группы и каналы.":"Project resources such as groups and channels."],
+          [ru?"Экспорты за сутки":"Daily exports",limits.max_exports_per_day,ru?"Суточный лимит выгрузок проекта. Точное время сброса здесь недоступно.":"Daily project export limit. The reset time is unavailable."]
+        ] as const).map(([label,n,hint])=><details key={label}>
+          <summary>{label}<strong>{n}</strong><span>?</span></summary>
+          <small>{hint}</small></details>)}
+      </div>
     </section>
   );
 }

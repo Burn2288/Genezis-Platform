@@ -178,7 +178,7 @@ export function SafeDialog({
           <button
             ref={closeButtonRef}
             type="button"
-            className="btn btn-secondary touch-target"
+            className="btn btn-secondary touch-target r7-icon-action"
             data-testid="dialog-close-btn"
             aria-label={resolvedCloseLabel}
             onClick={onClose}

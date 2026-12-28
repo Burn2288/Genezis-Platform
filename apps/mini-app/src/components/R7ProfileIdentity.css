@@ -1,0 +1,136 @@
+.r7-person-card,
+.r7-person-details,
+.r7-person-id,
+.r7-person-field {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.r7-person-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 68px;
+  padding: 12px;
+  text-align: start;
+  color: inherit;
+  border: 1px solid var(--r6-line, #ffffff20);
+  border-radius: 14px;
+  background: radial-gradient(ellipse at top right, var(--r6-soft, #29233b), transparent 76%),
+    var(--r6-surface, #16191f);
+  font: inherit;
+}
+button.r7-person-card {
+  cursor: pointer;
+  transition: border-color 150ms ease;
+}
+button.r7-person-card:active {
+  border-color: var(--r6-accent, var(--r3-accent));
+}
+.r7-person-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--r6-accent, var(--r3-accent));
+  background: var(--r6-soft, #29233b);
+  font-size: 16px;
+  font-weight: 600;
+}
+.r7-person-card > svg,
+.r7-person-policy > svg {
+  flex: none;
+  color: var(--r6-accent, var(--r3-accent));
+}
+.r7-person-name {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.r7-person-name strong {
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.r7-person-name small,
+.r7-person-id small {
+  font-size: 12px;
+  color: var(--r6-muted, #bcb8cd);
+}
+.r7-person-details,
+.r7-person-id,
+.r7-person-field {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.r7-person-details {
+  gap: 8px;
+}
+.r7-person-id-line,
+.r7-person-policy {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.r7-person-id-line label {
+  display: grid;
+  flex: 1 1 130px;
+  min-width: 0;
+}
+.r7-person-id-line input {
+  width: 100%;
+  box-sizing: border-box;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font-size: 14px;
+  min-height: 32px;
+  user-select: text;
+  font-variant-numeric: tabular-nums;
+}
+.r7-person-id-line button,
+.r7-person-policy {
+  min-height: 44px;
+  color: var(--r6-accent, var(--r3-accent));
+  font-size: 14px;
+  cursor: pointer;
+}
+.r7-person-id-line button {
+  border: 0;
+  padding: 8px 12px;
+  background: var(--r6-soft, #29233b);
+  border-radius: 10px;
+}
+.r7-person-id small:empty {
+  display: none;
+}
+.r7-person-policy {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.r7-person-card:focus-visible,
+.r7-person-details :focus-visible,
+.r7-profile-exit:focus-visible {
+  outline: 2px solid var(--r6-accent, var(--r3-accent));
+  outline-offset: 2px;
+}
+.r4-section button.r7-profile-exit {
+  justify-self: start;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--r6-muted, #bcb8cd);
+  font-size: 14px;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  button.r7-person-card { transition: none; }
+}

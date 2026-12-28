@@ -1,0 +1,40 @@
+.r7-s4-bar {
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:4px 8px;min-width:0;
+}
+.r7-s4-bar > :first-child {flex:1 1 150px;min-width:0;margin:0}
+.atlas[data-mode] .r7-s4-bar button.r7-icon-action,
+.atlas[data-mode] .s461-listbar button.r7-icon-action {
+  flex:0 0 44px;min-width:44px;width:44px;min-height:44px;
+  padding:0;margin:0;border:0;border-radius:12px;
+  color:var(--r6-accent,var(--r3-accent));background:transparent;
+  font-size:18px;font-weight:550;
+}
+.atlas[data-mode] button.r7-faq-link {
+  min-height:44px;width:fit-content;max-width:100%;padding:8px 0;
+  background:transparent;border:0;color:var(--r6-accent,var(--r3-accent));
+  font-size:14px;font-weight:500;text-align:start;white-space:normal;
+}
+[data-r7-faq] {scroll-margin-block-start:96px}
+.r7-invite {display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.r7-invite label {display:grid;gap:4px;min-width:0}
+.r7-invite input {width:100%;min-width:0;box-sizing:border-box}
+.r7-invite small:empty {display:none}
+.r7-applications {margin-top:12px;border-top:1px solid var(--r6-line,#30343d)}
+.r7-applications summary {min-height:44px;padding-block:12px;box-sizing:border-box}
+.r7-destination {display:grid;gap:4px;padding:10px 12px;border-radius:12px;
+  background:var(--r6-soft,#24262e);overflow-wrap:anywhere}
+.r7-history {display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.r7-history select {min-width:0;width:100%;min-height:44px}
+.r7-history .s4r6-list {overflow:visible}
+.r7-history .s4r6-link small {white-space:normal;overflow-wrap:anywhere}
+.r7-history .s4r6-link time {display:block;margin-top:4px}
+.r7-history [role=status] {margin:0}
+.r7-compose {scroll-margin-top:88px;display:grid;gap:12px;min-width:0}
+.r7-compose label {display:grid;gap:4px;min-width:0}
+.r7-compose :is(input,textarea,select) {box-sizing:border-box;max-width:100%}
+.r7-compose textarea {min-height:112px;scroll-margin-block:100px}
+.r7-compose button {min-height:44px}
+.r7-s4-bar button:focus-visible,.r7-faq-link:focus-visible {
+  outline:2px solid var(--r6-accent,var(--r3-accent));outline-offset:-2px;
+}

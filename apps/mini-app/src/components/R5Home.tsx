@@ -1,3 +1,4 @@
+import {R7ShortcutHint} from "./R3Space";
 import { useEffect, useState, type ReactNode } from "react";
 import { useI18n } from "../i18n";
 import { useHome } from "../state/homeContext";
@@ -144,7 +145,7 @@ function Totals({ tenant, community, projects, connections }: Scope & { projects
   </small>;
 }
 
-export function R5Home({ workspace, actions, displayName, children }: R5HomeProps) {
+export function R5Home({ workspace, actions, children }: R5HomeProps) {
   const home = useHome();
   const { subjectId, sessionKey } = useSession();
   const t = useCopy();
@@ -183,12 +184,8 @@ export function R5Home({ workspace, actions, displayName, children }: R5HomeProp
     ["team", t("Модерация", "Moderation"), actions.moderation],
   ];
   const events = project?.recent_events;
-  const hour = new Date().getHours();
-  const hello = hour < 5 ? t("Здравствуйте", "Hello") : hour < 12 ? t("Доброе утро", "Good morning") :
-    hour < 18 ? t("Добрый день", "Good afternoon") : t("Добрый вечер", "Good evening");
-  const name = displayName?.trim();
   return <section className="r51 r5-home s5-home">
-    <R3Title title={hello + (name ? ", " + name : "") + "!"} help={source ? t(
+    <R3Title title={t("Главная страница", "Home")} help={source ? t(
       "В настройках сводки можно выбрать сообщество и показатели. Быстрые действия относятся к выбранному сообществу.",
       "Choose your community and metrics in summary settings. Quick actions apply to that community.") :
       t("Выберите сообщество или откройте приглашение.", "Choose a community or open an invitation.")} />
@@ -215,7 +212,7 @@ export function R5Home({ workspace, actions, displayName, children }: R5HomeProp
       </section>
       {quick.some(([, , click]) => click) && <div className="r5-quick" role="group" aria-label={source.name}>
         {quick.map(([icon, label, click]) => click && <button key={icon} data-shortcut={icon} type="button" onClick={click}
-          aria-label={label + " · " + source.name}><i><R3Icon name={icon} /></i><span>{label}</span></button>)}
+          aria-label={label + " · " + source.name}><i><R3Icon name={icon} /></i><span>{label}</span><R7ShortcutHint icon={icon} ru={t("ru","en")==="ru"} /></button>)}
       </div>}
       {!!events?.length && <section className="r5-events">
         <h2>{t("Последние события", "Recent events")}</h2>
@@ -251,7 +248,7 @@ export function R5Home({ workspace, actions, displayName, children }: R5HomeProp
           <span>{workspace.projects.length ? t("Завершите настройку во вкладке «Проекты».", "Finish setup in the Projects tab.") :
             t("Создайте пространство для своего сообщества или войдите в существующее по приглашению.",
               "Create a space for your community or join an existing one by invitation.")}</span>
-          {!workspace.projects.length && actions.create && <button className="r4-primary" type="button" onClick={actions.create}>
+          {!workspace.projects.length && actions.create && <button className="r4-primary" style={{ marginBlockStart: 4 }} type="button" onClick={actions.create}>
             {t("Создать проект", "Create project")}
           </button>}
         </>}

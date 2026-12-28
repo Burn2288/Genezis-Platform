@@ -80,15 +80,37 @@ export function SettingsView({ onBack, embedded = false }: SettingsViewProps) {
     ? { toneClass: "status-badge--warn", icon: "!", label: t.settings.unsavedHint }
     : statusMeta(status, t.settings);
 
+  const [receipt, setReceipt] = useState(0);
+  useEffect(() => {
+    if (!receipt) return;
+    const timer = window.setTimeout(() => setReceipt(0), 2400);
+    return () => window.clearTimeout(timer);
+  }, [receipt]);
+  const ru = locale === "ru";
+  const message = status === "saving" ? (ru ? "Сохраняем…" : "Saving…")
+    : status === "conflict" ? (ru ? "Конфликт версий" : "Version conflict")
+    : status === "error" ? (ru ? "Ошибка" : "Error")
+    : status === "offline" ? (ru ? "Нет сети" : "Offline")
+    : status === "unknown" ? (ru ? "Результат неизвестен" : "Outcome unknown")
+    : hasChanges ? (ru ? "Изменено" : "Changed")
+    : receipt && status === "saved" ? (ru ? "Сохранено" : "Saved")
+    : receipt && status === "local_only" ? (ru ? "На устройстве" : "On device")
+    : "";
+  const feedback = <small className={"r7-status " + badge.toneClass}
+    data-testid="preferences-status" role="status" aria-live="polite"
+    title={message ? badge.label : undefined}>{message}</small>;
+
   const handleSubmit = async (ev: FormEvent) => {
     ev.preventDefault();
     if (isBusy || !hasChanges || status === "unknown") {
       return;
     }
-    await savePreferences({
+    setReceipt(0);
+    const accepted = await savePreferences({
       locale: draftLocale,
       reduced_motion: draftReducedMotion,
     });
+    if (accepted) setReceipt(Date.now());
   };
 
   const motion = embedded ? "personal-motion" : "reduced-motion";
@@ -121,28 +143,7 @@ export function SettingsView({ onBack, embedded = false }: SettingsViewProps) {
           )}
         </div>
         </>}
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "8px",
-          }}
-        >
-          <span
-            className={`status-badge ${badge.toneClass}`}
-            data-testid="preferences-status"
-            role="status"
-            aria-live="polite"
-          >
-            <span aria-hidden="true" style={{ marginRight: "6px", fontWeight: 700 }}>
-              {badge.icon}
-            </span>
-            {badge.label}
-          </span>
-
-        </div>
+        {!embedded && message && <div className="r7-caption">{feedback}</div>}
       </div>
 
       {status === "loading" && (
@@ -359,7 +360,8 @@ export function SettingsView({ onBack, embedded = false }: SettingsViewProps) {
         <ProfilePrivacySettings locale={locale} />
       </section>;
   if (embedded) return <div className="r5-options">
-    <details><summary>{locale === "ru" ? "Язык и анимация" : "Language and motion"}
+    <details><summary>
+      <span className="r7-caption">{ru ? "Язык и анимация" : "Language and motion"}{feedback}</span>
       <span className="r6-meta">{locale.toUpperCase()} · {reducedMotion || osReducedMotion
         ? (locale === "ru" ? "Меньше движения" : "Reduced motion")
         : (locale === "ru" ? "Обычная анимация" : "Standard motion")}</span>

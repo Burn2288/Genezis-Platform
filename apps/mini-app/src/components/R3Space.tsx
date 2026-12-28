@@ -1,8 +1,25 @@
 import "./R5Shell.css";
+import "./R7Shell.css";
 import { SettingsView } from "../screens/SettingsView";
 import { createContext, useEffect, useState } from "react";
 import { R3Icon } from "./R3";
 import { SafeDialog } from "./SafeDialog";
+
+export const R7Trail = createContext(false);
+
+const shortcutHints: Record<string, [string, string]> = {
+  bolt: ["Автоматизация", "Automation"],
+  graph: ["Динамика", "Trends"],
+  chat: ["Переписка", "Conversations"],
+  shield: ["Правила входа", "Entry rules"],
+  log: ["Рассмотрение", "Review"],
+  team: ["Ограничения", "Restrictions"],
+};
+
+export function R7ShortcutHint({icon, ru}: {icon:string; ru:boolean}) {
+  const hint = shortcutHints[icon];
+  return hint ? <small data-r7-hint="">{hint[ru ? 0 : 1]}</small> : null;
+}
 
 type Mode = "menu" | "user" | "admin";
 type View = { lite: boolean; start: Mode };
@@ -18,14 +35,23 @@ export function useSpacePreferences(subject: string | null) {
     }
   });
   const [temporary, warn] = useState(false);
+  const [notice, notify] = useState<{field:"lite" | "start"} | null>(null);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => notify(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
   const update = (next: View) => {
+    if (next.lite === view.lite && next.start === view.start && !temporary) return;
+    const field = next.lite !== view.lite ? "lite" : "start";
     set(next);
     try {
       localStorage.setItem(key, JSON.stringify(next));
       warn(false);
-    } catch { warn(true); }
+      notify({field});
+    } catch { warn(true); notify(null); }
   };
-  return { view, temporary, update };
+  return { view, temporary, update, notice };
 }
 
 export function SpacePicker({ ru, user, admin }: {
@@ -71,7 +97,11 @@ export function PersonalOptions({ ru, prefs, admin, switchSpace }: {
       <div className="r6-preferences">
       <Appearance ru={ru} prefs={prefs} />
       {switchSpace && <>
-        <div className="r3-cap">{ru ? "При следующем запуске" : "On next launch"}</div>
+        <div className="r3-cap r7-caption">
+          {ru ? "При следующем запуске" : "On next launch"}
+          <small role="status">{prefs.notice?.field === "start" &&
+            (ru ? "Сохранено" : "Saved")}</small>
+        </div>
         <div className="r3-segment" role="group" aria-label={ru ? "Стартовое пространство" : "Starting workspace"}>
           {modes.map((mode, i) => <button key={mode} type="button"
             aria-pressed={view.start === mode}
@@ -197,13 +227,18 @@ export const AppearanceContext = createContext<ReturnType<typeof useSpacePrefere
 export function Appearance({ru, prefs}: {ru:boolean; prefs:ReturnType<typeof useSpacePreferences>}) {
   const {view,update} = prefs;
   return <>
-      <div className="r3-cap">{ru ? "Вид интерфейса" : "Appearance"}</div>
+      <div className="r3-cap r7-caption">
+        {ru ? "Вид интерфейса" : "Appearance"}
+        <small role="status">{prefs.notice?.field === "lite" &&
+          (ru ? "Сохранено" : "Saved")}</small>
+      </div>
       <div className="r3-segment" role="group" aria-label={ru ? "Вид интерфейса" : "Appearance"}>
         {["Lite", "Pro"].map((mode, i) => <button type="button" key={mode}
           aria-pressed={view.lite === (i === 0)}
           onClick={() => update({ ...view, lite: i === 0 })}>{mode}</button>)}
       </div>
-      <small>{view.lite ? (ru ? "Меньше подсказок" : "Fewer hints")
-        : (ru ? "Названия разделов и короткие пояснения" : "Section names and short explanations")}</small>
+      <small className="r6-meta">{view.lite
+        ? (ru ? "Только названия разделов" : "Section names only")
+        : (ru ? "Названия и короткие пояснения" : "Names and short descriptions")}</small>
   </>;
 }

@@ -1,11 +1,13 @@
 import { createContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { R3Row } from "./R3";
+import { useSession } from "../state/sessionContext";
+import { R7ProfileIdentity, type R7Identity, type R7OwnProfile } from "./R7ProfileIdentity";
 import { useI18n } from "../i18n";
 
 const names = {
   menu: ["Профиль", "Profile"],
   data: ["Мои данные", "My data"],
-  plan: ["Тариф и лимиты", "Plan and limits"],
+  plan: ["Тариф и лимиты проекта", "Project plan and limits"],
   edit: ["Данные профиля", "Profile details"],
   visibility: ["Видимость и публикация", "Visibility and sharing"],
   public: ["Публичный вид", "Public view"],
@@ -20,21 +22,31 @@ export const ProfileLevel = createContext<{
   page: ProfilePage;
   open: (page: ProfilePage) => void;
   title: (page: ProfilePage) => string;
+  reportOwn?: (profile: R7OwnProfile | null) => void;
 }>({ page:"data", open:() => {}, title: key => names[key][0] });
 
-export function ProfileLevels({ children, menu, footer, project, resume }: {
+export function ProfileLevels({ children, menu, footer, project, resume, identity, privacyPolicyUrl }: {
   children: ReactNode; menu: ReactNode; footer: ReactNode; project?: string; resume: boolean;
+  identity?: R7Identity;
+  privacyPolicyUrl?: string;
 }) {
   const ru = useI18n().locale === "ru";
   const [page, set] = useState<ProfilePage>(resume ? "data" : "menu");
-  const [opened, mount] = useState(resume);
+  const session = useSession();
+  const [own, reportOwn] = useState<R7OwnProfile | null>(null);
+  const trusted = session.authenticated && session.sessionKey && session.subjectId &&
+    identity?.sessionKey === session.sessionKey && identity.subjectId === session.subjectId
+    ? identity : undefined;
+  const card = {
+    ru, own: project && session.authenticated ? own : null,
+    identity: trusted, privacyPolicyUrl,
+  };
   const history = useRef<{ node: HTMLElement | null; y: number }[]>([]);
   const restoring = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const title = (key: ProfilePage) => names[key][ru ? 0 : 1];
   function open(next: ProfilePage) {
     history.current.push({node: document.activeElement instanceof HTMLElement ? document.activeElement : null, y: window.scrollY});
-    mount(true);
     set(next);
   }
   useLayoutEffect(() => {
@@ -49,26 +61,29 @@ export function ProfileLevels({ children, menu, footer, project, resume }: {
     }
   }, [page]);
   const parent = page === "data" || page === "plan" ? "menu" : "data";
-  return <ProfileLevel.Provider value={{page,open,title}}>
+  return <ProfileLevel.Provider value={{page,open,title,reportOwn}}>
     <div hidden={page !== "menu"} className="r4-section">
       {menu}
+      <R7ProfileIdentity {...card} onOpen={() => open("data")} />
       {project && <div className="r6-stack">
         <span className="r6-meta">{ru ? "Проект · " : "Project · "}<bdi>{project}</bdi></span>
         <div className="r6-list">
-          <R3Row icon="user" title={title("data")} onClick={() => open("data")} />
           <R3Row icon="graph" title={title("plan")} onClick={() => open("plan")} />
         </div>
       </div>}
       {footer}
     </div>
-    {opened && project && <section hidden={page === "menu"} data-r4-level={page} className="r4-section r4-profile">
-      <button className="r4-back" type="button" data-r4-back onClick={() => {
+    <section hidden={page === "menu"} data-r4-level={page === "menu" ? undefined : page} className="r4-section r4-profile">
+      <button className="r4-back r7-back" aria-label={ru?"Назад":"Back"} type="button" data-r4-back onClick={() => {
         restoring.current = true;
         set(parent);
-      }}>← {title(parent)}</button>
+      }}>‹</button>
       <h1 tabIndex={-1} ref={heading}>{title(page)}</h1>
-      <span className="r6-meta">{ru ? "Проект · " : "Project · "}<bdi>{project}</bdi></span>
-      {children}
-    </section>}
+      {page === "data" && <R7ProfileIdentity {...card} />}
+      {project && page !== "plan" && <span className="r6-meta">
+        {ru ? "Проект · " : "Project · "}<bdi>{project}</bdi>
+      </span>}
+      {project && children}
+    </section>
   </ProfileLevel.Provider>;
 }

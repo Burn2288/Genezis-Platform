@@ -98,9 +98,27 @@ function DefaultFields({ d, cap, ru, disabled, change, panel }: {
   d: Defaults; cap: Ceiling; ru: boolean; disabled: boolean; change: (next: Defaults) => void;
 }) {
   const style = { minWidth: 0, width: "100%", boxSizing: "border-box" as const };
+  const hints: Record<string,string> = {
+    rules_enabled: ru
+      ? "Для действующих проектов выключение устанавливает лимит правил 0. Включение возвращает ограничения тарифа и платформы."
+      : "Turning this off sets the rule limit to zero for active projects. Turning it on restores plan and platform limits.",
+    spaces_enabled: ru
+      ? "Пользовательские пространства доступны проектам, чей тариф их разрешает. Выключение ограничивает и действующие проекты."
+      : "Custom spaces require a supporting plan. Turning this off also restricts existing projects.",
+    exports_enabled: ru
+      ? "Пользователи с правом экспорта могут запрашивать выгрузку своих данных в пределах квоты проекта. Выключение обнуляет суточную квоту действующих проектов."
+      : "Users with export permission can request their data within the project quota. Turning this off sets the daily quota to zero for existing projects.",
+    notify_tickets: ru
+      ? "Показывать доступные обращения в ленте администраторов приложения."
+      : "Show accessible tickets in the in-app admin feed.",
+    notify_failures: ru
+      ? "Показывать доступные ошибки операций в ленте администраторов приложения."
+      : "Show accessible operation failures in the in-app admin feed.",
+  };
   const toggles = (from: number, to: number) => flags.slice(from, to).map(([key, label, en]) =>
-    <label key={key}><input type="checkbox" checked={d[key]}
-      onChange={e => change({...d, [key]:e.target.checked})} /> {ru ? label : en}</label>);
+    <div key={key} className="stack-xs"><label><input type="checkbox" checked={d[key]}
+      onChange={e => change({...d, [key]:e.target.checked})} /> {ru ? label : en}</label>
+      <small className="r6-meta">{hints[key]}</small></div>);
   return <fieldset className="ft-command" style={{minWidth:0}} disabled={disabled}>
     <legend>{panel === "notifications" ? (ru ? "Лента в приложении" : "In-app feed")
       : (ru ? "Настройки по умолчанию" : "Platform defaults")}</legend>
@@ -130,8 +148,8 @@ function DefaultFields({ d, cap, ru, disabled, change, panel }: {
     </>}
     {panel === "limits" && <>
     <h3>{ru ? "Ограничения по умолчанию" : "Default limits"}</h3>
-    <p>{ru ? "Пустое поле сохраняет лимит тарифа. Действует меньшее из двух значений."
-      : "Leave blank to inherit the plan limit. The lower limit applies."}</p>
+    <p>{ru ? "Общие лимиты применяются и к действующим проектам. Пустое поле сохраняет лимит тарифа. Действует меньшее из двух значений."
+      : "Platform limits also apply to existing projects. Leave blank to inherit the plan limit. The lower limit applies."}</p>
     {quotas.map(([key,label,en]) => <label key={key}>{ru ? label : en} (1–{cap[key]})
       <input type="number" style={style} min={1} step={1} max={cap[key]} value={d[key] ?? ""}
         placeholder={ru ? "По тарифу" : "Plan limit"}
@@ -280,9 +298,9 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
   const current = options.find(([id]) => id === panel);
   return <section className="r4-section" data-r4-level={panel ?? "settings"} data-testid="platform-settings">
       <div className="s2-head">
-      {(panel || back) && <button data-r4-back className="r4-back" type="button" disabled={busy || dirty}
+      {(panel || back) && <button data-r4-back className="r4-back r7-back" aria-label={ru ? "Назад" : "Back"} type="button" disabled={busy || dirty}
         onClick={() => { if (panel) { pick(undefined); notify(false); markFresh(false); } else back?.(); }}>
-        {ru ? "← Назад" : "← Back"}
+        ‹
       </button>}
       <R3Title title={current?.[2] ?? (ru ? "Настройки платформы" : "Platform settings")}
         help={current?.[3] ?? (ru ? "Настройки действуют на всю платформу. Изменения доступны владельцу."
@@ -308,7 +326,9 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
       {error && <p role="alert">{error}</p>}
       {panel && draft && snapshot && <form className="ft-command r6-stack s6-settings" onSubmit={e => { e.preventDefault(); void load(true); }}>
 
-        {editable ? <small>{ru ? "Режим редактирования" : "Editing enabled"}</small>
+        {editable ? <small>{ru
+          ? "Вы можете менять настройки платформы. Изменения вступят в силу после сохранения."
+          : "You can edit platform settings. Changes take effect after saving."}</small>
           : <p>{owner
             ? (ru ? "Только просмотр. Сервер не разрешил запись. Проверьте доступ владельца и загрузите данные заново."
               : "Read only. The server did not grant write access. Check owner permissions and reload.")
@@ -370,12 +390,40 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
           ru={ru} disabled={busy || !editable} change={next => { setDefaults(next); notify(false); }} />}
         {panel === "access" && editable && access && <fieldset className="ft-command" disabled={busy} style={{ minWidth: 0 }}>
           <legend>{ru ? "Доступ к платформе" : "Platform access"}</legend>
-          <div className="r4-tabs at-tabs">
+          <div className="r4-tabs at-tabs" style={{
+            display:"grid",gridTemplateColumns:"1fr 1fr minmax(126px,1.55fr)",
+            alignItems:"stretch",gap:4,width:"100%",minHeight:52
+          }}>
             {(["registration","testing","maintenance"] as const).map((id,i) =>
               <button key={id} type="button" disabled={dirty && block !== id} aria-pressed={block===id}
+                style={{minWidth:0,minHeight:52,padding:"6px 3px",
+                  whiteSpace:"normal",overflowWrap:"normal",lineHeight:1.2,fontSize:13}}
                 onClick={() => { chooseBlock(id); notify(false); }}>
-                {(ru ? ["Регистрация","Допуск","Обслуживание"] : ["Registration","Access","Maintenance"])[i]}
+                {(ru ? ["Релиз","Пилот","Обслуживание"] : ["Release","Pilot","Maintenance"])[i]}
               </button>)}
+          </div>
+          <div className="at-box stack-sm" aria-live="polite">
+            <strong>{ru ? "Условия входа" : "Sign-in conditions"}</strong>
+            <small>{ru ? "Новые пользователи" : "New users"}</small>
+            <div>{access.maintenance
+              ? (ru ? "Регистрация приостановлена на время обслуживания."
+                : "Registration is paused during maintenance.")
+              : !access.registration_open
+                ? (ru ? "Регистрация закрыта." : "Registration is closed.")
+                : access.closed_testing
+                  ? (ru ? "Регистрация только для участников списка допуска."
+                    : "Only allowlisted users can register.")
+                  : (ru ? "Регистрация открыта." : "Registration is open.")}</div>
+            <small>{ru ? "Действующие пользователи" : "Existing users"}</small>
+            <div>{access.maintenance
+              ? (ru ? "Вход только для владельца." : "Owner access only.")
+              : access.closed_testing
+                ? (ru ? "Вход для владельца и пользователей из списка."
+                  : "The owner and allowlisted users can sign in.")
+                : (ru ? "Обычные условия входа." : "Standard sign-in conditions.")}</div>
+            <small className="r6-meta">{ru
+              ? "Владелец сохраняет доступ. Ограничения среды действуют отдельно. Право создавать проекты здесь не меняется."
+              : "The owner retains access. Environment restrictions still apply. These settings do not grant project creation rights."}</small>
           </div>
           {block==="registration" && <>
           <label><input type="checkbox" checked={access.registration_open}
@@ -433,7 +481,10 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
             {ru ? "Отменить изменения" : "Discard changes"}
           </button>
         </div>}
-        <small className="r6-meta">{ru ? "Версия настроек" : "Settings version"} · {snapshot.settings.version}</small>
+        {panel === "info" && <details className="s6-record">
+          <summary>{ru ? "Сведения" : "Information"}</summary>
+          <small className="r6-meta">{ru ? "Версия настроек" : "Settings version"} · {snapshot.settings.version}</small>
+        </details>}
         {saved && <p role="status">{ru ? "Настройки сохранены" : "Settings saved"}</p>}
       </form>}
       {dirty && <small>{ru ? "При обновлении ваши правки останутся в форме. Сверьте их с текущими значениями." :
@@ -445,9 +496,13 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
         {ru ? "Загрузить заново" : "Reload"}
       </button>}
       {panel === "notifications" && <section className="s2-box">
-        <h3>{ru ? "Внешняя доставка и события" : "External delivery and events"}</h3>
-        <p>{ru ? "Доставка в Telegram · Недоступна" : "Telegram delivery · Unavailable"}</p>
-        <p>{ru ? "Тариф пополнен · Скоро" : "Plan topped up · Coming soon"}</p>
+        <h3>{ru ? "Получатели" : "Recipients"}</h3>
+        <p>{ru
+          ? "Обращения и ошибки операций видны в приложении администраторам с доступом к соответствующим событиям."
+          : "Tickets and operation failures appear in the app for administrators with access to those events."}</p>
+        <small>{ru
+          ? "Настройка группы и темы Telegram недоступна."
+          : "Telegram group and topic settings are unavailable."}</small>
       </section>}
       {panel === "notifications" && !busy && snapshot?.settings.defaults &&
         (!Array.isArray(snapshot.notification_sources) || !(

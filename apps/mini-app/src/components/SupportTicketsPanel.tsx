@@ -72,6 +72,8 @@ export interface RedactedDiagnosticRefView {
 }
 
 export interface SupportTicketsPanelProps {
+  readonly destinationId?: string;
+  readonly destinationName?: string;
   readonly locale: "ru" | "en";
   readonly busy: boolean;
   readonly isTeam: boolean;
@@ -286,6 +288,7 @@ function restrictionTone(status: string): StatusTone {
 }
 
 export function SupportTicketsPanel({
+  destinationId, destinationName,
   locale,
   busy,
   isTeam,
@@ -329,13 +332,14 @@ export function SupportTicketsPanel({
   const replyBody = texts[scope] ?? "";
   const outcomeKey = "close-" + scope;
   const resolutionNote = texts[outcomeKey] ?? "";
-  const communityId = hours?.community_id ?? activeTicket?.community_id ?? "comm-alpha";
+  const communityId = destinationId ?? hours?.community_id ?? activeTicket?.community_id ?? "";
   const effectiveDiagOpId =
     diagOperationId.trim() || diagnostics[0]?.operation_id || "op-diag-alpha-1";
 
   const handleCreate = () => {
-    const cleanTitle = subjectTitle.trim() || "Support request";
-    const cleanBody = body.trim() || "Support ticket details";
+    const cleanTitle = subjectTitle.trim();
+    const cleanBody = body.trim();
+    if (busy || !communityId || !cleanTitle || !cleanBody) return;
     const cleanRestr = restrictionId.trim();
     onCreateTicket({
       communityId,
@@ -385,6 +389,12 @@ export function SupportTicketsPanel({
 
       <div className="stack-sm" style={{ minWidth: 0, maxWidth: "100%" }}>
         <h3 style={{ margin: 0, fontSize: "0.95rem" }}>{copy.createHeading}</h3>
+        <div className="r7-destination">
+          <small>{locale === "ru" ? "Куда" : "To"}</small>
+          <strong>{communityId
+            ? destinationName || (locale === "ru" ? "Поддержка выбранного проекта" : "Selected project support")
+            : (locale === "ru" ? "Адресат недоступен" : "Recipient unavailable")}</strong>
+        </div>
 
         <label className="stack-xs" style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
           <span className="field-label">{copy.kindLabel}</span>
@@ -448,7 +458,7 @@ export function SupportTicketsPanel({
             type="button"
             className="btn btn-primary touch-target"
             data-testid="ticket-create-btn"
-            disabled={busy}
+            disabled={busy || !communityId || !subjectTitle.trim() || !body.trim()}
             onClick={handleCreate}
             style={{ minHeight: "44px", minWidth: "44px" }}
           >

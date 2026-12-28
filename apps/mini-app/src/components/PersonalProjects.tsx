@@ -645,22 +645,20 @@ export function PersonalProjects({
   const search = locale === "ru" ? "Найти проект по названию" : "Find a project by name";
   return (
     <div className="r51 r51-projects">
+      <div className="r7-project-head">
       <R3Title title={locale === "ru" ? "Проекты" : "Projects"} help={locale === "ru"
         ? "Выберите проект, чтобы открыть обзор и управление. Ниже — ваши роли и переходы к сообществам."
         : "Select a project for its overview and management. Roles and community links are below."} />
+        <button className="r7-icon-action" type="button" disabled={busy} aria-label={copy.refresh}
+          title={copy.refresh} onClick={()=>void run({op:"list"})}>↻</button>
+      </div>
       <section className="r5-projects" aria-busy={busy}>
         {!!data.projects.length && <input type="search" aria-label={search} placeholder={search}
           value={query} onChange={e => setQuery(e.target.value)} />}
-        <div className="r5-project-actions">
+        <div className="r7-create">
           <button className="r4-primary" disabled={busy} onClick={() => { rememberList(); open(); }}>＋ {copy.create}</button>
-          <button className="r4-secondary" disabled={busy} title={copy.refresh} aria-label={copy.refresh}
-            onClick={() => void run({ op: "list" })}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M20 5v6h-6M20 11a8 8 0 1 0-1.5 6" />
-            </svg>
-          </button>
         </div>
+        <AvailableRoles compact />
         {busy && <p role="status">{activating ? copy.opening : copy.loading}</p>}
         {!data.projects.length && <p>{copy.empty}</p>}
         {!!data.projects.length && !filtered.length && <p role="status">{locale === "ru" ? "Проекты не найдены" : "No projects found"}</p>}
@@ -674,7 +672,6 @@ export function PersonalProjects({
                 project_id: p.project_id, expected_version: data.version});
             }} />)}
         </div>}
-        <AvailableRoles compact />
       </section>
       {shared && <section className="r5-communities" onClickCapture={rememberList}>{shared}</section>}
     </div>

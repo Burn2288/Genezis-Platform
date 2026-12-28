@@ -1,3 +1,4 @@
+import { R7Hint } from "../components/R7Support";
 import { S3R6Step } from "../components/S3R6Step";
 import { R3Title } from "../components/R3";
 import { useEffect, useRef, useState } from "react";
@@ -256,12 +257,18 @@ export function TeamInvitationEntry({ onAuthorityRefresh }: { onAuthorityRefresh
           }}>{ru ? "Обновить проекты" : "Refresh projects"}</button>
         </>
       ) : (
-        <form autoComplete="off" style={stack} onSubmit={e => {
+        <form autoComplete="off" className="r7-invite" onSubmit={e => {
           e.preventDefault();
           void join(String(new FormData(e.currentTarget).get("code") ?? ""));
         }}>
-          <p>{copy.codeHint} {ru ? "Права зависят от роли в подтверждённом приглашении."
-            : "Permissions depend on the role in the confirmed invitation."}</p>
+          <div className="r7-s4-bar">
+            <small>{ru ? "Доступ к команде, без вступления в группу"
+              : "Team access without joining the group"}</small>
+            <R7Hint ru={ru} title={ru ? "Команда проекта" : "Project team"}
+              detail={copy.codeHint + (ru
+                ? " Права зависят от роли в подтверждённом приглашении."
+                : " Permissions depend on the role in the confirmed invitation.")}/>
+          </div>
           <InvitationCodeField disabled={busy} />
           <button disabled={busy}>{busy ? copy.accepting : copy.acceptCode}</button>
           {notice === "failed" && <p role="alert">{ru

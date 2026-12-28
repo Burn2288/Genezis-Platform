@@ -154,7 +154,7 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
   Omit<PortalScreenProps, "permittedActions"> & { privacyOnly?: boolean; onSettings?: () => void }) {
   const home = useHome();
   const session = useSession();
-  const {page, open, title} = useContext(ProfileLevel);
+  const {page, open, title, reportOwn} = useContext(ProfileLevel);
   const section = privacyOnly ? "visibility" : page;
   const row = (key: ProfilePage, icon: string) =>
     <R3Row icon={icon} title={title(key)} onClick={() => open(key)} disabled={busy} />;
@@ -352,6 +352,25 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
     />
   );
   const profile = data?.own_profile;
+  // Reuse the authenticated, scoped result already checked by load().
+  // The privacy form embedded in preferences must never replace this identity.
+  useLayoutEffect(() => {
+    if (!reportOwn || privacyOnly) return;
+    if (!validContext || !data) {
+      reportOwn(null);
+      return;
+    }
+    const name = data.permitted_actions.includes("portal.profile.self") &&
+      !data.own_profile?.deleted && typeof data.own_profile?.display_name === "string"
+      ? data.own_profile.display_name.trim() : "";
+    const handles = data.permitted_actions.includes("portal.handle.self")
+      ? Array.from(new Set(data.handle_records
+        .filter(record => record.owner_subject_id === subjectId && record.state === "CLAIMED")
+        .map(record => record.normalized_handle)))
+      : [];
+    reportOwn({ name, handles });
+    return () => reportOwn(null);
+  }, [reportOwn, privacyOnly, validContext, data, subjectId, tenant, session.sessionKey]);
   const canProfile = data?.permitted_actions.includes("portal.profile.self");
   const canExport = !privacyOnly && (home.hasPermittedAction("data.export") || data?.permitted_actions.includes("data.export"));
   const canPlan = !privacyOnly && data?.permitted_actions.includes("portal.plan.read");

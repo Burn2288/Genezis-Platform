@@ -1,3 +1,6 @@
+import { useContext } from "react";
+import { R7Trail } from "./R3Space";
+import { ComposeTarget } from "../screens/SupportView";
 import "./R51.css";
 import { ProfileLevels } from "./ProfileLevels";
 import { SafeDialog } from "./SafeDialog";
@@ -381,6 +384,9 @@ function AtlasContent({
   const [confirmExit, askExit] = useState(false);
   const [personal, enter] = useState(false);
   const kind = route.kind;
+  const r7Trail = useContext(R7Trail);
+  const requested = useRef<{projectId:string;communityId:string} | null>(null);
+  useLayoutEffect(() => { if (kind !== "support") requested.current = null; }, [kind]);
   useLayoutEffect(() => { if (kind !== "profile") askExit(false); }, [kind]);
   const prefs = useSpacePreferences(session.subjectId);
   const canSwitch = !!(platform.allowed && platform.context?.subject_id === session.subjectId &&
@@ -791,7 +797,7 @@ function AtlasContent({
     content = (
       <>
         {kind === "create" && <div className="r5-overview">
-          <button className="r4-back" type="button" aria-label={copy.back} onClick={back}>←</button>
+          <button className="r4-back r7-back" type="button" aria-label={copy.back} onClick={back}>‹</button>
           <R3Title title={copy.newProject} help={ru ? "Укажите название. Описание можно добавить позже." : "Enter a name. You can add a description later."} />
         </div>}
         <PersonalProjects
@@ -857,7 +863,7 @@ function AtlasContent({
       ) : active ? (
         <div className="r51 r51-workspace">
           <div className="r5-overview">
-          <button type="button" className="r4-back" aria-label={copy.back} onClick={back}>←</button>
+          <button type="button" className="r4-back r7-back" aria-label={copy.back} onClick={back}>‹</button>
           <R3Title title={manage ? copy.manageProject : copy.openCommunity} help={ru
             ? "Здесь собраны ресурсы и команда этого проекта. Выберите бота или группу, чтобы проверить их права. В каждом разделе доступны действия вашей роли."
             : "This workspace contains the resources and team for this project. Select a bot or group to review permissions. Available actions depend on your role."} />
@@ -916,6 +922,10 @@ function AtlasContent({
           <WorkspaceGroup title={ru ? "Информация" : "Information"} rows={[
             tool("analytics"),
             (staffSupport || ownerSupport) && link("support", ru ? "Поддержка проекта" : "Project support"),
+            !staffSupport && (support || ownerSupport) && active && <button type="button" className="r4-secondary" onClick={() => {
+              requested.current = {projectId:active.project_id, communityId:active.community_id};
+              go({kind:"support"});
+            }}>{ru ? "Обратиться в поддержку" : "Contact support"}</button>,
             manage && diagnostics && link("diagnostics", copy.diagnostics),
           ]}>
             {ownerSupport && session.subjectId && <LegacyAccess variant="support"
@@ -977,10 +987,12 @@ function AtlasContent({
   else if (kind === "profile")
     content = (
       <ProfileLevels key={JSON.stringify([active?.project_id,active?.community_id,profile])}
+        identity={session.authenticated && session.sessionKey && session.subjectId && /^subj-tg-[1-9][0-9]{0,17}$/.test(session.subjectId)
+          ? {subjectId:session.subjectId,sessionKey:session.sessionKey,telegramId:session.subjectId.slice(8)} : undefined}
         project={profile && active?.state === "ACTIVE" ? active.name : undefined}
         resume={!!profile && !!active && resumeTarget === JSON.stringify([active.project_id, active.community_id])}
         menu={      <>
-        <R3Title title={copy.profile} help={ru ? "Здесь можно изменить профиль, проверить его видимость и открыть настройки сеанса." : "Edit your profile, review visibility and open session settings here."} />
+        <R3Title title={copy.profile} help={ru ? "Здесь ваши данные и тариф проекта. Язык и сеансы — в личных настройках в шапке." : "Your details and project plan are here. Language and sessions are in Preferences above."} />
 
         <h2>{copy.account}</h2>
         {!profile && active?.state === "ACTIVE" && active.presentation_role === "OWNER" &&
@@ -996,9 +1008,8 @@ function AtlasContent({
         )}
         </>}
         footer={<>
-        {link("settings", copy.settings)}
         {plans && link("plans", copy.plans)}
-        <button type="button" className="r4-danger" onClick={() => askExit(true)}>{copy.logout}</button>
+        <button type="button" className="r7-profile-exit" onClick={() => askExit(true)}>{copy.logout}</button>
         <SafeDialog open={confirmExit} title={ru ? "Выйти на этом устройстве?" : "Sign out on this device?"}
           onClose={() => askExit(false)} testId="profile-exit">
           <p>{ru ? "Текущий сеанс GENEZIS завершится. Несохранённые изменения будут потеряны. На других устройствах вход сохранится." :
@@ -1111,12 +1122,16 @@ function AtlasContent({
           settings={kind === "platform" ? undefined : () => go({ kind: "settings" })} />
       </header>
       <main id="main-content" key={kind}>
-        {!main && !["platform", "profile", "projects", "create", "support"].includes(kind) && !(kind === "workspace" && active) && (
-          <button type="button" className="at-back" aria-label={copy.back} onClick={back}>
-            ← {copy.back}
+        {((!main && !["platform", "profile", "projects", "create", "support"].includes(kind) && !(kind === "workspace" && active)) || (r7Trail && ["projects","profile","support"].includes(kind) && !requested.current)) && (
+          <button type="button" className="at-back r7-back" aria-label={copy.back} onClick={back}>
+            ‹
           </button>
         )}
-        <AppearanceContext.Provider value={prefs}>{content}</AppearanceContext.Provider>
+        <AppearanceContext.Provider value={prefs}>
+          <ComposeTarget.Provider value={kind === "support" && requested.current ? {...requested.current, onCancel:back} : undefined}>
+            {content}
+          </ComposeTarget.Provider>
+        </AppearanceContext.Provider>
       </main>
       {kind !== "platform" && <nav aria-label={copy.navigation}>
         {tabs.map(([id, label, d]) => (
