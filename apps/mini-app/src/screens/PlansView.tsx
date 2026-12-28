@@ -13,7 +13,7 @@
  * on locale switch (`ru <-> en`), and stays overflow-safe at 320px.
  */
 import "./PlansView.css";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useContext, useCallback, useEffect, useRef, useState } from "react";
 import { personalProjects } from "../api/ftProjects";
 import { isApiError } from "../api/client";
 import {
@@ -27,7 +27,7 @@ import {
 } from "../api/portal";
 import type { ApiError } from "../api/types";
 import { useLiveAnnouncer } from "../components/LiveAnnouncer";
-import { PlansEntitlementsPanel, type QuotaCheckOutcome } from "../components/PlansEntitlementsPanel";
+import { AdminPlanScope, PlansEntitlementsPanel, type QuotaCheckOutcome } from "../components/PlansEntitlementsPanel";
 import {
   ErrorState,
   LoadingState,
@@ -85,6 +85,7 @@ export function UserCardTestPlan(props: CardPlanProps) {
 }
 
 function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: string }) {
+  const adminScope = useContext(AdminPlanScope);
   const { locale, activeTenantId, subjectId } = props;
   const ru = locale === "ru";
   const [quotaDenied, denyQuota] = useState(false);
@@ -381,7 +382,7 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
 
   return (
     <section
-      className="portal-workspace plans-view stack-md"
+      className={adminScope ? "portal-workspace plans-view r6-stack s6-plan" : "portal-workspace plans-view stack-md"}
       data-testid="plans-view"
       aria-label={copy.plans.title}
       style={{ minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
@@ -393,9 +394,8 @@ function ScopedPlans(props: PortalScreenProps & { readonly cardSubjectId?: strin
       >
         <div className="row-between row-wrap" style={{ gap: "10px", minWidth: 0 }}>
           <div className="stack-xs" style={{ minWidth: 0 }}>
-            <h1 style={{ margin: 0, fontSize: "1.25rem", overflowWrap: "anywhere" }}>
-              {copy.plans.title}
-            </h1>
+            {adminScope ? <h2>{copy.plans.title}</h2> :
+              <h1 style={{ margin: 0, fontSize: "1.25rem", overflowWrap: "anywhere" }}>{copy.plans.title}</h1>}
           </div>
 
           <button

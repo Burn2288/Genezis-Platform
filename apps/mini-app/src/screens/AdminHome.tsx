@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import "../components/S2R6.css";
 import type { RoleHomeScreenProps } from "../App";
 import type { PermittedAction, ProjectListResult, ProjectReadResult } from "../api/types";
 import { ActionCard } from "../components/ActionCard";
@@ -455,7 +456,7 @@ export function AdminHome({
 
     return (
       <header
-        className="card stack-sm"
+        className="card stack-sm r6-panel"
         data-testid="admin-project-summary"
         aria-labelledby="admin-home-heading"
       >
@@ -465,7 +466,7 @@ export function AdminHome({
               id="admin-home-heading"
               data-route-heading="true"
               tabIndex={-1}
-              style={{ margin: 0, fontSize: "1.25rem", lineHeight: 1.3 }}
+              style={{ margin: 0, fontSize: "18px", lineHeight: 1.3 }}
             >
               {t.roles.ADMIN.title}
             </h1>
@@ -499,6 +500,10 @@ export function AdminHome({
               <dt>{copy.projectNameLabel}</dt>
               <dd data-testid="admin-project-name">{project.name}</dd>
             </div>
+          </dl>)}
+        {project && <details>
+          <summary>{locale === "ru" ? "Сведения о проекте" : "Project details"}</summary>
+          <dl className="status-dl">
             <div className="status-dl-row">
               <dt>{copy.projectIdLabel}</dt>
               <dd>
@@ -516,7 +521,7 @@ export function AdminHome({
               <dd data-testid="admin-grants-count">{home.permittedActions.length}</dd>
             </div>
           </dl>
-        )}
+        </details>)}
 
         <div className="row-wrap">
           {onNavigateForms && (
@@ -571,7 +576,7 @@ export function AdminHome({
 
   if (home.viewState === "LOADING") {
     return (
-      <section className="stack-md" data-testid="home-admin" aria-labelledby="admin-home-heading">
+      <section className="stack-md r6-stack s6-project-home" data-testid="home-admin" aria-labelledby="admin-home-heading">
         {renderHeaderCard(false)}
         <LoadingState detail={t.a11y.loadingData} />
       </section>
@@ -580,7 +585,7 @@ export function AdminHome({
 
   if (home.viewState === "ERROR") {
     return (
-      <section className="stack-md" data-testid="home-admin" aria-labelledby="admin-home-heading">
+      <section className="stack-md r6-stack s6-project-home" data-testid="home-admin" aria-labelledby="admin-home-heading">
         {renderHeaderCard(false)}
         <ErrorState
           code={home.lastError?.code}
@@ -594,7 +599,7 @@ export function AdminHome({
 
   if (home.viewState === "UNKNOWN") {
     return (
-      <section className="stack-md" data-testid="home-admin" aria-labelledby="admin-home-heading">
+      <section className="stack-md r6-stack s6-project-home" data-testid="home-admin" aria-labelledby="admin-home-heading">
         {renderHeaderCard(false)}
         <UnknownOutcomeBanner
           correlationId={home.lastCorrelationId}
@@ -611,7 +616,7 @@ export function AdminHome({
       : snap?.community_id ?? undefined;
 
     return (
-      <section className="stack-md" data-testid="home-admin" aria-labelledby="admin-home-heading">
+      <section className="stack-md r6-stack s6-project-home" data-testid="home-admin" aria-labelledby="admin-home-heading">
         {renderHeaderCard(false)}
         <OfflineLimitedBanner
           cachedAt={snap?.cachedAt ?? null}
@@ -621,7 +626,7 @@ export function AdminHome({
 
         {snap && (
           <section className="card stack-sm" data-testid="admin-offline-summary">
-            <h2 style={{ margin: 0, fontSize: "1.05rem" }}>{copy.offlineSnapshotTitle}</h2>
+            <h2 style={{ margin: 0, fontSize: "16px" }}>{copy.offlineSnapshotTitle}</h2>
             <dl className="status-dl">
               <div className="status-dl-row">
                 <dt>{copy.communityLabel}</dt>
@@ -671,7 +676,7 @@ export function AdminHome({
           data-testid="permitted-actions-list"
           aria-labelledby="admin-offline-actions-heading"
         >
-          <h2 id="admin-offline-actions-heading" style={{ margin: 0, fontSize: "1.05rem" }}>
+          <h2 id="admin-offline-actions-heading" style={{ margin: 0, fontSize: "16px" }}>
             {t.home.permittedActionsTitle}
           </h2>
           <p className="text-muted text-sm" style={{ margin: 0 }}>
@@ -685,7 +690,7 @@ export function AdminHome({
           aria-labelledby="admin-offline-diag-heading"
         >
           <div className="row-between">
-            <h2 id="admin-offline-diag-heading" style={{ margin: 0, fontSize: "1.05rem" }}>
+            <h2 id="admin-offline-diag-heading" style={{ margin: 0, fontSize: "16px" }}>
               {t.home.diagnosticsTitle}
             </h2>
             <StatusBadge tone="warn" label={copy.diagnosticsStatusDenied} />
@@ -700,7 +705,7 @@ export function AdminHome({
 
   if (home.viewState === "EMPTY" && !home.activeProject && !home.homeRead) {
     return (
-      <section className="stack-md" data-testid="home-admin" aria-labelledby="admin-home-heading">
+      <section className="stack-md r6-stack s6-project-home" data-testid="home-admin" aria-labelledby="admin-home-heading">
         {renderHeaderCard(false)}
         <EmptyState
           title={t.app.noProjectSelected}
@@ -716,7 +721,7 @@ export function AdminHome({
   const community = home.homeRead;
 
   return (
-    <section className="stack-md" data-testid="home-admin" aria-labelledby="admin-home-heading">
+    <section className="stack-md r6-stack s6-project-home" data-testid="home-admin" aria-labelledby="admin-home-heading">
       {renderHeaderCard(true)}
 
       <section
@@ -725,7 +730,7 @@ export function AdminHome({
         aria-labelledby="admin-draft-publish-heading"
       >
         <div className="row-between">
-          <h2 id="admin-draft-publish-heading" style={{ margin: 0, fontSize: "1.05rem" }}>
+          <h2 id="admin-draft-publish-heading" style={{ margin: 0, fontSize: "16px" }}>
             {copy.draftSectionTitle}
           </h2>
           {community && (
@@ -791,7 +796,7 @@ export function AdminHome({
         aria-labelledby="admin-review-heading"
       >
         <div className="row-between">
-          <h2 id="admin-review-heading" style={{ margin: 0, fontSize: "1.05rem" }}>
+          <h2 id="admin-review-heading" style={{ margin: 0, fontSize: "16px" }}>
             {copy.reviewSectionTitle}
           </h2>
           <StatusBadge
@@ -836,7 +841,7 @@ export function AdminHome({
         aria-labelledby="admin-actions-heading"
       >
         <div className="row-between">
-          <h2 id="admin-actions-heading" style={{ margin: 0, fontSize: "1.05rem" }}>
+          <h2 id="admin-actions-heading" style={{ margin: 0, fontSize: "16px" }}>
             {t.home.permittedActionsTitle}
           </h2>
           <StatusBadge
@@ -855,7 +860,7 @@ export function AdminHome({
             message={t.home.noPermittedActions}
           />
         ) : (
-          <div className="action-grid">
+          <div className="action-grid r6-list s6-action-list">
             {home.permittedActions.map((action) => {
               const guarded = isGuardedCommand(action.command_id);
               return (
@@ -880,7 +885,7 @@ export function AdminHome({
         aria-labelledby="admin-diagnostics-heading"
       >
         <div className="row-between">
-          <h2 id="admin-diagnostics-heading" style={{ margin: 0, fontSize: "1.05rem" }}>
+          <h2 id="admin-diagnostics-heading" style={{ margin: 0, fontSize: "16px" }}>
             {t.home.diagnosticsTitle}
           </h2>
           <StatusBadge
@@ -948,7 +953,7 @@ export function AdminHome({
             )}
 
             {home.diagnostics && !home.diagnosticsLoading && (
-              <div className="stack-sm" data-testid="diagnostics-entries">
+              <div className="stack-sm r6-list" data-testid="diagnostics-entries">
                 <div className="row-wrap">
                   <StatusBadge
                     tone="ok"

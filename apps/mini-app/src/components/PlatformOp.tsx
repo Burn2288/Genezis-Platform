@@ -174,7 +174,7 @@ function Panel({ subject, project, resource }: { subject: string; project: strin
       return (ru ? "Доступ отозван · " : "Access revoked · ") + g.jit_id;
     });
   }
-  return <section className="ft-command" style={{ overflowWrap: "anywhere" }}>
+  return <section className="ft-command s6-op" style={{ overflowWrap: "anywhere" }}>
     <button type="button" disabled={busy} onClick={() => void run()}>
       {data ? (ru ? "Обновить случаи OP" : "Refresh OP cases") : (ru ? "Диагностические случаи OP" : "OP diagnostic cases")}
     </button>
@@ -186,7 +186,9 @@ function Panel({ subject, project, resource }: { subject: string; project: strin
     {data && notice && <p role="status">{notice}</p>}
     {data && <>
       <button type="button" onClick={() => { set(undefined); confirm(undefined); edit(""); }}>{ru ? "Скрыть случаи" : "Hide cases"}</button>
-      {data.can_request && (data.tickets.length ? <form className="ft-command" onSubmit={e => { e.preventDefault(); open(data); }}>
+      {data.can_request && (data.tickets.length ? <details>
+        <summary>{ru ? "Новый диагностический случай" : "New diagnostic case"}</summary>
+        <form className="ft-command" onSubmit={e => { e.preventDefault(); open(data); }}>
         <label>{ru ? "Обращение проекта" : "Project ticket"}
           <select required value={ticket} onChange={e => select(e.target.value)}>
             <option value="">—</option>
@@ -194,17 +196,21 @@ function Panel({ subject, project, resource }: { subject: string; project: strin
           </select>
         </label>
         <label>{ru ? "Причина диагностики" : "Diagnostic reason"}
-          <textarea maxLength={512} required rows={2} value={reason} onChange={e => edit(e.target.value)} />
+          <textarea maxLength={512} required rows={2} aria-invalid={/[<>]/.test(reason)} value={reason} onChange={e => edit(e.target.value)} />
         </label>
+        {/[<>]/.test(reason) && <small role="alert">{ru ? "Уберите угловые скобки из причины." : "Remove angle brackets from the reason."}</small>}
         <p>{project} / {resource} · 5 {ru ? "мин. Доступ запрашивается отдельно." : "min. Request access separately."}</p>
         <button disabled={!ticket || !reason.trim() || /[<>]/.test(reason)}>{ru ? "Открыть случай" : "Open case"}</button>
-      </form> : <p>{ru ? "Нет открытых обращений" : "No open tickets"}</p>)}
+      </form></details> : <p>{ru ? "Нет открытых обращений" : "No open tickets"}</p>)}
       {!data.cases.length && <p>{ru ? "Нет открытых случаев" : "No open cases"}</p>}
-      {data.cases.map(c => {
+      <div className="r6-list s6-list">{data.cases.map(c => {
         const grants = data.grants.filter(g => g.case_id === c.case_id);
         return <section className="at-box" key={c.case_id}>
-          <strong>{c.case_id} · {c.ticket_id}</strong>
-          <p>{c.requester_id} · {c.reason}</p>
+          <strong>{ru ? "Обращение" : "Ticket"} · {c.ticket_id}</strong>
+          <p>{c.reason}</p>
+          <details><summary>{ru ? "Сведения о случае" : "Case details"}</summary>
+            <p>{c.case_id} · {c.requester_id}</p>
+          </details>
           {data.can_request && c.requester_id === subject && data.tickets.includes(c.ticket_id) &&
             c.duration_seconds >= 60 && !grants.some(g => ["PENDING","ACTIVE"].includes(g.state)) &&
             <button type="button" onClick={() => request(c)}>
@@ -254,7 +260,7 @@ function Panel({ subject, project, resource }: { subject: string; project: strin
               </>)}
           </div>)}
         </section>;
-      })}
+      })}</div>
     </>}
   </section>;
 }
