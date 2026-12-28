@@ -1,61 +1,114 @@
-.r5-home, .r5-widget-options, .r5-summary, .r5-events, .r5-value {
+.r51.r5-home, .r5-widget-options, .r5-home .r5-summary, .r5-home .r5-events, .r5-home .r5-personal {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
   min-width: 0;
-  overflow-wrap: anywhere;
+  gap: 12px;
 }
-.r5-home { --r5-ink: var(--r3-accent, #c6aaff); }
-.r5-home h2 { margin: 0; font-size: 17px; line-height: 1.3; }
-.r5-summary, .r5-events {
-  border: 1px solid var(--border-hairline, #ffffff21);
-  border-radius: 18px;
-  padding: 14px;
-  background: var(--bg-surface, #191921);
-  gap: 9px;
+.r51.r5-home {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  --home-ink: var(--r51-accent, var(--r3-accent, #c6aaff));
 }
-.r5-summary {
-  background: linear-gradient(130deg, var(--r3-soft, #29233c), var(--bg-surface, #191921));
-  padding-top: 8px;
+.r51.r5-home .r3-title h1 { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.r51.r5-home h2 { font-size: 16px; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+.atlas[data-mode] .r51.r5-home .r5-summary {
+  padding: 12px;
+  gap: 8px;
+  background: linear-gradient(135deg, #272333, var(--r51-surface) 80%);
+  border-radius: 14px;
 }
-.r5-head, .r5-events > div, .r5-home .r5-row {
+.r5-home .r5-head, .r5-home .r5-row, .r5-home .r5-events .r51-row, .r5-home .r5-invite > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
-.r5-summary button, .r5-quick button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.r5-home .r5-head { margin-block: -4px; }
+.r5-home .r5-head > div, .r5-home .r5-events .r51-row > span { min-width: 0; }
+.r5-home .r5-summary button, .r5-home .r5-quick button, .r5-home .r5-invite > summary {
   min-height: 44px;
   min-width: 44px;
-  padding: 7px 10px;
-  border-radius: 13px;
-  border: 1px solid var(--border-hairline, #ffffff21);
-  background: var(--bg-surface, #191921);
+  background: transparent;
+  border: 0;
   color: inherit;
   font: inherit;
-  font-size: 14px;
   cursor: pointer;
-  gap: 7px;
+  padding: 0;
 }
-.r5-head button { color: var(--r5-ink); flex: none; }
-.r5-home svg { color: var(--r5-ink); flex: none; }
-.r5-home button:focus-visible { outline: 2px solid var(--r5-ink); outline-offset: 2px; }
-.r5-home .r5-row { text-align: start; }
-.r5-row b { margin-inline-start: auto; color: var(--r5-ink); }
-.r5-quick { display: flex; flex-wrap: wrap; gap: 6px; }
-.r5-quick button { flex: 1 1 135px; overflow-wrap:normal; background:linear-gradient(120deg,var(--r3-soft),#191921); }
-.r5-summary {background:linear-gradient(145deg,#282337,#191921 65%)}
-.r5-home .r5-summary .r5-head h2 {font-size:16px;font-weight:600}
-.r5-home .r5-head button {background:var(--r3-soft)}
-.r5-home .r5-personal {display:grid;gap:4px}
-.r5-value { gap: 5px; }
-.r5-value strong { font-size: 26px; color: var(--r5-ink); font-variant-numeric: tabular-nums; }
-.r5-home small, .r5-events time { font-size: 13px; color: var(--r3-muted, #bcb8cd); line-height: 1.45; }
-.r5-events > div { font-size: 14px; border-top: 1px solid var(--border-hairline, #ffffff21); padding-top: 8px; }
-.r5-events time { text-align: end; max-width: 45%; flex-shrink: 0; }
+.r5-home .r5-summary svg, .r5-home .r5-events svg, .r5-home .r5-quick svg, .r5-invite > summary svg {
+  color: var(--home-ink);
+  flex: none;
+}
+.r5-home .r5-head button { display: grid; place-items: center; margin-inline-end: -8px; }
+.r5-home .r5-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+  border-top: 1px solid var(--r51-line, #ffffff1f);
+  padding-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.r5-home .r5-value, .r5-home .r5-stats > small { flex: 1 1 120px; align-self: center; }
+.r5-home .r5-value strong { display: block; font-size: 24px; line-height: 1.2; font-weight: 600; color: var(--home-ink); }
+.atlas[data-mode] .r51.r5-home .r5-events .r51-row {justify-content:space-between}
+.atlas[data-mode] .r51.r5-home .r5-quick button {font-size:14px;gap:6px;padding:8px 5px}
+.r5-home .r5-quick svg {width:17px;height:17px}
+.r5-home .r5-summary .r5-signal {
+  flex: 1 1 116px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  text-align: start;
+  background: var(--r3-soft, #262333);
+}
+.r5-home .r5-signal b { color: var(--home-ink); font-size: 16px; }
+.r5-home .r5-summary small, .r5-home .r5-events time {
+  display: block;
+  color: var(--r51-muted, #b7bbc5);
+  font-size: 12px;
+  font-weight: 400;
+}
+.r5-home .r5-personal { gap: 4px; }
+.r5-home .r5-personal:empty { display: none; }
+.r51.r5-home { container-type: inline-size; width: 100%; }
+.r5-home .r5-quick {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.r51.r5-home .r5-quick button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--r51-surface, #16191f);
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: normal;
+  hyphens: none;
+  line-height: 1.3;
+  text-align: center;
+}
+.r5-home .r5-quick button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@container (max-width: 295px) {
+  .r5-home .r5-quick { grid-template-columns: 1fr; }
+}
+.r5-home .r5-events { gap: 8px; }
+.r5-home .r5-events .r51-row { text-align: start; width: 100%; min-height: 44px; padding: 8px 12px; }
+.r5-home .r5-events .r51-title { font-size: 15px; font-weight: 550; }
+.r5-home .r5-invite > summary { justify-content: center; color: var(--home-ink); list-style: none; }
+.r5-home .r5-invite > summary::-webkit-details-marker { display: none; }
+.r5-home .r5-invite[open] > summary svg { transform: rotate(90deg); }
+.r5-home .r5-invite .r4-invites { display: grid; gap: 8px; }
+.r5-home :is(button, summary):focus-visible { outline: 2px solid var(--home-ink); outline-offset: 2px; }
 .r5-widget-options label { display: block; min-width: 0; }
 .r5-widget-options select { display: block; width: 100%; min-height: 44px; margin-top: 5px; }
 .r5-widget-options input { margin-inline-end: 8px; accent-color: var(--r3-accent, #c6aaff); }

@@ -1,3 +1,4 @@
+import "./R51.css";
 import { ProfileLevels } from "./ProfileLevels";
 import { SafeDialog } from "./SafeDialog";
 import { observeSession } from "../api/sessionBoundary";
@@ -728,6 +729,9 @@ function AtlasContent({
             <TeamInvitationEntry key={session.sessionKey} onAuthorityRefresh={home.refreshHome} />
           </section>}
           home={(workspace, invitations) => <R5Home workspace={workspace} actions={{
+            project: active ? () => go({kind:"workspace"}) : undefined,
+            create: () => go({kind:"create"}),
+            moderation: serviceTools && tools.some(([to,,ok]) => to === "moderation" && ok) ? () => go({kind:"moderation"}) : undefined,
             rules: automation ? () => go({kind:"rules"}) : undefined,
             analytics: quick.some(([to]) => to === "analytics") ? () => go({kind:"analytics"}) : undefined,
             setup: manage ? () => go({kind:"setup"}) : undefined,
@@ -824,7 +828,7 @@ function AtlasContent({
           <h2 style={{overflowWrap:"anywhere"}}>{active.name}</h2>
           {manage && active.state === "ACTIVE" && <WorkspaceSummary key={JSON.stringify([active.project_id,active.community_id])}
             project={active.project_id} community={active.community_id} ru={ru} setup={() => go({kind:"setup"})} />}
-          {(manage || canListPeople || automation) && <h2>{ru ? "Управление" : "Management"}</h2>}
+          {(manage || canListPeople || automation) && <h2>{ru ? "Разделы проекта" : "Project tools"}</h2>}
           {(manage || canListPeople || automation) && <div className="r51-list">
             {manage && link("setup", ru ? "Боты и группы" : "Bots and groups", true)}
             {manage && canReadForm && link("forms", ru ? "Вступление" : "Joining", true, ru ? "Правила и анкета" : "Rules and form")}
@@ -832,7 +836,7 @@ function AtlasContent({
             {automation && link("rules", ru ? "Автоматизация" : "Automation", true, ru ? "Команды и ответы" : "Commands and replies")}
           </div>}
           {(manage || staffSupport || ownerSupport || community || spaces || memberTeam || quick.some(([to]) => to === "analytics")) && <>
-            <h2>{ru ? "Сообщество" : "Community"}</h2>
+            <h2>{ru ? "Команда и сообщество" : "Team and community"}</h2>
             <div className="r51-list">
               {manage && link("team", copy.team)}
               {quick.map(([to, label]) => to === "analytics" && link(to, label))}
@@ -861,7 +865,7 @@ function AtlasContent({
           </button>}
           {manage && (
             <>
-              {(diagnostics || (canReadForm && active.presentation_role === "OWNER" && active.state === "ACTIVE" && active.project_id.startsWith("ft-project-"))) && <h2>{copy.management}</h2>}
+              {(diagnostics || (canReadForm && active.presentation_role === "OWNER" && active.state === "ACTIVE" && active.project_id.startsWith("ft-project-"))) && <h2>{ru ? "Дополнительно" : "More tools"}</h2>}
               {canReadForm && active.presentation_role === "OWNER" &&
                 active.state === "ACTIVE" && active.project_id.startsWith("ft-project-") && (
                 <>

@@ -3488,18 +3488,19 @@ function RecentEvents() {
   return (
     <section className="stack-sm" aria-label={t("Последние события")}>
       <h3>{t("Последние события")}</h3>
-      <small>{t("До пяти последних записей журнала за всё время.")}</small>
       {error ? <p role="alert">{t(error)}</p> : !rows ? <p role="status">{t("Загружаем…")}</p>
         : !rows.length ? <p>{t("Действий пока нет.")}</p>
-        : rows.map((event) => (
-          <button key={event.seq} onClick={() => select(event)} style={{ overflowWrap: "anywhere" }}>
-            {t(eventTitles[event.operation])} · {readableSubject(event.target)} · #{event.seq}
-            <br />
-            <time dateTime={event.occurred_at}>
-              {new Date(event.occurred_at).toLocaleString(locale === "en" ? "en-US" : "ru-RU")}
-            </time>
+        : <div className="r51-list">{rows.map((event) => (
+          <button className="r51-row" key={event.seq} onClick={() => select(event)}>
+            <span style={{flex:1, textAlign:"start"}}>
+              <span className="r51-title">{t(eventTitles[event.operation])}</span>
+              <span className="r51-meta">{readableSubject(event.target)} · <time dateTime={event.occurred_at}>
+                {new Date(event.occurred_at).toLocaleString(locale === "en" ? "en-US" : "ru-RU", {day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}
+              </time></span>
+            </span>
+            <R3Icon name="go" size={16} />
           </button>
-        ))}
+        ))}</div>}
     </section>
   );
 }

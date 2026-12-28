@@ -14,7 +14,8 @@ import "./R5Home.css";
 
 export type R5HomeProps = {
   workspace: Workspace;
-  actions: Partial<Record<"rules" | "analytics" | "setup" | "support" | "queue" | "entryControl", () => void>>;
+  actions: Partial<Record<"rules" | "analytics" | "setup" | "support" | "queue" | "entryControl" | "project" | "create" | "moderation", () => void>>;
+  displayName?: string;
   children?: ReactNode;
 };
 
@@ -56,15 +57,22 @@ function Admissions({ tenant, community, period, metric }: Scope & { period: Ana
     return () => { live = false; };
   }, [tenant, community, range]);
   const n = data?.admissions?.[metric];
-  const date = (s: string) => new Date(s).toLocaleString(t("ru-RU", "en-GB"),
-    { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  if (typeof n !== "number" || !Number.isSafeInteger(n) || n < 0) {
+    return <small role="status">{data === undefined ? t("Обновляем…", "Updating…") :
+      t("За этот период статистики пока нет", "No statistics for this period yet")}</small>;
+  }
+  const label = metric === "new_members"
+    ? counted(n, ["новый участник", "новых участника", "новых участников"], "new member", t)
+    : metric === "approved" ? t("Одобрено заявок", "Approved applications") : t("Отклонено заявок", "Declined applications");
   return <div aria-live="polite" className="r5-value">
-    <strong>{typeof n === "number" && Number.isSafeInteger(n) && n >= 0 ? n :
-      data === undefined ? t("Загрузка…", "Loading…") : t("Нет данных", "Unavailable")}</strong>
-    <small>{date(range.from)} – {date(range.to)}</small>
-    {data && data.coverage_complete !== true && <small>{t("Неполное покрытие периода", "Partial coverage")}</small>}
-    <small>{t("Движение, прирост и активность по дням недоступны.", "No daily movement, growth or activity series.")}</small>
+    <strong>{n}</strong> <span>{label}</span>
+    {data?.coverage_complete !== true && <small>{t("За часть периода", "Partial period")}</small>}
   </div>;
+}
+
+function counted(n: number, forms: [string, string, string], en: string, t: ReturnType<typeof useCopy>) {
+  const form = new Intl.PluralRules("ru").select(n);
+  return t(forms[form === "one" ? 0 : form === "few" ? 1 : 2], en + (n === 1 ? "" : "s"));
 }
 
 function Signals({ tenant, community, subject, support, queue }: Scope & {
@@ -90,13 +98,20 @@ function Signals({ tenant, community, subject, support, queue }: Scope & {
       }).catch(() => { if (!signal.aborted) tickets(null); });
     return () => ctrl.abort();
   }, [tenant, community, subject, team, access]);
-  const row = (click: (() => void) | undefined, label: string, n?: number | null) =>
-    click && n !== 0 && <button type="button" className="r5-row" onClick={click}>
-      {label}<b>{n === undefined ? "…" : n ?? t("Нет данных", "Unavailable")}</b><R3Icon name="go" />
+  function row(click: (() => void) | undefined, n: number | null | undefined, isQueue: boolean) {
+    if (!click) return null;
+    const label = n == null ? isQueue ? t("Заявки", "Requests") : t("Обращения", "Tickets")
+      : isQueue ? counted(n, ["заявка", "заявки", "заявок"], "request", t)
+      : counted(n, ["новое обращение", "новых обращения", "новых обращений"], "new ticket", t);
+    return <button type="button" className="r5-signal" onClick={click}>
+      <span>{n != null && <b>{n} </b>}{label}
+        {isQueue && n != null && <small>{t("На рассмотрении", "Pending")}</small>}
+      </span><R3Icon name="go" size={16} />
     </button>;
+  }
   return <>
-    {row(support, t("Новые обращения", "New tickets"), fresh)}
-    {row(queue, t("Заявки на рассмотрении", "Pending requests"), pending)}
+    {row(queue, pending, true)}
+    {row(support, fresh, false)}
   </>;
 }
 
@@ -122,12 +137,11 @@ function Totals({ tenant, community, projects, connections }: Scope & { projects
   return <small>{t("Доступно", "Available")} · {plural(projects, "проект", "проекта", "проектов", "project")}
     {connections && <><br />{t("В выбранном проекте", "Selected project")} · {counts ? <>
       {plural(counts.bots, "бот", "бота", "ботов", "bot")} · {plural(counts.groups, "группа", "группы", "групп", "group")}
-      <br />{t("Боты с активной привязкой. Доступность не проверялась.", "Active bot bindings. Availability unchecked.")}
     </> : counts === null ? t("Нет данных", "Unavailable") : "…"}</>}
   </small>;
 }
 
-export function R5Home({ workspace, actions, children }: R5HomeProps) {
+export function R5Home({ workspace, actions, displayName, children }: R5HomeProps) {
   const home = useHome();
   const { subjectId, sessionKey } = useSession();
   const t = useCopy();
@@ -136,7 +150,8 @@ export function R5Home({ workspace, actions, children }: R5HomeProps) {
   const [metric, chooseMetric] = useState<Metric>("new_members");
   const [totals, showTotals] = useState(false);
   const ready = !!subjectId && !!sessionKey && home.homeContext?.subject_id === subjectId &&
-    !home.lastError && !home.isOffline && home.viewState === "READY";
+    !home.lastError && !home.isOffline && (home.viewState === "READY" ||
+      (home.viewState === "EMPTY" && home.homeContext.projects.length === 0));
   const sources = ready ? home.homeContext?.projects.filter(p => p.state === "ACTIVE") ?? [] : [];
   const source = sources.find(p => p.project_id === home.activeProjectId && p.community_id === home.activeCommunityId &&
     p.project_id === home.activeProject?.project_id && p.community_id === home.activeProject.community_id);
@@ -148,7 +163,8 @@ export function R5Home({ workspace, actions, children }: R5HomeProps) {
   const support = linked && home.hasPermittedAction("CR-11.ticket.list.v1") ? actions.support : undefined;
   const connections = linked && !!actions.setup && (source?.presentation_role === "OWNER" || source?.presentation_role === "ADMIN");
   const key = JSON.stringify([sessionKey, subjectId, source?.project_id, source?.community_id, source?.version,
-    home.lastCorrelationId, !!queue, !!support, connections]);
+    home.lastCorrelationId, !!queue, !!support, connections, linked, home.hasPermittedAction("access.self"),
+    home.hasPermittedAction("portal.support.self"), home.hasPermittedAction("CR-11.ticket.create.v1")]);
   const periods = { cohort_24h: t("24 часа", "24 hours"), last_7d: t("7 дней", "7 days"), last_30d: t("30 дней", "30 days") };
   const metrics = { new_members: t("Новые участники", "New members"), approved: t("Одобрено заявок", "Approved applications"),
     declined: t("Отклонено заявок", "Declined applications") };
@@ -158,58 +174,79 @@ export function R5Home({ workspace, actions, children }: R5HomeProps) {
   const quick: [string, string, (() => void) | undefined][] = [
     ["bolt", t("Команды и правила", "Commands & rules"), actions.rules],
     ["graph", t("Аналитика", "Analytics"), actions.analytics],
-    ["shield", t("Контроль доступа", "Access control"), actions.entryControl],
+    ["chat", t("Обращения", "Tickets"), support ? undefined : actions.support],
+    ["log", t("Заявки", "Requests"), queue ? undefined : actions.queue],
+    ["shield", t("Модерация", "Moderation"), actions.moderation],
+    ["shield", t("Контроль доступа", "Access control"), actions.moderation ? undefined : actions.entryControl],
   ];
   const events = project?.recent_events;
-  return <section className="r5-home">
-    <R3Title title={t("Здравствуйте!", "Welcome!")} help={t(
-      "Шестерёнка открывает выбор сообщества, периода и показателя. График требует данных по дням. Быстрые действия относятся к выбранному сообществу.",
-      "Use the gear to choose a community, period and metric. Charts require daily data. Quick actions apply to your selected community.")} />
+  const hour = new Date().getHours();
+  const hello = hour < 5 ? t("Здравствуйте", "Hello") : hour < 12 ? t("Доброе утро", "Good morning") :
+    hour < 18 ? t("Добрый день", "Good afternoon") : t("Добрый вечер", "Good evening");
+  const name = displayName?.trim();
+  return <section className="r51 r5-home">
+    <R3Title title={hello + (name ? ", " + name : "") + "!"} help={source ? t(
+      "В настройках сводки можно выбрать сообщество и показатели. Быстрые действия относятся к выбранному сообществу.",
+      "Choose your community and metrics in summary settings. Quick actions apply to that community.") :
+      t("Выберите сообщество или откройте приглашение.", "Choose a community or open an invitation.")} />
     {source && subjectId ? <>
-      <section className="r5-summary" key={key}>
+      <section className="r51-list r5-summary" key={key}>
         <div className="r5-head">
-          <h2>{source.name}</h2>
+          <div><h2>{source.name}</h2>
+            <small>{analytics ? t("За ", "Last ") + periods[period] : t("Ваше сообщество", "Your community")}</small></div>
           <button type="button" aria-label={title} aria-haspopup="dialog" onClick={() => settings(true)}><R3Icon name="set" /></button>
         </div>
-        {analytics ? <>
-          <span>{metrics[metric]} · {periods[period]}</span>
-          <Admissions key={period} tenant={source.project_id} community={source.community_id} period={period} metric={metric} />
-        </> : <small>{t("Аналитика для этого источника недоступна", "Analytics unavailable for this source")}</small>}
+        {(analytics || queue || support) && <div className="r5-stats">
+          {analytics && <Admissions key={period} tenant={source.project_id} community={source.community_id} period={period} metric={metric} />}
+          <Signals tenant={source.project_id} community={source.community_id} subject={subjectId} support={support} queue={queue} />
+        </div>}
         {totals && <Totals tenant={source.project_id} community={source.community_id} connections={connections}
           projects={new Set(sources.map(p => p.project_id)).size} />}
-        {issue && (actions.setup ? <button type="button" className="r5-row" onClick={actions.setup}>
+        {issue && (actions.setup ? <button type="button" className="r51-row r5-row" onClick={actions.setup}>
           {t("Проверить подключение", "Check connection")}<R3Icon name="go" /></button> :
           <small>{t("Подключение требует проверки", "Connection needs attention")}</small>)}
         {totals && linked && <div className="r5-personal"><HomeCounts
           tenant={source.project_id} community={source.community_id} subject={subjectId}
           tickets={home.hasPermittedAction("portal.support.self") || home.hasPermittedAction("CR-11.ticket.create.v1")}
           queue={false} requests={false} ru={t("ru", "en") === "ru"} /></div>}
-        <Signals tenant={source.project_id} community={source.community_id} subject={subjectId} support={support} queue={queue} />
       </section>
       {quick.some(([, , click]) => click) && <div className="r5-quick" role="group" aria-label={source.name}>
         {quick.map(([icon, label, click]) => click && <button key={icon} type="button" onClick={click}
           aria-label={label + " · " + source.name}><R3Icon name={icon} />{label}</button>)}
       </div>}
-      {children}
-      <section className="r5-events">
+      {!!events?.length && <section className="r5-events">
         <h2>{t("Последние события", "Recent events")}</h2>
-        {events?.length ? events.slice(0, 5).map(({ kind, at }, i) => {
+        <div className="r51-list">{events.slice(0, 5).map(({ kind, at }, i) => {
           const date = new Date(at * 1000);
-          return <div key={[kind, at, i].join("-")}>
-            <span>{t(...eventLabels[kind])}</span>
-            <time dateTime={date.toISOString()}>{date.toLocaleString(t("ru-RU", "en-GB"),
+          const click = ["created", "edited", "activated"].includes(kind) ? actions.project : actions.setup ?? actions.project;
+          const id = [kind, at, i].join("-");
+          const content = <span>
+            <span className="r51-title">{t(...eventLabels[kind])}</span>
+            <time className="r51-meta" dateTime={date.toISOString()}>{date.toLocaleString(t("ru-RU", "en-GB"),
               { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</time>
-          </div>;
-        }) : <small>{events ? t("Событий пока нет", "No events yet") :
-          t("Лента недоступна", "Feed unavailable")}</small>}
-      </section>
-    </> : <div className="r5-summary" role="status">
+          </span>;
+          return click ? <button key={id} type="button" className="r51-row" onClick={click}>
+            {content}<R3Icon name="go" size={16} /></button> : <div className="r51-row" key={id}>{content}</div>;
+        })}</div>
+      </section>}
+    </> : <div className="r51-list r5-summary" role="status">
       {!ready ? home.isOffline || home.lastError ? t("Сводка недоступна", "Summary unavailable") :
-        t("Проверяем доступ…", "Checking access…") : t("Сообщество не выбрано", "No community selected")}
-      {sources.length ? <button type="button" onClick={() => settings(true)}>{t("Выбрать сообщество", "Choose community")}</button> :
-        ready && <small>{t("Начните во вкладке «Проекты» внизу.", "Start in the Projects tab below.")}</small>}
+        t("Проверяем доступ…", "Checking access…") : sources.length ?
+        <button type="button" onClick={() => settings(true)}>{t("Выбрать сообщество", "Choose community")}</button> :
+        <>
+          <h2>{t("С чего начать", "Getting started")}</h2>
+          <span>{workspace.projects.length ? t("Завершите настройку во вкладке «Проекты».", "Finish setup in the Projects tab.") :
+            t("Создайте пространство для своего сообщества или войдите в существующее по приглашению.",
+              "Create a space for your community or join an existing one by invitation.")}</span>
+          {!workspace.projects.length && actions.create && <button className="r4-primary" type="button" onClick={actions.create}>
+            {t("Создать проект", "Create project")}
+          </button>}
+        </>}
     </div>}
-    {!source && children}
+    {children && <details className="r5-invite">
+      <summary>{t("Есть приглашение?", "Have an invitation?")}<R3Icon name="go" size={16} /></summary>
+      {children}
+    </details>}
     <SafeDialog open={open && ready} title={title} onClose={() => settings(false)}>
       <div className="r5-widget-options">
         {(sources.length > 1 || !source) && <label>{t("Сообщество", "Community")}
