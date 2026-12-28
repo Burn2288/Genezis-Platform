@@ -97,10 +97,10 @@ const COPY: Record<"ru" | "en", BootstrapCopy> = {
     negativeProbeRejectedBadge: "Отклонено сервером (403)",
     negativeProbeRejectedDetail:
       "Сервер подтвердил: токен бота не принимается в качестве доказательства личности владельца.",
-    step1Title: "Шаг 1. Установить ограниченную bootstrap-сессию",
+    step1Title: "Ограниченный сеанс",
     step1Hint:
       "Использует независимое синтетическое подтверждение личности владельца (`BOOTSTRAP_RESTRICTED`) на уровне `GLOBAL_OWNER`.",
-    establishBtn: "Установить BOOTSTRAP_RESTRICTED сессию",
+    establishBtn: "Начать ограниченный сеанс",
     establishingLabel: "Устанавливаем bootstrap-сессию…",
     restrictedBadge: "BOOTSTRAP_RESTRICTED",
     restrictedNotice:
@@ -108,7 +108,7 @@ const COPY: Record<"ru" | "en", BootstrapCopy> = {
     subjectLabel: "Идентификатор субъекта",
     nominationLabel: "ID номинации",
     expiresLabel: "Действует до",
-    step2Title: "Шаг 2. Создать проект (STAGED)",
+    step2Title: "Подготовка проекта",
     step2Hint:
       "Создаёт проект и первичную привязку ресурса в статусе STAGED до подтверждения первого владельца.",
     projectNameLabel: "Название нового проекта",
@@ -120,7 +120,7 @@ const COPY: Record<"ru" | "en", BootstrapCopy> = {
     permitLabel: "ID разрешения bootstrap",
     enrollmentLabel: "ID верификации владельца",
     communityLabel: "ID сообщества",
-    step3Title: "Шаг 3. Активировать первого владельца (STAGED -> ACTIVE)",
+    step3Title: "Активация первого владельца",
     step3Hint:
       "Пройдите серверную проверку Step-Up для этого проекта, затем активируйте проект и повысьте сессию до владельца проекта.",
     activateOwnerBtn: "Активировать проект и права владельца",
@@ -151,10 +151,10 @@ const COPY: Record<"ru" | "en", BootstrapCopy> = {
     negativeProbeRejectedBadge: "Rejected by Server (403)",
     negativeProbeRejectedDetail:
       "Server confirmed that bot token possession cannot establish owner identity.",
-    step1Title: "Step 1. Establish BOOTSTRAP_RESTRICTED Session",
+    step1Title: "Restricted session",
     step1Hint:
       "Uses an independent verified synthetic provider assertion at GLOBAL_OWNER scope.",
-    establishBtn: "Establish BOOTSTRAP_RESTRICTED Session",
+    establishBtn: "Start restricted session",
     establishingLabel: "Establishing bootstrap session…",
     restrictedBadge: "BOOTSTRAP_RESTRICTED",
     restrictedNotice:
@@ -162,7 +162,7 @@ const COPY: Record<"ru" | "en", BootstrapCopy> = {
     subjectLabel: "Subject ID",
     nominationLabel: "Nomination ID",
     expiresLabel: "Expires at",
-    step2Title: "Step 2. Create STAGED Project",
+    step2Title: "Project setup",
     step2Hint:
       "Persists a new project and initial community resource setup in STAGED state pending first-owner activation.",
     projectNameLabel: "New Project Name",
@@ -174,7 +174,7 @@ const COPY: Record<"ru" | "en", BootstrapCopy> = {
     permitLabel: "Bootstrap Permit ID",
     enrollmentLabel: "Verified Enrollment ID",
     communityLabel: "Community ID",
-    step3Title: "Step 3. Activate First Owner (STAGED -> ACTIVE)",
+    step3Title: "First owner activation",
     step3Hint:
       "Complete server Step-Up verification bound to the staged project, then activate the project and upgrade your session.",
     activateOwnerBtn: "Activate First Owner & Project",
@@ -343,7 +343,7 @@ export function BootstrapIdentityView({
 
   return (
     <section
-      className="stack-md"
+      className="stack-md r6-entry"
       data-testid="bootstrap-view"
       aria-labelledby="bootstrap-view-heading"
     >
@@ -377,6 +377,11 @@ export function BootstrapIdentityView({
           )}
         </div>
 
+        <div className="r6-progress">
+          <strong>{activatedResult ? (locale === "ru" ? "Активация завершена" : "Activation complete")
+            : [copy.step1Title, copy.step2Title, copy.step3Title][stagedProject ? 2 : bootstrapSession || session.authenticated ? 1 : 0]}</strong>
+          <span className="r6-meta">{locale === "ru" ? "Этап" : "Step"} {stagedProject || activatedResult ? 3 : bootstrapSession || session.authenticated ? 2 : 1} / 3</span>
+        </div>
         <div className="card-subtle stack-xs">
           <div
             style={{
@@ -515,6 +520,7 @@ export function BootstrapIdentityView({
             <p className="text-muted" style={{ margin: 0 }}>
               {copy.restrictedNotice}
             </p>
+            <details><summary>{locale === "ru" ? "Идентификаторы сеанса" : "Session IDs"}</summary>
             <div style={{ overflowWrap: "anywhere" }}>
               <span className="text-muted">{copy.subjectLabel}: </span>
               <code className="mono-id">{bootstrapSession.subject_id}</code>
@@ -522,7 +528,7 @@ export function BootstrapIdentityView({
             <div style={{ overflowWrap: "anywhere" }}>
               <span className="text-muted">{copy.nominationLabel}: </span>
               <code className="mono-id">{bootstrapSession.bootstrap_nomination_id}</code>
-            </div>
+            </div></details>
             <div style={{ overflowWrap: "anywhere" }}>
               <span className="text-muted">{copy.expiresLabel}: </span>
               <span>{formatUtcDateTime(bootstrapSession.expires_at)}</span>
@@ -591,7 +597,8 @@ export function BootstrapIdentityView({
         </div>
 
         {stagedProject && (
-          <div className="card-subtle stack-xs text-sm" data-testid="bootstrap-staged-project">
+          <details className="card-subtle text-sm" data-testid="bootstrap-staged-project">
+            <summary>{locale === "ru" ? "Идентификаторы проекта и допуска" : "Project and admission IDs"}</summary>
             <div style={{ overflowWrap: "anywhere" }}>
               <span className="text-muted">{copy.projectIdLabel}: </span>
               <code className="mono-id" data-testid="bootstrap-staged-project-id">
@@ -610,7 +617,7 @@ export function BootstrapIdentityView({
               <span className="text-muted">{copy.enrollmentLabel}: </span>
               <code className="mono-id">{stagedProject.verified_enrollment_id}</code>
             </div>
-          </div>
+          </details>
         )}
       </form>
 

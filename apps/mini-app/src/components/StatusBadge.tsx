@@ -35,6 +35,7 @@ export function StatusBadge({
   return (
     <span
       className={`status-badge status-badge--${tone}`}
+      data-tone={tone}
       data-testid={testId}
       role={role}
     >

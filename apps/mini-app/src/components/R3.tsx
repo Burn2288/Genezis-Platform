@@ -3,6 +3,8 @@ import { useI18n } from "../i18n";
 import { SafeDialog } from "./SafeDialog";
 
 const paths: Record<string, string> = {
+  handle: 'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 8v6a3 3 0 0 0 6 0v-2a10 10 0 1 0-5 8.66',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
   team: 'M16 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M9 3a4 4 0 1 0 .01 8A4 4 0 0 0 9 3M16 4q6 3 0 6M18 14q5 1 4 7',
   shield: 'M12 2 3 6v6q1 7 9 10 8-3 9-10V6ZM8 12l3 3 5-6',
   box: 'M3 6l9-4 9 4v12l-9 4-9-4ZM3 6l9 5 9-5M12 11v11',

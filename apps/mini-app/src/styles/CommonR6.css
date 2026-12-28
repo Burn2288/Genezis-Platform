@@ -1,0 +1,157 @@
+/* R6 shared controls. Keep role accents local to the active Atlas shell. */
+:root {
+  --r6-accent:var(--accent-primary,#6b46b5);
+  --r6-soft:var(--accent-soft,#ede9ff);
+  --r6-surface:var(--surface-elevated,#fff);
+  --r6-line:var(--border-subtle,#d6dae2);
+  --r6-muted:var(--ink-secondary,#50586a);
+  --r6-inset-top:max(12px,var(--safe-top,0px),env(safe-area-inset-top));
+  --r6-inset-bottom:max(12px,var(--safe-bottom,0px),env(safe-area-inset-bottom));
+  --r6-duration:150ms;
+}
+.atlas[data-mode] {
+  --r6-accent:var(--r3-accent);
+  --r6-soft:var(--r3-soft);
+  --r6-surface:#16191f;
+  --r6-line:#343841;
+  --r6-muted:#b3bbc9;
+}
+:is(.r6-stack,.r6-panel,.r6-list,.r6-row,.r6-actions,.r6-entry,.r6-copy,.r6-progress) {
+  min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;
+}
+.r6-stack:not([hidden]),.r6-panel:not([hidden]) {
+  display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px;
+}
+.r6-panel,.r6-list {
+  margin:0;padding:0;border:1px solid var(--r6-line);border-radius:14px;
+  background:linear-gradient(165deg,#ffffff03,transparent 60%),var(--r6-surface);
+  list-style:none;font-size:14px;line-height:1.43;font-weight:400;
+}
+.r6-panel {padding:12px}
+.r6-list:empty {display:none}
+.r6-list > :not([hidden]) ~ :not([hidden]) {border-block-start:1px solid var(--r6-line)}
+.r6-list > :first-child {border-start-start-radius:13px;border-start-end-radius:13px}
+.r6-list > :last-child {border-end-start-radius:13px;border-end-end-radius:13px}
+.atlas[data-mode] .r6-row:not([hidden]),.r6-row:not([hidden]),
+.atlas[data-mode] .r6-list > .r3-row:not([hidden]) {
+  display:flex;align-items:center;gap:8px;min-height:44px;width:100%;margin:0;padding:10px 12px;
+  box-sizing:border-box;min-width:0;overflow-wrap:anywhere;white-space:normal;text-align:start;
+  font:inherit;font-size:14px;font-weight:400;line-height:1.43;color:inherit;
+  background:transparent;box-shadow:none;border:0;
+}
+.atlas[data-mode] .r6-list > :not([hidden]) ~ :not([hidden]) {border-block-start:1px solid var(--r6-line)}
+.atlas[data-mode] .r6-list > .r3-row {border-radius:0}
+.atlas[data-mode] .r6-list > .r3-row .r3-icon {width:28px;height:28px;border-radius:8px;background:var(--r6-soft)}
+.r6-row > *,.r6-actions > * {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.r6-copy {flex:1;display:grid;gap:4px}
+.r6-row > svg {flex:none;color:var(--r6-accent)}
+.atlas[data-mode] .r6-list :is(.r3-row,.r6-copy) > strong,
+.atlas[data-mode] .r6-list .r3-row strong,.r6-row strong {font-size:15px;font-weight:550;line-height:1.33}
+.atlas[data-mode] .r6-list .r6-meta,.atlas[data-mode] .r6-meta,.r6-meta {
+  color:var(--r6-muted);font-size:12px;font-weight:400;line-height:1.42;overflow-wrap:anywhere;
+}
+.r6-progress,.r6-actions:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.r6-progress {justify-content:space-between}
+.r6-progress > * {margin:0;min-width:0}
+.r6-actions > :is(button,a) {flex:1 1 auto}
+.atlas[data-mode] .r6-primary,.r6-primary {
+  min-height:44px;min-width:44px;max-width:100%;padding:10px 12px;box-sizing:border-box;
+  border:1px solid transparent;border-radius:10px;font-size:14px;font-weight:600;line-height:1.4;
+  background:var(--r6-accent);color:#fff;text-align:center;white-space:normal;overflow-wrap:anywhere;
+}
+.atlas[data-mode] .r6-primary {color:#101116}
+.r6-entry,.settings-view,.r4-profile,.r6-preferences,.safe-dialog,.state-panel,.action-card {
+  font-size:14px;line-height:1.43;overflow-wrap:anywhere;min-width:0;
+}
+.atlas[data-mode] :is(.r3-title,.r4-profile,.r3-picker) h1,
+:is(.settings-view,.r6-entry) h1 {font-size:18px!important;font-weight:600;letter-spacing:normal;line-height:1.33;margin:0}
+:is(.r6-entry,.r6-panel,.r4-profile,.r6-faq,.safe-dialog,.settings-view) :is(h2,h3) {
+  font-size:16px;font-weight:600;line-height:1.37;overflow-wrap:anywhere;
+}
+:is(.r6-entry,.settings-view,.safe-dialog,.r4-profile,.r6-faq,.action-card) summary {
+  cursor:pointer;box-sizing:border-box;padding-block:12px;min-height:44px;line-height:1.42;
+}
+:is(.r6-entry,.settings-view,.safe-dialog,.r4-profile,.r6-faq,.action-card) summary::marker {color:var(--r6-accent)}
+:is(.r6-entry,.safe-dialog,.r4-profile,.settings-view) :is(fieldset,label,form,dd) {min-width:0;max-width:100%;box-sizing:border-box}
+:is(.r6-entry,.safe-dialog,.r4-profile,.r6-panel,.settings-view) :is(input,select,textarea):not([type=checkbox],[type=radio],[type=range],[type=hidden],[type=color],[type=file]) {
+  min-width:0;max-width:100%;min-height:44px;box-sizing:border-box;border:1px solid var(--r6-line);
+  border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.35;
+}
+:is(.r6-entry,.safe-dialog,.r4-profile,.r6-panel,.settings-view) :is(input,textarea)[readonly] {color:var(--r6-muted);border-style:dashed}
+:is(.r6-entry,.safe-dialog,.r4-profile,.r6-panel,.settings-view) :is(input,select,textarea)[aria-invalid=true] {border-color:var(--r4-danger,#b42318)}
+:is(.r6-entry,.safe-dialog,.r4-profile,.r6-panel,.settings-view) :is(input,select,textarea,button,summary) {
+  scroll-margin-block:84px max(108px,var(--r6-inset-bottom));
+}
+:is(.r6-entry,.r6-panel,.r6-actions,.r6-faq,.safe-dialog,.settings-view,.action-card) button {
+  min-height:44px;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;
+}
+.atlas[data-mode] .r3-title .r3-question {min-width:44px;min-height:44px}
+.atlas[data-mode] .r6-picker.r3-grid .r3-tile {
+  padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:136px;
+}
+.atlas[data-mode] .r6-picker.r3-grid .r3-tile strong {margin:0;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.atlas[data-mode] .r6-picker.r3-grid .r3-tile small {display:block;color:var(--r6-muted);font-size:12px;font-weight:400}
+.atlas[data-mode] .r6-picker button:first-child {color:#c6aaff}
+.atlas[data-mode] .r6-picker button:last-child {color:#93e4f6}
+.atlas[data-mode] .r6-preferences .r3-cap {font-size:14px;font-weight:550;text-transform:none;letter-spacing:normal;margin:8px 0}
+.r6-preferences .r3-segment {margin-bottom:4px}
+.r5-options summary .r6-meta {display:block;margin-top:4px}
+.r6-quotas > div,.r6-operation {padding:10px 12px}
+.r6-quotas dt {font-weight:550}
+.r6-quotas dd,.r6-operation p {margin:4px 0}
+.r6-faq > details + details {border-top:1px solid var(--r6-line)}
+.status-badge[data-tone] {max-width:100%;white-space:normal;overflow-wrap:anywhere;font-weight:500;font-size:12px}
+.status-badge[data-tone] > span {min-width:0}
+.atlas[data-mode] .state-panel {font-size:14px}
+.atlas[data-mode] .state-panel[aria-busy=true] {border-color:var(--r6-line)}
+.atlas[data-mode] .r6-entry > .card {border-radius:14px;padding:12px}
+.safe-dialog-backdrop {isolation:isolate}
+.safe-dialog {overscroll-behavior:contain;scroll-padding-block:64px 12px}
+.safe-dialog .r6-dialog-heading {
+  position:sticky;top:-12px;z-index:2;align-items:center!important;
+  margin:-12px -12px 0;padding:8px 12px;background:var(--r6-surface);
+  border-bottom:1px solid var(--r6-line);border-radius:14px 14px 0 0;
+}
+.atlas[data-mode] .safe-dialog {background:var(--r6-surface)!important;border-color:var(--r6-line)!important}
+.atlas[data-mode] .safe-dialog .r6-preferences .r3-segment button {white-space:normal}
+.atlas[data-mode] .r6-feed {max-height:55dvh;overflow:auto;overscroll-behavior:contain;padding:0}
+.atlas[data-mode] .r6-feed .r6-row > button {
+  display:flex;align-items:center;gap:4px;width:auto;min-width:44px;flex:0 1 100px;min-height:44px;padding:6px;
+  color:var(--r6-accent);background:var(--r6-soft);border:none;border-radius:12px;
+  font-size:12px;line-height:1.4;
+}
+.atlas[data-mode] .r6-feed .r6-row > button::after {
+  content:"";display:block;flex:none;margin-inline-end:4px;width:6px;height:6px;border:solid currentColor;
+  border-width:2px 2px 0 0;transform:rotate(45deg);
+}
+.atlas[data-mode] .r6-feed .r6-row > dialog {max-width:92vw;background:var(--r6-surface)!important;color:#fff}
+.r6-feed .r6-row > dialog::backdrop {background:#070911b8}
+.atlas[data-mode] .r6-feed button.r6-row time {text-align:start}
+.atlas[data-mode] .r6-feed button.r6-row svg {color:var(--r6-accent)}
+:is(.r6-entry,.r6-panel,.safe-dialog,.r6-list,.r6-actions,.r4-profile,.settings-view) :is(button,summary,input,select,textarea,a):focus-visible,
+.r6-primary:focus-visible,.r6-row:focus-visible {outline:2px solid var(--r6-accent);outline-offset:-2px}
+:is(.r6-list,.r6-actions,.r6-entry,.safe-dialog,.settings-view,.r4-profile,.r6-panel) button:not(:disabled) {cursor:pointer}
+.atlas[data-mode] :is(.r6-primary,.r6-row):disabled {background:var(--r6-line);color:var(--r6-muted);cursor:not-allowed}
+.atlas[data-mode] .r6-list :is(button,a):is([aria-current=page],[aria-pressed=true]) {background:var(--r6-soft);color:var(--r6-accent)}
+@media (hover:hover) {
+  .atlas[data-mode] .r6-list > :is(button:enabled,a[href]):hover {background:var(--r6-soft)}
+}
+:is(.r6-list,.r6-panel,.r6-actions,.safe-dialog,.r4-profile) button:enabled:active {filter:brightness(.88)}
+@keyframes r6-appear {from {opacity:.72} to {opacity:1}}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-reduced-motion=true]) :is(.safe-dialog,.r6-entry,.r6-panel,.r6-faq,.r4-profile) details[open] > :is(p,div,section,form),
+  :root:not([data-reduced-motion=true]) .safe-dialog {animation:r6-appear var(--r6-duration) ease-out}
+  :root:not([data-reduced-motion=true]) :is(.r6-list,.r6-actions,.safe-dialog,.r4-profile,.r6-entry,.settings-view) :is(button,summary,input) {
+    transition:background-color var(--r6-duration),color var(--r6-duration),border-color var(--r6-duration),filter var(--r6-duration);
+  }
+}
+@media (max-height:480px) {
+  .safe-dialog .r6-dialog-heading {position:static}
+  .atlas[data-mode] .r6-feed {max-height:none}
+}
+
+.atlas[data-mode] .r6-feed button.r6-row {grid-template-columns:minmax(0,1fr) auto}
+.atlas[data-mode] .r6-feed > .r6-row:focus-visible {outline-offset:-3px}
+.atlas[data-mode] .r6-list > .r3-row .r3-icon {flex:none}
+.atlas[data-mode] .r6-actions > button {width:auto}
+.r6-list > [hidden],.r6-stack[hidden],.r6-panel[hidden],.r6-row[hidden],.r6-actions[hidden] {display:none}

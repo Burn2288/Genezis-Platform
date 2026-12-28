@@ -117,7 +117,7 @@ export function SafeDialog({
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: "12px",
+          padding: "var(--r6-inset-top, 12px) 12px var(--r6-inset-bottom, 12px)",
         boxSizing: "border-box",
         backgroundColor: "rgba(15, 23, 42, 0.55)",
       }}
@@ -139,7 +139,7 @@ export function SafeDialog({
         style={{
           width: "100%",
           maxWidth: "min(520px, calc(100vw - 24px))",
-          maxHeight: "calc(100dvh - 24px)",
+          maxHeight: "calc(100dvh - var(--r6-inset-top, 12px) - var(--r6-inset-bottom, 12px))",
           overflowY: "auto",
           overflowX: "hidden",
           minWidth: 0,
@@ -148,11 +148,11 @@ export function SafeDialog({
           color: "var(--ink-primary, #0F172A)",
           border: "1px solid var(--border-subtle, #E2E8F0)",
           borderRadius: "14px",
-          padding: "16px",
+          padding: "12px",
           boxShadow: "0 20px 45px rgba(15, 23, 42, 0.24)",
         }}
       >
-        <div
+        <div className="r6-dialog-heading"
           style={{
             display: "flex",
             alignItems: "flex-start",
@@ -166,7 +166,8 @@ export function SafeDialog({
             style={{
               flex: "1 1 0%",
               margin: 0,
-              fontSize: "1.125rem",
+              fontSize: "1rem",
+              fontWeight: 600,
               lineHeight: 1.35,
               minWidth: 0,
               overflowWrap: "anywhere",

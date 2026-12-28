@@ -54,17 +54,23 @@ export function PlatformNotifications({ ru, tickets, failures, related }: {
   if (!tickets && !failures) return null;
   const label = (s: Source) => s === "ticket_history"
     ? (ru ? "Новое обращение" : "New ticket") : (ru ? "Ошибка операции" : "Operation failure");
-  return <section data-testid="platform-notifications" style={{ overflowWrap: "anywhere" }}>
-    <h3>{ru ? "Лента уведомлений" : "Notification feed"}</h3>
-    <small>{ru ? "До 10 событий из последних записей истории по времени создания."
-      : "Up to 10 events from recent history, ordered by creation time."}</small>
+  return <section className="r6-stack" data-testid="platform-notifications" aria-label={ru ? "События платформы" : "Platform events"}>
     {!feed && <p role="status">{ru ? "Загрузка…" : "Loading…"}</p>}
     {feed?.errors.map(s => <p role="alert" key={s}>{label(s)} · {ru ? "Не удалось загрузить" : "Could not load"}</p>)}
     {feed && !feed.errors.length && !feed.rows.length && <p>{ru ? "Нет уведомлений" : "No notifications"}</p>}
-    {feed?.rows.map(row => <article key={JSON.stringify([row.source, row.project, row.id])}>
-      <strong>{label(row.source)}</strong> · {row.project} · {row.id}<br />
-      {new Date(row.at * 1000).toLocaleString(ru ? "ru-RU" : "en-US")}
-      {related?.(row.source, row.project, row.id)}
-    </article>)}
+    {!!feed?.rows.length && <div className="r6-list r6-feed">
+      {feed.rows.map(row => <article className="r6-row" key={JSON.stringify([row.source, row.project, row.id])}>
+        <div className="r6-copy">
+          <strong>{label(row.source)}</strong>
+          <small className="r6-meta">{ru ? "Проект · " : "Project · "}<bdi>{row.project}</bdi></small>
+          <small className="r6-meta"><bdi>{row.id}</bdi></small>
+          <time dateTime={new Date(row.at * 1000).toISOString()} className="r6-meta">
+            {new Date(row.at * 1000).toLocaleString(ru ? "ru-RU" : "en-GB", { dateStyle: "short", timeStyle: "short" })}
+          </time>
+        </div>
+        {related?.(row.source, row.project, row.id)}
+      </article>)}
+    </div>}
+    {!!feed?.rows.length && <small className="r6-meta">{ru ? "До 10 последних событий из доступной истории." : "Up to 10 recent events from available history."}</small>}
   </section>;
 }

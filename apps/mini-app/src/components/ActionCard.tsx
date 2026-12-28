@@ -43,10 +43,13 @@ export function ActionCard({
           {badgeLabel && <StatusBadge tone={badgeTone} label={badgeLabel} />}
         </div>
         {description && <p className="action-card__desc">{description}</p>}
-        <div className="action-card__meta">
+        <details className="r6-meta">
+          <summary>{t.dialog.detailsTitle}</summary>
+          <div className="action-card__meta">
           <code className="mono-id">{commandId}</code>
           {resourceId && <code className="mono-id">{resourceId}</code>}
-        </div>
+          </div>
+        </details>
         {disabledReason && (
           <p className="text-muted text-xs" style={{ margin: "4px 0 0" }}>
             {disabledReason}

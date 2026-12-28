@@ -52,10 +52,13 @@ export function ProfileLevels({ children, menu, footer, project, resume }: {
   return <ProfileLevel.Provider value={{page,open,title}}>
     <div hidden={page !== "menu"} className="r4-section">
       {menu}
-      {project && <>
-        <R3Row icon="user" title={title("data")} detail={project} onClick={() => open("data")} />
-        <R3Row icon="graph" title={title("plan")} detail={project} onClick={() => open("plan")} />
-      </>}
+      {project && <div className="r6-stack">
+        <span className="r6-meta">{ru ? "Проект · " : "Project · "}<bdi>{project}</bdi></span>
+        <div className="r6-list">
+          <R3Row icon="user" title={title("data")} onClick={() => open("data")} />
+          <R3Row icon="graph" title={title("plan")} onClick={() => open("plan")} />
+        </div>
+      </div>}
       {footer}
     </div>
     {opened && project && <section hidden={page === "menu"} data-r4-level={page} className="r4-section r4-profile">
@@ -64,7 +67,7 @@ export function ProfileLevels({ children, menu, footer, project, resume }: {
         set(parent);
       }}>← {title(parent)}</button>
       <h1 tabIndex={-1} ref={heading}>{title(page)}</h1>
-      <strong className="r4-hint"><bdi>{project}</bdi></strong>
+      <span className="r6-meta">{ru ? "Проект · " : "Project · "}<bdi>{project}</bdi></span>
       {children}
     </section>}
   </ProfileLevel.Provider>;

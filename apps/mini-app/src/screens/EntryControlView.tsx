@@ -541,7 +541,7 @@ function LegacyEntryControl({ onBack }: EntryControlViewProps) {
 
   return (
     <section
-      className="stack-md entry-control-workspace"
+      className="stack-md entry-control-workspace r6-entry"
       data-testid="entry-control-view"
       aria-labelledby="entry-control-heading"
     >
@@ -2093,17 +2093,18 @@ function ManagedEntry({
       {!!p.operations?.length && (
         <section className="at-box">
           <h2>{copy.operations.listHeading}</h2>
+          <div className="r6-list">
           {p.operations.map((op) => (
-            <div key={op.operation_id}>
+            <div className="r6-operation" key={op.operation_id}>
               <p>
                 {copy.opStates[op.state]} · {formatUtcDateTime(op.observed_at)}
               </p>
-              <p>
+              <p className="r6-meta">
                 {copy.operations.axisObservationTitle} ·{" "}
                 {presence[op.telegram_observation]}
               </p>
               {ops && usableId(op.operation_id) && versioned(op.version) && (
-                <>
+                <div className="r6-actions">
                   {(op.state === "UNKNOWN" || op.state === "RUNNING") &&
                     action(copy.operations.reconcileBtn, () =>
                       reconcileOperation({
@@ -2122,10 +2123,11 @@ function ManagedEntry({
                         expectedVersion: op.version,
                       }),
                     )}
-                </>
+                </div>
               )}
             </div>
           ))}
+          </div>
         </section>
       )}
     </>

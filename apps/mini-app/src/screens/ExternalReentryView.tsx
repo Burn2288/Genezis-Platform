@@ -184,7 +184,7 @@ export function ExternalReentryView({ onBack, onVerified }: ExternalReentryViewP
         : { tone: "status-badge--neutral", icon: "•", text: t.reentry.idleNotice };
 
   return (
-    <section className="stack-md" aria-labelledby="reentry-heading">
+    <section className="stack-md r6-entry" aria-labelledby="reentry-heading">
       <div className="card stack-sm">
         <div
           style={{
@@ -264,14 +264,14 @@ export function ExternalReentryView({ onBack, onVerified }: ExternalReentryViewP
 
       <div className="card stack-sm">
         {pending && stage === "PENDING" && (
-          <p className="text-muted" style={{ margin: 0, fontSize: "0.875rem", overflowWrap: "anywhere" }}>
-            {pending.handoffId}
-            {pending.expiresAt ? ` · ${formatUtcDateTime(pending.expiresAt)}` : ""}
-          </p>
+          <>
+            {pending.expiresAt && <time className="r6-meta">{formatUtcDateTime(pending.expiresAt)}</time>}
+            <details><summary>{t.dialog.detailsTitle}</summary><bdi>{pending.handoffId}</bdi></details>
+          </>
         )}
 
         {completedReceipt && stage === "COMPLETED" && (
-          <div className="stack-xs" style={{ fontSize: "0.875rem" }}>
+          <details><summary>{t.dialog.detailsTitle}</summary>
             <p style={{ margin: 0, overflowWrap: "anywhere" }}>
               <strong>{completedReceipt.handoff_state}</strong> · {completedReceipt.factor_receipt_id}
             </p>
@@ -280,7 +280,7 @@ export function ExternalReentryView({ onBack, onVerified }: ExternalReentryViewP
                 {subjectId} · v{capabilityVersion}
               </p>
             )}
-          </div>
+          </details>
         )}
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>

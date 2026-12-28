@@ -37,7 +37,7 @@ export function UnavailableView({ feature, onBack, onGoHome }: UnavailableViewPr
 
   return (
     <section
-      className="stack-md"
+      className="stack-md r6-entry"
       data-testid="unavailable-view"
       aria-labelledby="unavailable-heading"
     >
@@ -96,7 +96,7 @@ export function UnknownRouteView({ rawPath, onBack, onGoHome }: UnknownRouteView
 
   return (
     <section
-      className="stack-md"
+      className="stack-md r6-entry"
       data-testid="unknown-route-view"
       aria-labelledby="unknown-route-heading"
     >
@@ -113,9 +113,7 @@ export function UnknownRouteView({ rawPath, onBack, onGoHome }: UnknownRouteView
         <p className="text-muted text-sm" style={{ margin: 0 }}>
           {t.app.unknownRouteBody}
         </p>
-        <p className="mono-id" style={{ margin: 0 }}>
-          {rawPath}
-        </p>
+        <details><summary>{t.dialog.detailsTitle}</summary><bdi className="mono-id">{rawPath}</bdi></details>
         <div className="row-wrap" style={{ marginTop: "8px" }}>
           <button
             type="button"

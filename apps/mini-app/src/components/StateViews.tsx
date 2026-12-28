@@ -31,7 +31,7 @@ export function LoadingState({
       style={{
         minWidth: 0,
         boxSizing: "border-box",
-        padding: compact ? "12px" : "16px",
+        padding: compact ? "8px 12px" : "12px",
         border: "1px solid var(--border-subtle, #E2E8F0)",
         borderRadius: "12px",
         backgroundColor: "var(--surface-elevated, #FFFFFF)",
@@ -54,7 +54,7 @@ export function LoadingState({
             justifyContent: "center",
             minWidth: "28px",
             minHeight: "28px",
-            fontWeight: 700,
+            fontWeight: 600,
             flexShrink: 0,
           }}
         >
@@ -123,14 +123,14 @@ export function EmptyState({
             justifyContent: "center",
             minWidth: "28px",
             minHeight: "28px",
-            fontWeight: 700,
+            fontWeight: 600,
             flexShrink: 0,
           }}
         >
           ○
         </span>
         <div style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-          {title && <p style={{ margin: "0 0 4px", fontWeight: 700 }}>{title}</p>}
+          {title && <p style={{ margin: "0 0 4px", fontWeight: 600 }}>{title}</p>}
           <p className="text-muted" style={{ margin: 0 }}>
             {body}
           </p>
@@ -168,7 +168,7 @@ export function ReadyStateBadge({ label, testId = "state-ready" }: ReadyStateBad
       role="status"
       aria-live="polite"
     >
-      <span aria-hidden="true" style={{ marginRight: "6px", fontWeight: 700 }}>
+      <span aria-hidden="true" style={{ marginRight: "6px", fontWeight: 600 }}>
         ✓
       </span>
       {label ?? t.states.ui.ready}
@@ -229,14 +229,14 @@ export function ErrorState({
             justifyContent: "center",
             minWidth: "28px",
             minHeight: "28px",
-            fontWeight: 700,
+            fontWeight: 600,
             flexShrink: 0,
           }}
         >
           ×
         </span>
         <div style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-          <p style={{ margin: 0, fontWeight: 700, color: "var(--danger, #B91C1C)" }}>
+          <p style={{ margin: 0, fontWeight: 600, color: "var(--danger, #B91C1C)" }}>
             {t.states.ui.error}
           </p>
           <p style={{ margin: "4px 0 0", fontWeight: 500 }}>{resolvedMessage}</p>
@@ -249,6 +249,7 @@ export function ErrorState({
       </div>
 
       {correlationId && (
+        <details><summary>{t.dialog.detailsTitle}</summary>
         <p
           className="text-muted"
           data-testid="error-correlation-id"
@@ -260,7 +261,7 @@ export function ErrorState({
           }}
         >
           {t.states.ui.correlationId}: {correlationId}
-        </p>
+        </p></details>
       )}
 
       {onRetry && retryable && (
@@ -334,14 +335,14 @@ export function OfflineLimitedBanner({
             justifyContent: "center",
             minWidth: "28px",
             minHeight: "28px",
-            fontWeight: 700,
+            fontWeight: 600,
             flexShrink: 0,
           }}
         >
           !
         </span>
         <div style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-          <p style={{ margin: 0, fontWeight: 700, color: "var(--warning, #B45309)" }}>
+          <p style={{ margin: 0, fontWeight: 600, color: "var(--warning, #B45309)" }}>
             {t.states.ui.offlineLimited}
           </p>
           <p className="text-muted" style={{ margin: "4px 0 0", fontSize: "0.875rem" }}>
@@ -431,7 +432,7 @@ export function UnknownOutcomeBanner({
             justifyContent: "center",
             minWidth: "28px",
             minHeight: "28px",
-            fontWeight: 700,
+            fontWeight: 600,
             flexShrink: 0,
           }}
         >
@@ -439,7 +440,7 @@ export function UnknownOutcomeBanner({
         </span>
         <div style={{ minWidth: 0, overflowWrap: "anywhere" }}>
           {operationLabel && (
-            <p style={{ margin: "0 0 4px", fontWeight: 700 }}>{operationLabel}</p>
+            <p style={{ margin: "0 0 4px", fontWeight: 600 }}>{operationLabel}</p>
           )}
           <p style={{ margin: 0, fontWeight: 600, color: "var(--warning, #B45309)" }}>
             {t.states.ui.unknown}

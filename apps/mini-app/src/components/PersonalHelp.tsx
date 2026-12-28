@@ -147,14 +147,16 @@ export function PersonalHelp({
               ? "To send a request or view your history, open a project where you have access to support."
               : "Чтобы написать в поддержку или посмотреть историю, откройте проект с доступной поддержкой."}
         </p>
+        <div className="r6-actions">
         {retry && (
           <button onClick={retry}>
             {en ? "Try again" : "Повторить попытку"}
           </button>
         )}
-        <button type="button" onClick={openProjects}>
+        <button type="button" className="r6-primary" onClick={openProjects}>
           {en ? "Go to projects" : "К проектам"}
         </button>
+        </div>
       </section>
       <ProjectFAQ contacts={contacts} zone={supportZone(userTimezone, defaultTimezone)} />
     </>
@@ -166,7 +168,7 @@ export function ProjectFAQ({ contacts, zone }: { contacts?: unknown; zone: Suppo
   return (
     <>
       <SupportContacts contacts={contacts} />
-      <section className="at-box">
+      <section className="at-box r6-faq">
         <h2>
           {locale === "en" ? "Frequently asked questions" : "Частые вопросы"}
         </h2>

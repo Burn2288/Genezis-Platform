@@ -17,7 +17,7 @@ export function WorkspaceChoice({ locale, subjectId, platform, onChoose }: Props
       !context.spaces.some(s => s.kind === "platform")) return null;
 
   return (
-    <button type="button" className="at-link" data-testid="workspace-choice"
+    <button type="button" className="at-link r6-row" data-testid="workspace-choice"
       onClick={() => {
         reload();
         onChoose();

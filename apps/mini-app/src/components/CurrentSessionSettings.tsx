@@ -57,8 +57,10 @@ export function CurrentSessionSettings({ ru, saving }: { ru: boolean; saving: bo
 
   return (
     <section className="card stack-sm" data-testid="current-session">
-      <h2>{ru ? "Текущий сеанс" : "Current session"}</h2>
-      <strong role="status">{status}</strong>
+      <div className="r6-progress">
+        <h2>{ru ? "Текущий сеанс" : "Current session"}</h2>
+        <span role="status" className="r6-meta">{status}</span>
+      </div>
       {known && !expired && (
         <p className="text-sm">
           {ru ? "Срок действия до " : "Expires "}
@@ -70,8 +72,8 @@ export function CurrentSessionSettings({ ru, saving }: { ru: boolean; saving: bo
           {ru ? " по местному времени" : " local time"}
         </p>
       )}
-      {!expired && <small>{ru ? "Срок устанавливает сервер. Изменить его здесь нельзя." :
-        "The server sets the session duration. It cannot be changed here."}</small>}
+      {!expired && <small className="r6-meta">{ru ? "Срок задаёт сервер. После истечения войдите снова." :
+        "The server sets the expiry. Sign in again when the session expires."}</small>}
       <button type="button" className="r4-danger" disabled={disabled}
         data-testid="session-end" onClick={() => setConfirming(true)}>
         {ru ? "Завершить сеанс" : "End session"}

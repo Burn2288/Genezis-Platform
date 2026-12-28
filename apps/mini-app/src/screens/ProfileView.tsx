@@ -392,14 +392,16 @@ function PersonalProfileView({ locale, activeTenantId: tenant, subjectId, privac
           )}
           {!data && !failure && <p role="status">{text("loading")}</p>}
           {data && !canPlan && !canView && !canProfile && !canHandle && !canExport && <p role="status">{text("denied")}</p>}
-          {section === "data" && data && <div className="r4-section">
+          {section === "data" && data && <div className="r6-stack">
+            <div className="r6-list">
             {canProfile && (!data.operation || completed === data.operation) && row("edit", "user")}
             {canProfile && profile && row("visibility", "shield")}
             {canView && row("public", "team")}
-            {canHandle && row("handle", "log")}
-            {canExport && row("export", "box")}
+            {canHandle && row("handle", "handle")}
+            {canExport && row("export", "download")}
             {(canProfile || canReview) && row("security", "shield")}
-            {canHandle && row("review", "set")}
+            {canHandle && row("review", "log")}
+            </div>
             {canProfile && (profile || data.operation) &&
               <button type="button" className="r4-danger" disabled={busy} onClick={() => open("remove")}>
                 {data.operation ? (locale === "ru" ? "Состояние удаления" : "Deletion status") : title("remove")}

@@ -146,6 +146,7 @@ function Panel({ ru, subject, project_id }: { ru: boolean; subject: string; proj
 
   return <details className="card stack-sm r4-factors">
     <summary>{t("Факторы подтверждения", "Verification factors")}</summary>
+    <p className="r6-meta">{t("Проект · ", "Project · ")}<bdi>{home.activeProject?.name || project_id}</bdi></p>
     <p className="r4-hint">{t("Нужны привязанное устройство и действующий фактор. Используйте только тестовые секреты.",
       "A linked device and an active factor are required. Use test credentials only.")}</p>
     {!review && !enrollment && <button type="button" className="r4-secondary" disabled={busy} onClick={refresh}>
@@ -166,7 +167,9 @@ function Panel({ ru, subject, project_id }: { ru: boolean; subject: string; proj
         </> : review ? <>
           <legend>{t("Подтверждение устройством", "Device confirmation")}</legend>
           <strong>{"factor_id" in review.request.input
-            ? t("Отозвать фактор ", "Revoke factor ") + review.request.input.factor_id + " · " + review.request.input.reason
+            ? t("Отозвать фактор ", "Revoke factor ") + review.request.input.factor_id + " · " +
+              ({ REPLACED: t("Заменён", "Replaced"), LOST: t("Утрачен", "Lost"),
+                 COMPROMISED: t("Скомпрометирован", "Compromised") } as Record<string,string>)[review.request.input.reason]
             : t("Подключить дополнительный фактор", "Add another factor")}</strong>
           <label>{t("Секрет действующего фактора ", "Active credential for ") + review.request.confirming_factor}
             <input type="password" name="credential" autoComplete="off" required maxLength={256} /></label>
@@ -185,7 +188,10 @@ function Panel({ ru, subject, project_id }: { ru: boolean; subject: string; proj
           <label>{t("Подтверждающий фактор (при отзыве выберите другой)", "Confirming factor (choose a different one for revocation)")}
             <select name="confirming" key={selected}>{rows.filter(f => f.factor_id !== selected).map(f => <option key={f.factor_id}>{f.factor_id}</option>)}</select></label>
         </>}
-        <button className={review && "factor_id" in review.request.input ? "r4-danger" : "r4-primary"} type="submit">{enrollment ? t("Подключить", "Enroll") : review ? t("Подтвердить", "Confirm") : t("Продолжить", "Continue")}</button>
+        <button className={review && "factor_id" in review.request.input ? "r4-danger" : "r4-primary"} type="submit">
+          {enrollment ? t("Подключить", "Enroll") : review && "factor_id" in review.request.input
+            ? t("Подтвердить отзыв", "Confirm revocation") : review ? t("Подтвердить", "Confirm") : t("Продолжить", "Continue")}
+        </button>
         {(review || enrollment) && <button type="button" className="r4-secondary" onClick={reset}>{t("Отмена", "Cancel")}</button>}
       </fieldset>
     </form>}

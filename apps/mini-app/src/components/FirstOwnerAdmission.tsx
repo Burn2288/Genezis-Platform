@@ -63,8 +63,11 @@ function AdmissionForm({ ru, busy, context, begin }: Props & {
     </label>
     <label>{t("ID допуска от проверяющего", "Admission ID from reviewer")}
       <input required autoComplete="off" spellCheck={false} maxLength={128} value={value}
+        aria-invalid={!!value && !valid} aria-describedby={value && !valid ? "r6-admission-error" : undefined}
         disabled={locked} onChange={event => { setValue(event.target.value); setStatus("idle"); }} />
     </label>
+    {!!value && !valid && <small id="r6-admission-error" role="alert">{t(
+      "Введите ID без пробелов между символами.", "Enter the ID without spaces between characters.")}</small>}
     {status === "failed" && <p role="alert">{t("Начало регистрации не подтверждено. Проверьте ID и состояние сессии.",
       "Enrollment was not confirmed. Check the ID and session status.")}</p>}
     {status === "unknown" && <p role="alert">{t("Результат неизвестен. Проверьте состояние на сервере перед повтором.",

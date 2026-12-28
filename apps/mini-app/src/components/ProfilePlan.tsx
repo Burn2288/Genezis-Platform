@@ -78,7 +78,7 @@ function PlanUsage({ plan, ru, usageRef }: Omit<Props, "project">) {
     <>
       <strong data-testid="profile-plan-tier">{title}</strong>
       <div role="status" aria-atomic="true" data-testid="profile-plan-status">
-        <span className="muted">{ru ? "Версия тарифа" : "Plan version"} · {plan.version}</span>
+        <small className="r6-meta">{ru ? "Версия тарифа" : "Plan version"} · {plan.version}</small>
         {exceeded.length > 0 && (
           <div>{ru ? "Сверх лимита" : "Over limit"} · {exceeded.map(q => q.label).join(", ")}</div>
         )}
@@ -93,7 +93,7 @@ function PlanUsage({ plan, ru, usageRef }: Omit<Props, "project">) {
         <summary style={{ cursor: "pointer", paddingBlock: 12 }}>
           {ru ? "Использование и лимиты" : "Usage and limits"}
         </summary>
-        <dl className="stack-sm" style={{ margin: 0 }} data-testid="profile-plan-limits">
+        <dl className="r6-list r6-quotas" data-testid="profile-plan-limits">
           {quotas.map(({ label, used, max }) => (
             <div key={label}>
               <dt>{label}</dt>

@@ -38,14 +38,16 @@ export function SpacePicker({ ru, user, admin }: {
         <strong>GENEZIS<small>PLATFORM</small></strong>
         <h1>{ru ? "Выберите пространство" : "Choose a workspace"}</h1>
       </div>
-      <div className="r3-grid">
+      <div className="r3-grid r6-picker">
         <button type="button" className="r3-tile" onClick={user}>
-          <R3Icon name="user" size={44} />
-          <strong>{ru ? "Зайти как" : "Enter as"}<br />{ru ? "пользователь" : "user"}</strong>
+          <R3Icon name="user" size={24} />
+          <strong>{ru ? "Пользователь" : "User"}</strong>
+          <small>{ru ? "Проекты и сообщества" : "Projects and communities"}</small>
         </button>
         <button type="button" className="r3-tile" onClick={admin}>
-          <R3Icon name="shield" size={44} />
-          <strong>{ru ? "Админ" : "Admin"}<br />{ru ? "панель" : "panel"}</strong>
+          <R3Icon name="shield" size={24} />
+          <strong>{ru ? "Админ-панель" : "Admin panel"}</strong>
+          <small>{ru ? "Управление платформой" : "Platform management"}</small>
         </button>
       </div>
     </main>
@@ -66,21 +68,23 @@ export function PersonalOptions({ ru, prefs, admin, switchSpace }: {
       <R3Icon name="set" size={15} />{title}
     </button>
     <SafeDialog open={open} title={title} onClose={() => show(false)}>
+      <div className="r6-preferences">
       <Appearance ru={ru} prefs={prefs} />
       {switchSpace && <>
-        <div className="r3-cap">{ru ? "Запускать по умолчанию" : "Start in"}</div>
-        <div className="r3-segment">
+        <div className="r3-cap">{ru ? "При следующем запуске" : "On next launch"}</div>
+        <div className="r3-segment" role="group" aria-label={ru ? "Стартовое пространство" : "Starting workspace"}>
           {modes.map((mode, i) => <button key={mode} type="button"
             aria-pressed={view.start === mode}
             onClick={() => update({ ...view, start: mode })}>{labels[i]}</button>)}
         </div>
-        <small>{ru ? "При следующем запуске на этом устройстве" : "Next time on this device"}</small>
+        <small className="r6-meta">{ru ? "Выбор действует на этом устройстве" : "Applies to this device"}</small>
       </>}
       {temporary && <p role="status">{ru ? "Настройки действуют до закрытия приложения." : "Changes last until you close the app."}</p>}
       {switchSpace && <button type="button" className="r5-switch" onClick={() => { show(false); switchSpace(); }}>
         {admin ? (ru ? "В режим пользователя" : "Switch to user mode")
           : (ru ? "В админ-панель" : "Open admin panel")}
       </button>}
+      </div>
       {open && <SettingsView embedded />}
     </SafeDialog>
   </>;
@@ -163,23 +167,24 @@ export function NoticeBell({ subject, admin, ru, onProject, related }: {
           <button className="r3-primary" type="button" onClick={() => {
             set(undefined); retry(n => n + 1);
           }}>{ru ? "Повторить" : "Retry"}</button>
-        </> : "events" in feed ? feed.events.length ? <div className="r5-journal"
+        </> : "events" in feed ? feed.events.length ? <div className="r5-journal r6-list r6-feed"
           ref={node => {
             if (node && journal?.subject === subject) {
               node.scrollTop = journal.top;
               journal = undefined;
             }
           }}>
-          {feed.events.map((e, i) => <button type="button" key={i} onClick={event => {
+          {feed.events.map((e, i) => <button type="button" className="r6-row" key={i} onClick={event => {
             journal = { subject, origin: location.href, top: event.currentTarget.parentElement?.scrollTop ?? 0 };
             show(false);
             onProject(feed.workspace, e.project);
           }}>
-            <span><strong>{eventLabels[e.kind][ru ? 0 : 1]}</strong>
-              <small>{ru ? "Проект · " : "Project · "}<bdi>{e.name}</bdi></small></span>
-            <time>{new Date(e.at * 1000).toLocaleString(ru ? "ru-RU" : "en-GB",
-              {day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit"})}</time>
-            <span aria-hidden="true">›</span>
+            <span className="r6-copy"><strong>{eventLabels[e.kind][ru ? 0 : 1]}</strong>
+              <small className="r6-meta">{ru ? "Проект · " : "Project · "}<bdi>{e.name}</bdi></small>
+              <time className="r6-meta">{new Date(e.at * 1000).toLocaleString(ru ? "ru-RU" : "en-GB",
+                {dateStyle:"short", timeStyle:"short"})}</time>
+            </span>
+            <R3Icon name="go" size={16} />
           </button>)}
         </div> : <p>{ru ? "Нет недавних событий проектов" : "No recent project events"}</p>
         : feed.tickets || feed.failures ? <PlatformNotifications ru={ru} related={related} {...feed} />
@@ -193,7 +198,7 @@ export function Appearance({ru, prefs}: {ru:boolean; prefs:ReturnType<typeof use
   const {view,update} = prefs;
   return <>
       <div className="r3-cap">{ru ? "Вид интерфейса" : "Appearance"}</div>
-      <div className="r3-segment">
+      <div className="r3-segment" role="group" aria-label={ru ? "Вид интерфейса" : "Appearance"}>
         {["Lite", "Pro"].map((mode, i) => <button type="button" key={mode}
           aria-pressed={view.lite === (i === 0)}
           onClick={() => update({ ...view, lite: i === 0 })}>{mode}</button>)}

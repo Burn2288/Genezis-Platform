@@ -322,7 +322,7 @@ export function SettingsView({ onBack, embedded = false }: SettingsViewProps) {
             <button
               type="submit"
               data-testid="preferences-save-btn"
-              className="btn btn-primary touch-target"
+              className="btn btn-primary touch-target r6-primary"
               style={{ minHeight: "44px", minWidth: "160px", flex: "1 1 160px" }}
               disabled={isBusy || !hasChanges || status === "unknown"}
             >
@@ -359,7 +359,11 @@ export function SettingsView({ onBack, embedded = false }: SettingsViewProps) {
         <ProfilePrivacySettings locale={locale} />
       </section>;
   if (embedded) return <div className="r5-options">
-    <details><summary>{locale === "ru" ? "Язык и анимация" : "Language and motion"}</summary>
+    <details><summary>{locale === "ru" ? "Язык и анимация" : "Language and motion"}
+      <span className="r6-meta">{locale.toUpperCase()} · {reducedMotion || osReducedMotion
+        ? (locale === "ru" ? "Меньше движения" : "Reduced motion")
+        : (locale === "ru" ? "Обычная анимация" : "Standard motion")}</span>
+    </summary>
       <div className="stack-sm">{preferences}</div>
     </details>
     {account && <details><summary>{locale === "ru" ? "Безопасность и сеансы" : "Security and sessions"}</summary>

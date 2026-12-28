@@ -556,7 +556,7 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
   return (
     <section hidden={!(["edit","visibility","remove"].includes(section))} className="r4-form" data-testid="profile-privacy-panel">
 
-      <p className="text-sm" data-testid="profile-visibility">
+      <p className="r6-meta" data-testid="profile-visibility">
         {!profile
           ? ru
             ? "Профиль необязателен. После создания данные видны только вам."
@@ -585,7 +585,7 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
       )}
       {props.privacyOnly && !profile && (
         <p>{ru ? "Создайте профиль в разделе «Мои данные → Данные профиля»."
-          : "Create a profile in Profile details and handle."}</p>
+          : "Create a profile in My data → Profile details."}</p>
       )}
       {section === "edit" && (
         <>
@@ -621,7 +621,7 @@ export function PersonalPrivacyPanel(props: PersonalPrivacyProps) {
           )}
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary r6-primary"
             data-testid={profile ? "profile-save-btn" : "profile-create-btn"}
             disabled={busy || !changed}
             onClick={() => {

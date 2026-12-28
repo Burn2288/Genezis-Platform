@@ -167,7 +167,7 @@ export function EntryGate({
 
   return (
     <section
-      className="stack-md"
+      className="stack-md r6-entry"
       data-testid="entry-card"
       aria-labelledby="entry-heading"
     >
@@ -313,7 +313,15 @@ export function EntryGate({
           )}
           {providerBootstrap && (
             <>
-              <p role="status" data-testid="provider-bootstrap-state" style={{ margin: 0 }}>{providerBootstrap.state}</p>
+              <p role="status" data-testid="provider-bootstrap-state">{({
+                ISSUED: ["Ожидается вход", "Awaiting sign-in"],
+                VERIFIED: ["Вход подтверждён", "Sign-in verified"],
+                BOUND: ["Подтверждение привязано", "Verification linked"],
+                CONSUMED: ["Подтверждение использовано", "Verification used"],
+                EXPIRED: ["Срок подтверждения истёк", "Verification expired"],
+                REVOKED: ["Подтверждение отозвано", "Verification revoked"],
+                UNKNOWN: ["Статус уточняется", "Status unknown"],
+              })[providerBootstrap.state][locale === "ru" ? 0 : 1]}</p>
               {providerBootstrap.state === "ISSUED" && (
                 <>
                   {providerClientState !== "READY" && (
@@ -414,12 +422,13 @@ export function EntryGate({
           )}
           {nativeProjectSetup && (
             <>
+              <details><summary>{locale === "ru" ? "Идентификаторы для проверки" : "IDs for verification"}</summary>
               <dl className="stack-xs" style={{ margin: 0, overflowWrap: "anywhere" }}>
                 <dt>{locale === "ru" ? "Проект" : "Project"}</dt>
                 <dd data-testid="native-project-id">{nativeProjectSetup.projectId}</dd>
                 <dt>{locale === "ru" ? "Сообщество" : "Community"}</dt>
                 <dd data-testid="native-community-id">{nativeProjectSetup.communityId}</dd>
-              </dl>
+              </dl></details>
               {nativeProjectSetup.resourceId ? (
                 <p role="status" data-testid="native-primary-resource-registered" style={{ overflowWrap: "anywhere" }}>
                   {locale === "ru" ? "Основной ресурс зарегистрирован: " : "Primary resource registered: "}
@@ -432,7 +441,15 @@ export function EntryGate({
               </p>}
               {!nativeTenantAdmitted && firstOwner && (
                 <section className="stack-sm" data-testid="first-owner-enrollment">
-                  <p role="status">{firstOwner.phase}</p>
+                  <p role="status">{({
+                    CREATED: ["Допуск первого владельца", "First owner admission"],
+                    ENROLLING: ["Регистрация фактора", "Factor enrollment"],
+                    FACTOR_READY: ["Фактор зарегистрирован", "Factor enrolled"],
+                    CONFIRMED: ["Подтвердите владение фактором", "Prove factor possession"],
+                    PROVED: ["Нужно независимое подтверждение", "Independent approval required"],
+                    ACTIVE: ["Владелец активирован", "Owner activated"],
+                    UNKNOWN: ["Статус неизвестен", "Status unknown"],
+                  })[firstOwner.phase][locale === "ru" ? 0 : 1]}</p>
                   {firstOwner.phase !== "CREATED" && bootstrapContextRef && <p style={{ overflowWrap: "anywhere" }}>{locale === "ru" ? "Контекст для независимого проверяющего: " : "Context for independent reviewer: "}{bootstrapContextRef}</p>}
                   {firstOwner.enrollmentId && <p style={{ overflowWrap: "anywhere" }}>Enrollment ID: {firstOwner.enrollmentId}</p>}
                   {firstOwner.approvalId && <p style={{ overflowWrap: "anywhere" }}>Approval ID: {firstOwner.approvalId}</p>}
@@ -577,13 +594,13 @@ export function EntryGate({
             <>
               <p style={{ margin: 0 }}>
                 {locale === "ru"
-                  ? "Передайте только этот approval ID независимому reviewer в его отдельном браузере:"
+                        ? "Передайте только ID подтверждения независимому проверяющему в отдельном браузере."
                   : "Give only this approval ID to the independent reviewer in their separate browser:"}
               </p>
               <code data-testid="native-register-approval-id" style={{ overflowWrap: "anywhere" }}>{nativeRegistration.approvalId}</code>
               <button type="button" className="btn btn-primary touch-target" data-testid="native-register-consume"
                 disabled={isBusy} onClick={() => void consumeNativeRegistration()}>
-                {locale === "ru" ? "Выполнить после одобрения reviewer" : "Execute after reviewer approval"}
+                    {locale === "ru" ? "Выполнить после одобрения проверяющего" : "Execute after reviewer approval"}
               </button>
             </>
           )}
@@ -610,7 +627,7 @@ export function EntryGate({
           </h2>
           <p style={{ margin: 0 }}>
             {locale === "ru"
-              ? "Используйте собственную сессию reviewer. Здесь передаются только approval ID и ваш credential."
+                  ? "Используйте свой сеанс проверяющего. Здесь передаются только ID подтверждения и секрет вашего фактора."
               : "Use the reviewer's own signed-in session. Only the approval ID and your credential are sent here."}
           </p>
           <form className="stack-sm" autoComplete="off" onSubmit={(event) => {
@@ -623,7 +640,7 @@ export function EntryGate({
             <label htmlFor="native-review-id">Approval ID</label>
             <input id="native-review-id" data-testid="native-review-id" value={reviewApprovalId}
               maxLength={128} required disabled={isBusy} onChange={(event) => setReviewApprovalId(event.target.value)} />
-            <label htmlFor="native-review-credential">{locale === "ru" ? "Credential фактора reviewer" : "Reviewer factor credential"}</label>
+            <label htmlFor="native-review-credential">{locale === "ru" ? "Секрет фактора проверяющего" : "Reviewer factor credential"}</label>
             <input id="native-review-credential" data-testid="native-review-credential" type="password"
               autoComplete="off" spellCheck={false} value={reviewCredential} required disabled={isBusy}
               onChange={(event) => setReviewCredential(event.target.value)} />
