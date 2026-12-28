@@ -69,13 +69,16 @@ export function ApplicantEntry({ locale }: Props) {
   );
 
   return (
-    <details data-s4r6="" className="at-profile-details" open={opened} onToggle={e => setOpened(e.currentTarget.open)}>
+    <details data-s4r6="" className="at-profile-details r82-invitation r82-community-invitation"
+      open={opened} onToggle={e => setOpened(e.currentTarget.open)}>
       <summary>{ru ? "Вступить в сообщество" : "Join a community"}</summary>
-      <div className="r7-s4-bar">
-        <small>{ru ? "Вступление после одобрения" : "Membership requires approval"}</small>
+      <div className="r82-invitation-help">
         <R7Hint ru={ru} title={ru ? "Вступление в сообщество" : "Join a community"}
           detail={ru ? "Код открывает анкету. Если доступно несколько анкет, выберите сообщество. Заполните анкету и дождитесь решения."
             : "The code opens an application. If several are available, choose the community. Complete the form and wait for a decision."}/>
+      </div>
+      <div className="r7-s4-bar r82-invitation-note">
+        <small>{ru ? "Вступление после одобрения" : "Membership requires approval"}</small>
       </div>
       <form className="r7-invite" autoComplete="off" onSubmit={e => {
         e.preventDefault();

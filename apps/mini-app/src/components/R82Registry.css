@@ -1,0 +1,162 @@
+/* R8.2 ADMIN registry lists only */
+.atlas[data-mode] main .s2-admin .s2-head:has(> .r82-title) {
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr);
+  align-items:center;
+  gap:4px;
+  min-width:0;
+}
+.atlas[data-mode] main .s2-admin .s2-head > .r82-title {
+  display:flex;
+  align-items:center;
+  gap:2px;
+  width:100%;
+  min-width:0;
+}
+.atlas[data-mode] main .s2-admin .s2-head .r82-title > h1 {
+  flex:1 1 auto;
+  min-width:0;
+  margin:0;
+  font-size:clamp(16px,4.6vw,19px);
+  font-weight:650;
+  line-height:1.2;
+  letter-spacing:-.3px;
+  overflow-wrap:normal;
+  word-break:normal;
+  text-wrap:balance;
+}
+.atlas[data-mode] main .s2-admin .r82-title > button:is(
+  .r82-refresh,.r82-help,.r82-add
+) {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  min-width:40px;
+  width:40px;
+  min-height:44px;
+  height:44px;
+  padding:0;
+  margin:0;
+  border:0;
+  border-radius:13px;
+  background:transparent;
+  box-shadow:none;
+  color:var(--r6-accent,#85e0ff);
+  line-height:1;
+}
+.atlas[data-mode] main .s2-admin .r82-title > button.r82-refresh {
+  font-size:23px;
+  font-weight:500;
+}
+.atlas[data-mode] main .s2-admin .r82-title > button.r82-help {
+  font-size:18px;
+  font-weight:600;
+}
+.atlas[data-mode] main .s2-admin .r82-title > button.r82-add {
+  width:auto;
+  min-width:0;
+  padding:0 8px;
+  gap:3px;
+  font-size:13px;
+  font-weight:600;
+  white-space:nowrap;
+  background:color-mix(in srgb,var(--r6-accent,#85e0ff) 12%,transparent);
+}
+.r82-title > .r82-add > span {font-size:18px;font-weight:500}
+.atlas[data-mode] main .s2-admin .r82-title > button:disabled {
+  opacity:.45;
+}
+.atlas[data-mode] main .s2-admin .r82-resource {
+  min-width:0;
+  padding:0 12px;
+  border-radius:16px;
+  overflow-wrap:anywhere;
+}
+.atlas[data-mode] main .s2-admin button.r82-resource-toggle {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  min-height:64px;
+  padding:11px 0;
+  margin:0;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  box-shadow:none;
+  color:inherit;
+  text-align:start;
+  white-space:normal;
+}
+.r82-resource-name {
+  display:grid;
+  min-width:0;
+  gap:4px;
+  overflow-wrap:anywhere;
+}
+.r82-resource-name strong {
+  font-size:15px;
+  font-weight:600;
+  line-height:1.25;
+}
+.r82-resource-name small {
+  font-size:12px;
+  font-weight:400;
+  line-height:1.3;
+  opacity:.72;
+}
+.r82-resource-state {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:5px;
+  min-width:0;
+  max-width:132px;
+}
+.r82-resource-state svg {
+  flex:none;
+  color:var(--r6-accent,#85e0ff);
+}
+.atlas[data-mode] .r82-resource-state .s2-badge {
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font-size:11px;
+  line-height:1.25;
+  text-align:center;
+}
+.r82-resource > .r7-warn {
+  display:block;
+  margin:0 0 10px;
+  font-size:12px;
+}
+.r82-resource .r82-resource-body {
+  min-width:0;
+  padding:12px 0;
+  border-top:1px solid color-mix(in srgb,currentColor 12%,transparent);
+}
+.r82-title > button:focus-visible,
+.r82-resource-toggle:focus-visible {
+  outline:2px solid var(--r6-accent,#85e0ff);
+  outline-offset:2px;
+}
+.r82-title > button:enabled:active,
+.r82-resource-toggle:active {opacity:.7}
+@media(max-width:410px) {
+  .atlas[data-mode] main .s2-admin .s2-head .r82-title:has(.r82-add) > h1 {
+    font-size:clamp(14px,3.8vw,16px);
+    letter-spacing:-.4px;
+  }
+  .atlas[data-mode] main .s2-admin .r82-title:has(.r82-add) > button:is(.r82-help,.r82-refresh) {
+    min-width:35px;
+    width:35px;
+  }
+  .atlas[data-mode] main .s2-admin .r82-title > button.r82-add {
+    padding-inline:5px;
+    width:auto;
+    min-width:0;
+  }
+  .r82-resource-state {max-width:115px}
+}

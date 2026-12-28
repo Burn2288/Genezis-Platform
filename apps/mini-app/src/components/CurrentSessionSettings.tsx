@@ -72,9 +72,50 @@ export function CurrentSessionSettings({ ru, saving }: { ru: boolean; saving: bo
           {ru ? " по местному времени" : " local time"}
         </p>
       )}
-      {!expired && <small className="r6-meta">{ru
-        ? "Срок сеанса задаёт сервер. Настройка выхода при бездействии недоступна."
-        : "The server sets session expiry. The inactivity timeout cannot be configured here."}</small>}
+      {!known && !session.loading && <small className="r6-meta">
+        {ru ? "Срок сеанса не подтверждён" : "Session expiry is unconfirmed"}
+      </small>}
+      <div className="stack-xs" style={{
+        borderTop:"1px solid var(--r6-line, #30343d)",
+        paddingTop:12,minWidth:0,gap:8,
+      }}>
+        <strong style={{fontSize:14,fontWeight:550}}>
+          {ru ? "Выход при бездействии" : "Sign out after inactivity"}
+        </strong>
+        <div role="group" aria-disabled="true"
+          aria-label={ru ? "Длительность бездействия" : "Inactivity duration"}
+          style={{
+            display:"grid",gridTemplateColumns:"44px minmax(0,1fr) 44px",
+            alignItems:"center",gap:8,minWidth:0,
+            padding:4,borderRadius:12,
+            background:"var(--r6-soft, var(--r3-soft, #24262e))",
+          }}>
+          <button type="button" disabled
+            aria-label={ru ? "Уменьшить длительность" : "Decrease duration"}
+            style={{
+              width:44,minHeight:44,padding:0,border:0,borderRadius:10,
+              background:"transparent",color:"var(--r6-muted,#adb5c3)",
+              fontSize:20,fontWeight:500,cursor:"default",
+            }}>−</button>
+          <span style={{
+            minWidth:0,textAlign:"center",fontSize:13,
+            color:"var(--r6-muted,#adb5c3)",overflowWrap:"anywhere",
+          }}>
+            {ru ? "Недоступно" : "Unavailable"}
+          </span>
+          <button type="button" disabled
+            aria-label={ru ? "Увеличить длительность" : "Increase duration"}
+            style={{
+              width:44,minHeight:44,padding:0,border:0,borderRadius:10,
+              background:"transparent",color:"var(--r6-muted,#adb5c3)",
+              fontSize:20,fontWeight:500,cursor:"default",
+            }}>+</button>
+        </div>
+        <small className="r6-meta">
+          {ru ? "Личный таймер пока недоступен. Срок сеанса задаёт сервер."
+            : "A personal timer is unavailable. The server sets session expiry."}
+        </small>
+      </div>
       <button type="button" className="r4-danger" disabled={disabled}
         data-testid="session-end" onClick={() => setConfirming(true)}>
         {ru ? "Завершить сеанс" : "End session"}

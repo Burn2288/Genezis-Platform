@@ -15,12 +15,12 @@ export function R81Help({ ru }: { ru: boolean }) {
   const sections = ru ? [
     ["Поиск", "Введите название или часть описания. Нажмите на найденный раздел, чтобы открыть его."],
     ["Статистика", "Заголовок открывает подробности. Нажимайте на период, чтобы выбрать 7 дней, 30 дней или 24 часа."],
-    ["Активные и новые", "Активные заходили за выбранный период, новые зарегистрировались за это время. Доля новых считается от всех подтверждённых пользователей. Нажмите на число, чтобы открыть список."],
+    ["Активные и новые", "Активные заходили за выбранный период, новые зарегистрировались за это время. В подробной статистике доля новых считается от всех подтверждённых пользователей. Нажмите на число, чтобы открыть список."],
     ["Участники проектов", "Кнопка «Участники ↻» покажет текущий состав активных проектов без повторов. Период на него не влияет. «Новые ↻» вернёт прежний показатель."],
   ] : [
     ["Search", "Enter a section name or part of its description. Select a result to open it."],
     ["Statistics", "Select the title for details. Tap the period to cycle through 7 days, 30 days and 24 hours."],
-    ["Active and new users", "Active users visited during the period. New users registered during it. Their share is based on all verified users. Select a count to see the list."],
+    ["Active and new users", "Active users visited during the period. New users registered during it. In detailed statistics, their share is based on all verified users. Select a count to see the list."],
     ["Project members", "Members ↻ shows current members of active projects, counted once regardless of period. New users ↻ switches back."],
   ];
 

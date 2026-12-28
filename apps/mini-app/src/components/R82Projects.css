@@ -1,0 +1,295 @@
+/* R8.2 · USER06 / USER08 · personal surfaces only */
+
+.atlas[data-mode=user] details.at-profile-details.r82-invitation {
+  position: relative;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* The help action is a sibling of summary, never a nested button.
+   Keep the native disclosure keyboard behaviour and existing typography. */
+.atlas[data-mode=user] details.at-profile-details.r82-invitation[open] > summary {
+  box-sizing: border-box;
+  min-height: 44px;
+  min-width: 0;
+  margin-block-end: 0;
+  padding-inline-end: 48px;
+  display: flex;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.atlas[data-mode=user] .s3-invite-list >
+details.at-profile-details.r82-invitation[open] > summary {
+  padding-inline-end: 48px;
+  margin-block-end: 0;
+}
+
+.atlas[data-mode=user] details.r82-invitation > .r82-invitation-help {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.atlas[data-mode=user] .s3-invite-list >
+details.r82-invitation > .r82-invitation-help {
+  inset-inline-end: 4px;
+}
+
+.atlas[data-mode=user] .r4-invites >
+details.r82-invitation > .r82-invitation-help {
+  inset-block-start: 12px;
+  inset-inline-end: 8px;
+}
+
+.atlas[data-mode=user] .r82-invitation-help > button.r7-icon-action,
+.atlas[data-mode=user] .r82-project-tools > button.r7-icon-action {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  color: var(--r6-accent, var(--r3-accent, #c6aaff));
+  font-size: 18px;
+  font-weight: 550;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.atlas[data-mode=user] .r82-invitation .r82-invitation-note {
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  gap: 0;
+}
+
+.atlas[data-mode=user] .r82-invitation .r82-invitation-note > small {
+  display: block;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  flex: 1 1 100%;
+}
+
+.atlas[data-mode=user] .r82-community-invitation > .r82-invitation-note {
+  margin-block-end: 8px;
+}
+
+.atlas[data-mode=user] .r82-team-invitation > .r82-team-invitation-body {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  padding-inline: 0;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.atlas[data-mode=user] .r82-team-invitation-body > form.r7-invite {
+  margin-block-start: 0;
+  padding-block-start: 0;
+}
+
+/* Projects: title, create, refresh and help share one compact row. */
+.atlas[data-mode=user] .r82-projects {
+  container-name: r82-projects;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.atlas[data-mode=user] .r82-projects > .r82-project-heading {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.atlas[data-mode=user] .r82-project-heading > h1 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 600;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.atlas[data-mode=user] .r82-project-heading > .r71-route-back {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.atlas[data-mode=user] .r82-project-heading > button.r82-project-create {
+  display: inline-flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  width: auto;
+  min-height: 44px;
+  padding: 8px 10px;
+  margin: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--r6-line, #ffffff1c);
+  border-radius: 12px;
+  color: var(--r6-accent, var(--r3-accent, #c6aaff));
+  background: var(--r6-soft, #29233b);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.r82-project-create .r82-project-plus {
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.r82-project-create .r82-project-create-short {
+  display: none;
+}
+
+.atlas[data-mode=user] .r82-project-heading > .r82-project-tools {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* Reduce the distance between icons without shrinking their touch areas. */
+.atlas[data-mode=user] .r82-project-tools > button.r7-icon-action:first-child {
+  padding-inline-start: 8px;
+}
+
+.atlas[data-mode=user] .r82-project-tools > button.r7-icon-action:last-of-type {
+  padding-inline-end: 8px;
+}
+
+@container r82-projects (max-width: 335px) {
+  .r82-project-create .r82-project-create-full {
+    display: none;
+  }
+  .r82-project-create .r82-project-create-short {
+    display: inline;
+  }
+}
+
+@container r82-projects (max-width: 381px) {
+  .r82-project-heading[data-route-back=true] .r82-project-create-full {
+    display: none;
+  }
+  .r82-project-heading[data-route-back=true] .r82-project-create-short {
+    display: inline;
+  }
+}
+
+@container r82-projects (max-width: 305px) {
+  .atlas[data-mode=user] .r82-projects > .r82-project-heading {
+    gap: 0;
+  }
+  .atlas[data-mode=user] .r82-project-heading > button.r82-project-create {
+    padding-inline: 6px;
+  }
+}
+
+/* Fallback for WebViews without inline-size container queries. */
+@supports not (container-type: inline-size) {
+  @media (max-width: 390px) {
+    .r82-project-create .r82-project-create-full {
+      display: none;
+    }
+    .r82-project-create .r82-project-create-short {
+      display: inline;
+    }
+  }
+}
+
+/* S3R6.css adds a pseudo-arrow to the Atlas back button.
+   Keep the actual Atlas chevron and its original click handler.
+   Nested group/bot controls and their own return paths stay untouched. */
+.atlas[data-mode=user] main#main-content >
+button.at-back.r7-back:has(+ .s3-settings[data-resource-directory])::before,
+.atlas[data-mode=user] main#main-content >
+button.at-back.r7-back:has(+ .s3-settings[data-resource-directory])::after {
+  content: none;
+  display: none;
+}
+
+.atlas[data-mode=user] main#main-content >
+button.at-back.r7-back:has(+ .s3-settings[data-resource-directory]) {
+  display: inline-grid;
+  place-items: center;
+  place-self: start;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+}
+
+.atlas[data-mode=user] main#main-content >
+button.at-back.r7-back + .s3-settings[data-resource-directory] > .s3-setup-title {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline-start: 48px;
+  box-sizing: border-box;
+}
+
+.atlas[data-mode=user] .r82-invitation-help > button:focus-visible,
+.atlas[data-mode=user] .r82-project-heading button:focus-visible {
+  outline: 2px solid var(--r6-accent, var(--r3-accent, #c6aaff));
+  outline-offset: -2px;
+}
+
+.atlas[data-mode=user] .r82-project-heading button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .r82-project-heading button,
+  .r82-invitation-help > button {
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+}

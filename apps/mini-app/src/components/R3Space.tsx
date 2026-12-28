@@ -88,26 +88,36 @@ export function PersonalOptions({ ru, prefs, admin, switchSpace }: {
   const { view, update, temporary } = prefs;
   const title = ru ? "Личные настройки" : "Preferences";
   const modes: Mode[] = ["menu", "admin", "user"];
-  const labels = ru ? ["Меню", "Админка", "Пользователь"] : ["Menu", "Admin", "User"];
+  const labels = ru ? ["Меню", "Админ", "Пользователь"] : ["Menu", "Admin", "User"];
+  const launchLabel = ru
+    ? "При следующем запуске начать с"
+    : "On next launch, start with";
   return <>
     <button type="button" className="r3-options" aria-haspopup="dialog" onClick={() => show(true)}>
       <R3Icon name="set" size={15} />{title}
     </button>
     <SafeDialog open={open} title={title} onClose={() => show(false)}>
       <div className="r6-preferences">
-      <Appearance ru={ru} prefs={prefs} />
+      {admin && <Appearance ru={ru} prefs={prefs} />}
       {switchSpace && <>
         <div className="r3-cap r7-caption">
-          {ru ? "При следующем запуске" : "On next launch"}
+          <span style={{textTransform:"none",letterSpacing:0,fontSize:14,
+            fontWeight:500,color:"var(--ink-primary, inherit)"}}>
+            {launchLabel}
+          </span>
           <small role="status">{prefs.notice?.field === "start" &&
             (ru ? "Сохранено" : "Saved")}</small>
         </div>
-        <div className="r3-segment" role="group" aria-label={ru ? "Стартовое пространство" : "Starting workspace"}>
+        <div className="r3-segment" role="group" aria-label={launchLabel}
+          style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr) minmax(0,1.55fr)"}}>
           {modes.map((mode, i) => <button key={mode} type="button"
             aria-pressed={view.start === mode}
+            style={{minWidth:0,minHeight:44,whiteSpace:"normal",overflowWrap:"anywhere"}}
             onClick={() => update({ ...view, start: mode })}>{labels[i]}</button>)}
         </div>
-        <small className="r6-meta">{ru ? "Выбор действует на этом устройстве" : "Applies to this device"}</small>
+        {!temporary && <small className="r6-meta">
+          {ru ? "Выбор действует на этом устройстве" : "Applies to this device"}
+        </small>}
       </>}
       {temporary && <p role="status">{ru ? "Настройки действуют до закрытия приложения." : "Changes last until you close the app."}</p>}
       {switchSpace && <button type="button" className="r5-switch" onClick={() => { show(false); switchSpace(); }}>

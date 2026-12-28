@@ -1,3 +1,4 @@
+import "./R82Stats.css";
 import { R81Chart } from "./R81Chart";
 import { overviewPeriod } from "./R81Series";
 import { useEffect, useState } from "react";
@@ -96,7 +97,7 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
     </>;
     const style = {
       display:"flex", alignItems:"center", gap:12, width:"100%",
-      minHeight:48, boxSizing:"border-box" as const,
+      minHeight:42, boxSizing:"border-box" as const,
     };
     return open && value !== missing
       ? <button key={title} type="button" className="r51-row r6-row"
@@ -117,13 +118,10 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
     ? t("Новые пользователи")
     : (ru ? "Участники проектов" : "Project members");
   const value = selected === "new" ? signedUp : members;
-  const scope = selected === "new"
-    ? (ru ? "За период" : "During period")
-    : (ru ? "Сейчас" : "Now");
   const verified = snapshot?.counts.verified_users;
   const total = verified === undefined ? missing : verified.toLocaleString(locale);
   const newCount = snapshot?.counts.new_users;
-  const share = selected === "new" && signedUp !== missing &&
+  const share = signedUp !== missing &&
     typeof newCount === "number" && verified !== undefined && verified > 0
     ? newCount / verified : undefined;
   if (!totals) {
@@ -132,8 +130,6 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
       ? (ru ? "24 часа" : "24 hours")
       : nextDays + (ru ? " дней" : " days");
     const isNew = selected === "new";
-    const fraction = share === undefined ? undefined
-      : share.toLocaleString(locale,{style:"percent",maximumFractionDigits:2});
     const activeContent = <>
       <span>{ru ? "Активные" : "Active users"}</span>
       <strong>{active}</strong>
@@ -143,10 +139,7 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
         ? (ru ? "Новые пользователи" : "New users")
         : (ru ? "Участники проектов" : "Project members")}</span>
       <strong>{value}</strong>
-      {isNew && fraction !== undefined
-        ? <small>{ru ? "из " : "of "}{total}
-            {ru ? " подтверждённых" : " verified"} · {fraction}</small>
-        : !isNew && value !== missing
+      {!isNew && value !== missing
           ? <small>{ru ? "Текущий состав" : "Current membership"}</small>
           : null}
     </>;
@@ -176,9 +169,7 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
             : <div className="r81-value r81-active">{activeContent}</div>}
           {isNew && signedUp !== missing
             ? <button type="button" className="r81-value r81-selected"
-                aria-label={label + " · " + value + " · " + period +
-                  (fraction === undefined ? "" : (ru ? " из " : " of ") +
-                    total + (ru ? " подтверждённых" : " verified") + " · " + fraction)}
+                aria-label={label + " · " + value + " · " + period}
                 onClick={() => users("new")}>{selectedContent}</button>
             : <div className="r81-value r81-selected">{selectedContent}</div>}
         </div>
@@ -210,14 +201,17 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
     </section>;
   }
   return <section className="s2-box s2-overview r6-panel"
-      data-r4-level={totals ? "statistics" : undefined}>
+      data-r4-level="statistics">
     <>
       <div className="s2-head">
         <button type="button" data-r4-back className="r4-back r7-back" aria-label={t("Назад")}
           onClick={() => showTotals(false)}>‹</button>
+        <button type="button" className="r82-refresh" disabled={!snapshot && !error}
+          aria-label={t("Обновить обзор")}
+          onClick={() => { set(undefined); fail(""); bump(n => n+1); }}>↻</button>
         <R3Title title={ru ? "Статистика" : "Statistics"} help={ru
-          ? "Активность учитывается по сохранённым сессиям. Новые пользователи зарегистрировались за выбранный период. Каждый участник действующих проектов учитывается один раз."
-          : "Activity comes from retained sessions. New users registered during the selected period. Each active member of active projects is counted once."} />
+          ? "Доля новых рассчитана от всех подтверждённых пользователей. Активность учитывается по сохранённым сессиям. Новые пользователи зарегистрировались за выбранный период. Каждый участник действующих проектов учитывается один раз."
+          : "New users are shown as a share of all verified users. Activity comes from retained sessions. New users registered during the selected period. Each active member of active projects is counted once."} />
       </div>
       <div role="group" aria-label={t("Период")}
         style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:6}}>
@@ -234,74 +228,14 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
       </div>
     </>
     {snapshot ? <>
-      <div className="s6-hero" aria-live="polite">
-        {active !== missing
-          ? <button type="button" className="s2-stat"
-              onClick={() => users("active")}>
-              <small>{t("Активные пользователи")}</small>
-              <strong>{active}</strong>
-            </button>
-          : <div className="s2-stat">
-              <small>{t("Активные пользователи")}</small>
-              <strong>{active}</strong>
-            </div>}
+      <div className="r82-summary">
+        <span>{ru ? "Итоги за период" : "Period totals"}</span>
+        <small>{ru ? "Нет истории по дням" : "No daily history"}</small>
       </div>
-      <div className="at-box stack-sm r7-stat">
-        <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) auto",
-          alignItems:"center",gap:10}}>
-          {selected === "new" && signedUp !== missing
-            ? <button type="button" onClick={() => users("new")}
-                style={{display:"flex",alignItems:"center",gap:6,
-                  minWidth:0,minHeight:48,width:"100%",padding:0,
-                  background:"transparent",border:0,color:"inherit",
-                  textAlign:"start",justifyContent:"space-between"}}>
-                <span style={{display:"grid",gap:4,minWidth:0}}>
-                  <small className="r6-meta">{scope}</small>
-                  <strong style={{fontSize:15,overflowWrap:"anywhere"}}>
-                    {label}
-                  </strong>
-                  <span style={{fontVariantNumeric:"tabular-nums",
-                    fontSize:15,overflowWrap:"anywhere"}}>
-                    {share === undefined ? value : <>
-                      {value}{ru ? " из " : " of "}{total}
-                      {ru ? " подтверждённых" : " verified users"}
-                      {" · "}{share.toLocaleString(locale,{
-                        style:"percent",maximumFractionDigits:2
-                      })}
-                    </>}
-                  </span>
-                </span>
-                <R3Icon name="go" size={16} />
-              </button>
-            : <div aria-live="polite" style={{minWidth:0}}>
-                <small className="r6-meta">{scope}</small>
-                <h3 style={{margin:"4px 0"}}>{label}</h3>
-                <strong style={{fontSize:20,fontVariantNumeric:"tabular-nums"}}>
-                  {value}
-                </strong>
-              </div>}
-          <button type="button" className="r4-secondary"
-            style={{width:"auto",minWidth:0,padding:"6px 10px"}}
-            onClick={() => select(selected === "new" ? "members" : "new")}
-            aria-label={selected === "new"
-              ? (ru ? "Показать участников проектов" : "Show project members")
-              : (ru ? "Показать новых пользователей" : "Show new users")}>
-            {selected === "new"
-              ? (ru ? "Участники" : "Members")
-              : (ru ? "Новые" : "New users")} ↻
-          </button>
-        </div>
-        {selected === "members" && <small className="r6-meta">
-          {ru ? "Уникальные участники действующих проектов."
-            : "Unique members of active projects."}
-        </small>}
-      </div>
-      {totals && <>
-        <small className="r6-meta">{ru ? "Показаны итоги. История по дням недоступна." : "Totals only. Daily history is unavailable."}</small>
-        <h3>{ru ? "За период" : "During period"}</h3>
         <div className="r6-list">
           {metric(t("Активные пользователи"),active,() => users("active"))}
-          {metric(t("Новые пользователи"),signedUp,() => users("new"))}
+          {metric(t("Новые пользователи"),share === undefined ? signedUp :
+            signedUp + " · " + share.toLocaleString(locale,{style:"percent",maximumFractionDigits:2}),() => users("new"))}
         </div>
         <h3>{ru ? "Сейчас" : "Now"}</h3>
         <div className="r6-list">
@@ -322,10 +256,7 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
         <small>{ru ? "Обновлено" : "Updated"} · {snapshot.received.toLocaleString(locale, {
           day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", timeZoneName:"short"
         })}</small>
-      </>}
     </> : error ? <p role="alert">{t(error)}</p> : <p role="status">{t("Загружаем обзор…")}</p>}
-    {totals && <button className="r4-secondary" disabled={!snapshot && !error}
-      onClick={() => { set(undefined); fail(""); bump(n => n+1); }}>{t("Обновить обзор")}</button>}
   </section>;
 };
 }

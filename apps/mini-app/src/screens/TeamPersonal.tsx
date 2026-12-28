@@ -240,9 +240,15 @@ export function TeamInvitationEntry({ onAuthorityRefresh }: { onAuthorityRefresh
   }
 
   return (
-    <details className="at-profile-details">
+    <details className="at-profile-details r82-invitation r82-team-invitation">
       <summary>{ru ? "Войти в команду проекта" : "Join a project team"}</summary>
-      <div className="at-box" style={stack}>
+      <div className="r82-invitation-help">
+        <R7Hint ru={ru} title={ru ? "Команда проекта" : "Project team"}
+          detail={copy.codeHint + (ru
+            ? " Права зависят от роли в подтверждённом приглашении."
+            : " Permissions depend on the role in the confirmed invitation.")}/>
+      </div>
+      <div className="at-box r82-team-invitation-body" style={stack}>
       {notice === "accepted" || notice === "unknown" ? (
         <>
           <p role="status">{notice === "accepted" ? copy.accepted :
@@ -261,13 +267,9 @@ export function TeamInvitationEntry({ onAuthorityRefresh }: { onAuthorityRefresh
           e.preventDefault();
           void join(String(new FormData(e.currentTarget).get("code") ?? ""));
         }}>
-          <div className="r7-s4-bar">
+          <div className="r7-s4-bar r82-invitation-note">
             <small>{ru ? "Доступ к команде, без вступления в группу"
               : "Team access without joining the group"}</small>
-            <R7Hint ru={ru} title={ru ? "Команда проекта" : "Project team"}
-              detail={copy.codeHint + (ru
-                ? " Права зависят от роли в подтверждённом приглашении."
-                : " Permissions depend on the role in the confirmed invitation.")}/>
           </div>
           <InvitationCodeField disabled={busy} />
           <button disabled={busy}>{busy ? copy.accepting : copy.acceptCode}</button>

@@ -9,14 +9,14 @@ const names = {
   menu: ["Профиль", "Profile"],
   data: ["Данные проекта", "Project details"],
   plan: ["Лимиты проекта", "Project limits"],
-  edit: ["Данные профиля", "Profile details"],
+  edit: ["Мой профиль в проекте", "My project profile"],
   visibility: ["Видимость и публикация", "Visibility and sharing"],
   public: ["Публичный вид", "Public view"],
-  handle: ["Имя пользователя", "Username"],
+  handle: ["Имя в проекте", "Project username"],
   remove: ["Удаление профиля", "Delete profile"],
-  export: ["Экспорт данных", "Export data"],
-  security: ["Подтверждение действий", "Action confirmation"],
-  review: ["Статус моих имён", "My username status"],
+  export: ["Экспорт моих данных проекта", "Export my project data"],
+  security: ["Подтверждение действий в проекте", "Project confirmations"],
+  review: ["Мои имена в проекте", "My username status"],
 };
 export type ProfilePage = keyof typeof names;
 export const ProfileLevel = createContext<{

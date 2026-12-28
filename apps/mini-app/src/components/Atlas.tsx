@@ -1,7 +1,9 @@
 import { useContext } from "react";
+import { createPortal } from "react-dom";
 import { R7Trail } from "./R3Space";
 import { ComposeTarget } from "../screens/SupportView";
 import "./R51.css";
+import "./R82Shell.css";
 import { ProfileLevels } from "./ProfileLevels";
 import { SafeDialog } from "./SafeDialog";
 import { observeSession } from "../api/sessionBoundary";
@@ -28,6 +30,171 @@ import { WorkspaceSummary } from "./WorkspaceSummary";
 import "./Projects51.css";
 import "./S3R6.css";
 import { R3Icon, R3Row, R3Title } from "./R3";
+
+function R82ScrollTop({ ru }: { ru: boolean }) {
+  const anchor = useRef<HTMLSpanElement>(null);
+  const active = useRef<HTMLElement | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useLayoutEffect(() => {
+    const shell = anchor.current?.closest(".atlas");
+    const main = shell?.querySelector<HTMLElement>(":scope > main");
+    if (!main) return;
+
+    let frame = 0;
+    const excluded = 'dialog, [role="dialog"], [aria-modal="true"]';
+
+    const update = () => {
+      frame = 0;
+      const area = active.current;
+
+      if (area && (!main.contains(area) || !area.getClientRects().length)) {
+        active.current = null;
+      }
+
+      const target = active.current;
+      const viewport = target?.clientHeight ?? window.innerHeight;
+      const offset = target?.scrollTop ?? window.scrollY;
+      const height = target?.scrollHeight ??
+        (document.scrollingElement?.scrollHeight ?? 0);
+
+      setVisible(
+        viewport > 0 &&
+        height > viewport + 160 &&
+        offset >= Math.min(240, viewport * 0.45)
+      );
+    };
+
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    const onScroll = (event: Event) => {
+      const target = event.target;
+
+      if (target === document || target === window ||
+          target === document.scrollingElement) {
+        active.current = null;
+      } else if (target instanceof HTMLElement &&
+                 main.contains(target) &&
+                 !target.closest(excluded)) {
+        if (target.scrollHeight <= target.clientHeight + 1) return;
+        const overflow = window.getComputedStyle(target).overflowY;
+        if (overflow !== "auto" && overflow !== "scroll") return;
+        active.current = target;
+      } else {
+        return;
+      }
+
+      schedule();
+    };
+
+    const resize = typeof ResizeObserver === "undefined"
+      ? null : new ResizeObserver(schedule);
+    resize?.observe(main);
+
+    const changes = new MutationObserver(schedule);
+    changes.observe(main, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["hidden", "aria-hidden"],
+    });
+
+    window.addEventListener("scroll", onScroll, true);
+    window.addEventListener("resize", schedule);
+    update();
+
+    return () => {
+      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", schedule);
+      resize?.disconnect();
+      changes.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  const goUp = () => {
+    const shell = anchor.current?.closest(".atlas");
+    const main = shell?.querySelector<HTMLElement>(":scope > main");
+    if (!main) return;
+
+    const area = active.current;
+    const options: ScrollToOptions = {
+      top: 0,
+      behavior: "instant",
+    };
+
+    if (area && main.contains(area) && area.getClientRects().length) {
+      area.scrollTo(options);
+    } else {
+      window.scrollTo(options);
+    }
+  };
+
+  return <>
+    <span ref={anchor} hidden />
+    {visible && (
+      <button type="button" className="r82-up"
+        aria-label={ru ? "Наверх" : "Back to top"}
+        title={ru ? "Наверх" : "Back to top"}
+        onClick={goUp}>
+        <span aria-hidden="true">↑</span>
+      </button>
+    )}
+  </>;
+}
+
+function R82RouteBack({ label, onBack }: {
+  label: string;
+  onBack: () => void;
+}) {
+  const anchor = useRef<HTMLSpanElement>(null);
+  const [heading, setHeading] = useState<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    const main = anchor.current?.closest("main");
+    if (!main) return;
+
+    const sync = () => {
+      const candidates = main.querySelectorAll<HTMLElement>(
+        ".r3-title > h1, [data-r7-help] > h1, :scope > h1"
+      );
+
+      const target = Array.from(candidates).find(node =>
+        !node.closest('[hidden], [aria-hidden="true"], dialog, [role="dialog"]') &&
+        node.getClientRects().length > 0
+      ) ?? null;
+
+      setHeading(previous => previous === target ? previous : target);
+    };
+
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(main, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["hidden", "aria-hidden"],
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const button = (
+    <button type="button" className="at-back r7-back r82-route-back"
+      aria-label={label} onClick={onBack}>
+      <span aria-hidden="true">‹</span>
+    </button>
+  );
+
+  return <>
+    <span ref={anchor} hidden />
+    {heading ? createPortal(button, heading) : button}
+  </>;
+}
+
+
 import { personalProjects, type Workspace } from "../api/ftProjects";
 import { ParticipantsView } from "../screens/ParticipantsView";
 import { PersonalGroupPicker } from "../screens/PersonalMigrationView";
@@ -1009,7 +1176,11 @@ function AtlasContent({
         )}
         comparePlans={plans ? link("plans", ru ? "Сравнить тарифы" : "Compare plans") : undefined}
         footer={<>
-        <button type="button" className="r7-profile-exit" onClick={() => askExit(true)}>{copy.logout}</button>
+        <button type="button" className="r7-profile-exit r82-exit"
+          onClick={() => askExit(true)}>
+          <span aria-hidden="true">×</span>
+          <span>{copy.logout}</span>
+        </button>
         <SafeDialog open={confirmExit} title={ru ? "Выйти на этом устройстве?" : "Sign out on this device?"}
           onClose={() => askExit(false)} testId="profile-exit">
           <p>{ru ? "Текущий сеанс GENEZIS завершится. Несохранённые изменения будут потеряны. На других устройствах вход сохранится." :
@@ -1082,7 +1253,7 @@ function AtlasContent({
     />;
   return (
     <div className="atlas" data-mode={kind === "platform" ? "admin" : "user"}
-      data-lite={prefs.view.lite}>
+      data-lite={kind === "platform" && prefs.view.lite}>
       <header>
         <button type="button" className="r3-brand" aria-label={kind === "platform" ? copy.refreshAccess : "GENEZIS · " + copy.home}
           onClick={() => {
@@ -1120,14 +1291,18 @@ function AtlasContent({
             go({ kind: kind === "platform" ? "entry" : "platform" });
           } : undefined}
           settings={kind === "platform" ? undefined : () => go({ kind: "settings" })} />
+        <R82ScrollTop key={kind} ru={ru} />
       </header>
-      <main id="main-content" key={kind}>
-        {((!main && !["platform", "profile", "projects", "create", "support"].includes(kind) && !(kind === "workspace" && active)) || (r7Trail && ["profile","support"].includes(kind) && !requested.current)) && (
+      <main id="main-content" key={kind} data-r82-page={kind}>
+        {!main && !["platform", "profile", "projects", "create", "support"].includes(kind) && !(kind === "workspace" && active) && (
           <button type="button" className="at-back r7-back" aria-label={copy.back} onClick={back}>
             ‹
           </button>
         )}
-        <AppearanceContext.Provider value={prefs}>
+        {r7Trail && ["profile", "support"].includes(kind) && !requested.current && (
+          <R82RouteBack label={copy.back} onBack={back} />
+        )}
+        <AppearanceContext.Provider value={kind === "platform" ? prefs : null}>
           <ComposeTarget.Provider value={kind === "support" && requested.current ? {...requested.current, onCancel:back} : undefined}>
             {content}
           </ComposeTarget.Provider>

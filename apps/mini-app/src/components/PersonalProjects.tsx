@@ -1,5 +1,7 @@
 import { OwnerWorkspace } from "./OwnerWorkspace";
 import "./PersonalProjects.css";
+import "./R82Projects.css";
+import { R7Hint } from "./R7Support";
 import { ResourceConnectionContext } from "./ResourceConnectionContext";
 import { useHome } from "../state/homeContext";
 import { FtProjectQuota } from "./FtProjectQuota";
@@ -675,22 +677,31 @@ export function PersonalProjects({
   const filtered = data.projects.filter(p => p.name.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale)));
   const search = locale === "ru" ? "Найти проект по названию" : "Find a project by name";
   return (
-    <div className="r51 r51-projects">
-      <div className="r7-project-head r71-heading">
+    <div className="r51 r51-projects r82-projects">
+      <div className="r7-project-head r71-heading r82-project-heading"
+        data-route-back={routeBack ? "true" : "false"}>
         {routeBack}
-        <R3Title title={locale === "ru" ? "Проекты" : "Projects"} help={locale === "ru"
-        ? "Выберите проект, чтобы открыть обзор и управление. Ниже — ваши роли и переходы к сообществам."
-        : "Select a project for its overview and management. Roles and community links are below."} />
-        <button className="r7-icon-action" type="button" disabled={busy} aria-label={copy.refresh}
-          title={copy.refresh} onClick={()=>void run({op:"list"})}>↻</button>
+        <h1>{locale === "ru" ? "Проекты" : "Projects"}</h1>
+        <button type="button" className="r82-project-create"
+          disabled={busy} aria-label={copy.create} title={copy.create}
+          onClick={() => { rememberList(); open(); }}>
+          <span aria-hidden="true" className="r82-project-plus">+</span>
+          <span className="r82-project-create-full">{copy.create}</span>
+          <span className="r82-project-create-short">{locale === "ru" ? "Создать" : "Create"}</span>
+        </button>
+        <div className="r82-project-tools">
+          <button className="r7-icon-action" type="button" disabled={busy} aria-label={copy.refresh}
+            title={copy.refresh} onClick={()=>void run({op:"list"})}>↻</button>
+          <R7Hint ru={locale === "ru"} title={locale === "ru" ? "Проекты" : "Projects"}
+            detail={locale === "ru"
+              ? "Выберите проект, чтобы открыть обзор и управление. Ниже — ваши роли и переходы к сообществам."
+              : "Select a project for its overview and management. Roles and community links are below."} />
+        </div>
       </div>
       <section className="r5-projects" aria-busy={busy}>
         {!!data.projects.length && <input type="search" aria-label={search}
           placeholder={locale === "ru" ? "Название проекта" : "Project name"}
           value={query} onChange={e => setQuery(e.target.value)} />}
-        <div className="r7-create">
-          <button className="r4-primary" disabled={busy} onClick={() => { rememberList(); open(); }}>＋ {copy.create}</button>
-        </div>
         <AvailableRoles compact />
         {busy && <p role="status">{activating ? copy.opening : copy.loading}</p>}
         {!data.projects.length && <p>{copy.empty}</p>}

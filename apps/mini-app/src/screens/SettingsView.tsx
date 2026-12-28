@@ -1,5 +1,4 @@
-import { useContext, useEffect, useState, type FormEvent } from "react";
-import { Appearance, AppearanceContext } from "../components/R3Space";
+import { useEffect, useState, type FormEvent } from "react";
 import { useI18n, type Locale } from "../i18n";
 import { useSession } from "../state/sessionContext";
 import { CurrentSessionSettings } from "../components/CurrentSessionSettings";
@@ -34,10 +33,8 @@ function statusMeta(
 }
 
 function AtlasTheme({ ru }: { ru: boolean }) {
-  const prefs = useContext(AppearanceContext);
   return <div className="r4-card" data-testid="settings-theme">
     <strong>{ru ? "Оформление GENEZIS · Тёмное" : "GENEZIS appearance · Dark"}</strong>
-    {prefs && <Appearance ru={ru} prefs={prefs} />}
   </div>;
 }
 
