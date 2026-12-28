@@ -1,0 +1,173 @@
+/* R5.1 scope excludes the statistics drill-down and individual user cards. */
+.s2-admin .r51:is(.admin51-home,.admin51-users) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:8px;
+  font-size:14px;
+  font-weight:400;
+}
+.s2-admin .r51.admin51-home .s2-overview,
+.s2-admin .r51 :is(.admin51-menu,.admin51-people) {
+  background:var(--r51-surface,#16191f);
+  border:0;
+  border-radius:14px;
+  box-shadow:none;
+}
+.s2-admin .r51.admin51-home .s2-overview {
+  padding:0 12px 8px;
+  gap:4px;
+}
+.s2-admin .r51.admin51-home :is(.s2-overview h2,.stack-sm h3) {
+  font-size:16px;
+  font-weight:600;
+}
+.s2-admin .r51.admin51-home .s2-stats {gap:0}
+.s2-admin .r51.admin51-home .s2-stats .s2-stat {
+  display:flex;
+  flex-flow:row wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:0 4px;
+  min-height:44px;
+  padding:4px 0;
+  background:none;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+.s2-admin .r51.admin51-home .s2-stat:nth-child(odd) {padding-right:12px}
+.s2-admin .r51.admin51-home .s2-stat:nth-child(even) {
+  padding-left:12px;
+  border-left:1px solid var(--r51-line,#ffffff14);
+}
+.s2-admin .r51.admin51-home .s2-stat:nth-child(n+3) {
+  border-top:1px solid var(--r51-line,#ffffff14);
+}
+.s2-admin .r51.admin51-home .s2-stat small {
+  flex:1 1 64px;
+  font-size:12px;
+  font-weight:400;
+  line-height:16px;
+  text-align:start;
+}
+.s2-admin .r51.admin51-home .s2-stat strong {
+  font-size:18px;
+  font-weight:600;
+  line-height:22px;
+  font-variant-numeric:tabular-nums;
+}
+.s2-admin .r51.admin51-home .s2-trend {
+  margin:0;
+  padding:4px 0 0;
+  border:0;
+  color:var(--r51-muted,#adb3c0);
+  font-size:12px;
+  line-height:16px;
+}
+.s2-admin .r51.admin51-home .admin51-chart {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.s2-admin .admin51-chart svg {
+  flex:1;
+  height:28px;
+  color:var(--r51-accent,var(--r3-accent));
+}
+.s2-admin .r51 :is(.admin51-menu,.admin51-people) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:0;
+  padding:0;
+}
+.s2-admin .r51 :is(.admin51-menu,.admin51-people) button.r51-row {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  min-height:44px;
+  padding:8px 12px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  color:#fff;
+  text-align:start;
+  white-space:normal;
+  outline-offset:-2px;
+}
+.s2-admin .r51 :is(.admin51-menu,.admin51-people) button.r51-row + button.r51-row {
+  border-top:1px solid var(--r51-line,#ffffff14);
+}
+.s2-admin .r51 .r51-row:has(.admin51-copy):active {background:#ffffff08}
+.s2-admin .admin51-menu .r51-row > svg:first-child {
+  flex:none;
+  color:var(--r51-accent,var(--r3-accent));
+}
+.s2-admin .r51 .admin51-copy {
+  flex:1;
+  display:grid;
+  gap:4px;
+}
+.s2-admin .r51 .admin51-copy .r51-title {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font-size:15px;
+  font-weight:550;
+  line-height:20px;
+  color:#fff;
+}
+.s2-admin .r51 .admin51-copy .r51-meta {
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.s2-admin .r51 :is(.admin51-copy,.admin51-role) .r51-meta,
+.s2-admin .r51.admin51-users > .r51-meta {
+  margin:0;
+  color:var(--r51-muted,#adb3c0);
+  font-size:12px;
+  line-height:16px;
+  font-weight:400;
+}
+.s2-admin .r51 :is(.admin51-menu,.admin51-people) .r51-row > svg:last-child {
+  flex:none;
+  color:var(--r51-muted,#adb3c0);
+}
+.s2-admin .r51.admin51-users .s2-head h1 {font-size:18px;font-weight:600}
+.s2-admin .r51.admin51-users > form.at-box {
+  padding:0;
+  border:0;
+  background:none;
+  gap:8px;
+}
+.s2-admin .r51.admin51-users .s2-search :is(button,input) {
+  min-height:44px;
+  margin:0;
+}
+.s2-admin .admin51-role {
+  display:grid;
+  justify-items:end;
+  gap:4px;
+  max-width:40%;
+  text-align:end;
+}
+.s2-admin .admin51-role .r51-chip {
+  font-size:12px;
+  line-height:16px;
+  padding:4px 8px;
+  color:var(--r51-muted,#adb3c0);
+}
+.s2-admin .admin51-role .r51-chip:is([data-role=owner],[data-role=admin]) {
+  color:var(--r51-accent,var(--r3-accent));
+}
+.s2-admin .r51.admin51-users .admin51-role .admin51-exception {color:#ffcb91}
+.s2-admin .admin51-verified {
+  display:inline-flex;
+  flex:none;
+  color:var(--r51-accent,var(--r3-accent));
+}
