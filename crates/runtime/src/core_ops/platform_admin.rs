@@ -216,7 +216,7 @@ impl Request {
         let details = details + usize::from(self.note_ticket.is_some());
         if let Some(window) = &self.user_window {
             if op != "users" || !matches!(window.as_str(), "new" | "active")
-                || self.period_days.is_none() || self.limit != Some(10) || details != 0
+                || (self.period_days.is_none() && self.from_secs.is_none()) || self.limit != Some(10) || details != 0
                 || self.q.is_some() || self.name_query.is_some() || self.telegram_username.is_some()
             {
                 return Err(invalid);
@@ -319,8 +319,13 @@ impl Request {
                 return Err(invalid);
             }
         }
+        let stats = op == "overview" || self.user_window.is_some();
+        if stats && (self.from_secs.is_some() != self.until_secs.is_some()
+            || (self.from_secs.is_some() && self.period_days.is_some())) {
+            return Err(invalid);
+        }
         for bound in [self.from_secs, self.until_secs].into_iter().flatten() {
-            if op != "audit" || !(0..=253402300800).contains(&bound) {
+            if (!stats && op != "audit") || !(0..=253402300800).contains(&bound) {
                 return Err(invalid);
             }
         }
@@ -371,6 +376,26 @@ fn r3_user_period_is_a_scoped_registry_read() {
         let mut invalid = query.clone();
         invalid[key] = value;
         assert!(!valid(invalid));
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn r83_stats_bounds_are_paired_and_scoped() {
+    use serde_json::json;
+    let valid = |v| matches!(serde_json::from_value::<Request>(v).unwrap().validate(), Ok(false));
+    let mut req = json!({"request_id":"r83-range","operation":"overview","from_secs":1,"until_secs":60});
+    assert!(valid(req.clone()));
+    req["operation"] = json!("users");
+    assert!(!valid(req.clone()));
+    req["user_window"] = json!("new");
+    req["limit"] = json!(10);
+    assert!(valid(req.clone()));
+    for (key, value) in [("from_secs",json!(-1)),("until_secs",json!(1)),
+                         ("period_days",json!(7)),("from_secs",Value::Null)] {
+        let mut bad = req.clone();
+        bad[key] = value;
+        assert!(!valid(bad));
     }
 }
 
@@ -512,38 +537,63 @@ SELECT CASE WHEN ctx = 'denied' THEN 'denied'
 FROM access_check
 "#;
 
-// Keep the existing registry.read decision and totals. Only the authorized
-// branch computes aggregates. Windows end at DB statement time, in exact hours.
+// UTC half-open intervals. Never interpolate activity between retained session
+// endpoints. Membership is a change log with a known initial observation.
 const OVERVIEW_SQL: &str = r#"
-WITH access_check AS MATERIALIZED (
-    SELECT ft_platform.dispatch($1,$2,$3::text::jsonb) AS totals,
-           coalesce(($3::text::jsonb->>'period_days')::integer, 7) AS days,
-           statement_timestamp() AS as_of
+WITH gate AS MATERIALIZED (
+ SELECT ft_platform.dispatch($1,$2,$3::text::jsonb) totals, $3::text::jsonb req
 )
 SELECT CASE WHEN totals IN ('denied','conflict') THEN totals ELSE (
-    SELECT (totals::jsonb || jsonb_build_object(
-        'queue_context', ft_platform.dispatch($1,$2,'{"operation":"context"}'::jsonb)::jsonb,
-        'period_days', days,
-        'new_users', CASE WHEN count(users.created_at) = count(*) THEN
-            count(*) FILTER (WHERE users.created_at BETWEEN as_of - days * interval '24 hours' AND as_of)
-        END,
-        'active_users', CASE WHEN count(users.last_seen) > 0 THEN
-            count(*) FILTER (WHERE users.last_seen >= as_of - days * interval '24 hours')
-        END
-    ))::text
-    FROM (
-        SELECT i.id, i.created_at, max(s.last_activity_at) AS last_seen
-        FROM dev10_identity.session caller
-        CROSS JOIN LATERAL ft_platform.verified_users(caller.audience) u
-        JOIN dev10_identity.internal_identity i ON i.id = u.subject_id
-        LEFT JOIN dev10_identity.session s ON s.subject_id = i.id
-            AND s.audience = caller.audience AND s.audience_binding_id = caller.audience_binding_id
-            AND s.purpose = 'STANDARD' AND s.last_activity_at BETWEEN i.created_at AND as_of
-        WHERE caller.id = $1
-        GROUP BY i.id, i.created_at
-    ) users
-) END
-FROM access_check
+ WITH bounds AS (
+  SELECT coalesce((req->>'from_secs')::bigint,
+     floor(extract(epoch FROM statement_timestamp()))::bigint
+       - coalesce((req->>'period_days')::int,7)*86400) lo,
+    coalesce((req->>'until_secs')::bigint,
+      floor(extract(epoch FROM statement_timestamp()))::bigint) hi
+ ), span AS (
+  SELECT *, CASE WHEN hi-lo <= 86400 THEN 3600::bigint
+    ELSE greatest(86400,((hi-lo+31535999)/31536000)*86400) END step FROM bounds
+ ), users AS MATERIALIZED (
+  SELECT i.id,i.created_at,c.audience,c.audience_binding_id
+  FROM dev10_identity.session c
+  CROSS JOIN LATERAL ft_platform.verified_users(c.audience) u
+  JOIN dev10_identity.internal_identity i ON i.id=u.subject_id WHERE c.id=$1
+ ), events AS MATERIALIZED (
+  SELECT u.id, floor(extract(epoch FROM e.at_time))::bigint ts
+  FROM users u JOIN dev10_identity.session s ON s.subject_id=u.id AND s.purpose='STANDARD'
+   AND s.audience=u.audience AND s.audience_binding_id=u.audience_binding_id
+  CROSS JOIN LATERAL (VALUES(s.created_at),(s.last_activity_at)) e(at_time)
+  WHERE e.at_time BETWEEN u.created_at AND statement_timestamp()
+ ), origin AS (
+  SELECT (SELECT min(ts) FROM events) activity_since,
+    (SELECT floor(extract(epoch FROM min(created_at)))::bigint FROM users) new_since,
+    (SELECT floor(extract(epoch FROM min(observed_at)))::bigint FROM ft_platform.member_history) members_since
+ ), buckets AS (
+  SELECT x,least(x+step,hi) y FROM span CROSS JOIN LATERAL generate_series(lo,hi-1,step) x
+ ), activity AS (
+  SELECT lo+((ts-lo)/step)*step x,count(DISTINCT id) n FROM events,span
+  WHERE ts>=lo AND ts<hi GROUP BY 1
+ ), registrations AS (
+  SELECT lo+((floor(extract(epoch FROM created_at))::bigint-lo)/step)*step x,count(*) n
+  FROM users,span WHERE created_at>=to_timestamp(lo) AND created_at<to_timestamp(hi) GROUP BY 1
+ )
+ SELECT (totals::jsonb || jsonb_build_object(
+   'queue_context',ft_platform.dispatch($1,$2,'{"operation":"context"}'::jsonb)::jsonb,
+   'period_days',CASE WHEN req->>'from_secs' IS NULL THEN coalesce((req->>'period_days')::int,7) END,
+   'from_secs',lo,'until_secs',hi,'activity_since',activity_since,
+   'new_since',new_since,'members_since',members_since,
+   'active_users',CASE WHEN hi>activity_since THEN
+     (SELECT count(DISTINCT id) FROM events WHERE ts>=lo AND ts<hi) END,
+   'new_users',(SELECT count(*) FROM users WHERE created_at>=to_timestamp(lo) AND created_at<to_timestamp(hi)),
+   'series',(SELECT jsonb_agg(jsonb_build_object(
+      'from_secs',x,'until_secs',y,
+      'active_users',CASE WHEN y>activity_since THEN coalesce(a.n,0) END,
+      'new_users',coalesce(r.n,0),
+      'known_members',(SELECT members FROM ft_platform.member_history
+        WHERE observed_at<to_timestamp(y) ORDER BY observed_at DESC LIMIT 1)
+    ) ORDER BY x) FROM buckets LEFT JOIN activity a USING(x) LEFT JOIN registrations r USING(x))
+ ))::text FROM span,origin
+) END FROM gate
 "#;
 
 // Registry projection only. A stored binding does not prove provider availability.
@@ -1175,6 +1225,13 @@ impl BrowserSessionService {
                 || (mutation && req.operation != "review" && !session.telegram_owner)
             {
                 return Err(E::Forbidden("PLATFORM_ADMIN_DENIED"));
+            }
+            if req.operation != "audit" {
+                if let Some(end) = req.until_secs {
+                    if end > uow.db_utc().await.map_err(unavailable)?.value().timestamp() {
+                        return Err(E::InvalidRequest("INVALID_PLATFORM_ADMIN_REQUEST"));
+                    }
+                }
             }
             let mut locked = mfa_store::lock_op(&mut uow).await.map_err(unavailable)?;
             let sid = session.session_id.clone();

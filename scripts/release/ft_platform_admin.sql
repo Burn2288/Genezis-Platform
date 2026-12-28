@@ -206,6 +206,51 @@ COMMIT;
 
 -- S1 iteration 2. Existing installations apply only this transaction.
 BEGIN;
+-- R83: retain only changes to the platform-wide distinct member count.
+-- Same active intersection as overview_metrics. No identities in history.
+CREATE TABLE IF NOT EXISTS ft_platform.member_history (
+ observed_at timestamptz PRIMARY KEY, members bigint CHECK (members >= 0)
+);
+REVOKE ALL ON ft_platform.member_history FROM PUBLIC;
+GRANT SELECT ON ft_platform.member_history TO genezis_runtime;
+CREATE OR REPLACE FUNCTION ft_platform.member_count(doc jsonb) RETURNS bigint
+LANGUAGE sql IMMUTABLE SET search_path=pg_catalog AS $$
+ WITH active AS (
+  SELECT key FROM jsonb_each(doc#>'{authority,projects}')
+  WHERE key=value->>'id' AND value->>'status'='ACTIVE'
+    AND doc#>>ARRAY['project_team','projects',key,'id']=key
+ )
+ SELECT CASE WHEN EXISTS (SELECT FROM active)
+   THEN count(DISTINCT value->>'subject_id') END
+ FROM jsonb_each(doc#>'{authority,memberships}')
+ WHERE value->>'status'='ACTIVE' AND value->>'subject_id'<>''
+   AND value->>'project_id' IN (SELECT key FROM active)
+$$;
+REVOKE ALL ON FUNCTION ft_platform.member_count(jsonb) FROM PUBLIC;
+CREATE OR REPLACE FUNCTION ft_platform.observe_members() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+DECLARE n bigint;
+BEGIN
+ IF NEW.id <> 'isolated-functional' THEN RETURN NULL; END IF;
+ IF TG_OP='UPDATE' AND NEW.payload#>'{authority,memberships}' IS NOT DISTINCT FROM OLD.payload#>'{authority,memberships}'
+   AND NEW.payload#>'{authority,projects}' IS NOT DISTINCT FROM OLD.payload#>'{authority,projects}'
+   AND NEW.payload#>'{project_team,projects}' IS NOT DISTINCT FROM OLD.payload#>'{project_team,projects}'
+ THEN RETURN NULL; END IF;
+ n:=ft_platform.member_count(NEW.payload);
+ IF TG_OP='INSERT' OR n IS DISTINCT FROM
+    (SELECT members FROM ft_platform.member_history ORDER BY observed_at DESC LIMIT 1)
+ THEN INSERT INTO ft_platform.member_history VALUES(clock_timestamp(),n); END IF;
+ RETURN NULL;
+END $$;
+REVOKE ALL ON FUNCTION ft_platform.observe_members() FROM PUBLIC;
+DROP TRIGGER IF EXISTS ft_member_history ON dev11_mfa.state;
+CREATE TRIGGER ft_member_history AFTER INSERT OR UPDATE OF payload ON dev11_mfa.state
+FOR EACH ROW EXECUTE FUNCTION ft_platform.observe_members();
+INSERT INTO ft_platform.member_history
+ SELECT clock_timestamp(),ft_platform.member_count(payload)
+ FROM dev11_mfa.state WHERE id='isolated-functional'
+ AND NOT EXISTS (SELECT FROM ft_platform.member_history);
+
 CREATE OR REPLACE FUNCTION ft_platform.browse(sid text, owner_pin text, req jsonb)
 RETURNS text LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog AS $$
 DECLARE
@@ -216,6 +261,7 @@ DECLARE
  skip_rows bigint := coalesce((req->>'offset')::bigint,0);
  user_window text := req->>'user_window';
  window_start timestamptz;
+ window_end timestamptz := date_trunc('second',statement_timestamp());
  ctx text;
  caps jsonb;
  snapshot jsonb;
@@ -233,11 +279,20 @@ BEGIN
     (op IN ('resources','timeline') AND coalesce(pid,'')='') OR (op='users' AND pid IS NOT NULL) OR length(needle)>128 OR
     page_size NOT BETWEEN 1 AND 100 OR skip_rows NOT BETWEEN 0 AND 4294967295
  THEN RETURN 'denied'; END IF;
- IF req ? 'user_window' OR req ? 'period_days' THEN
-   IF op <> 'users' OR coalesce(user_window,'') NOT IN ('new','active')
-      OR coalesce(req->>'period_days','') NOT IN ('1','7','30') OR needle <> ''
+ IF req ?| ARRAY['user_window','period_days','from_secs','until_secs'] THEN
+   IF op <> 'users' OR coalesce(user_window,'') NOT IN ('new','active') OR needle <> ''
    THEN RETURN 'denied'; END IF;
-   window_start := statement_timestamp() - (req->>'period_days')::integer * interval '24 hours';
+   IF req ? 'period_days' THEN
+     IF req ?| ARRAY['from_secs','until_secs'] OR coalesce(req->>'period_days','') NOT IN ('1','7','30')
+     THEN RETURN 'denied'; END IF;
+     window_start := window_end - (req->>'period_days')::integer * interval '24 hours';
+   ELSE
+     IF coalesce(req->>'from_secs','') !~ '^[0-9]{1,12}$'
+       OR coalesce(req->>'until_secs','') !~ '^[0-9]{1,12}$' THEN RETURN 'denied'; END IF;
+     window_start := to_timestamp((req->>'from_secs')::bigint);
+     window_end := to_timestamp((req->>'until_secs')::bigint);
+     IF window_start >= window_end OR window_end > statement_timestamp() THEN RETURN 'denied'; END IF;
+   END IF;
  END IF;
  SELECT payload INTO STRICT snapshot FROM dev11_mfa.state
  WHERE id='isolated-functional' FOR SHARE;
@@ -289,14 +344,14 @@ BEGIN
    LEFT JOIN ft_platform.admin d ON d.subject_id=u.subject_id
    -- Same audience, binding and exact-hour interval as the overview, before paging.
    WHERE op='users' AND CASE user_window
-     WHEN 'new' THEN i.created_at BETWEEN window_start AND statement_timestamp()
+     WHEN 'new' THEN i.created_at >= window_start AND i.created_at < window_end
      WHEN 'active' THEN EXISTS (
        SELECT FROM dev10_identity.session sess
        JOIN dev10_identity.session caller ON caller.id=sid
          AND sess.audience=caller.audience AND sess.audience_binding_id=caller.audience_binding_id
        WHERE sess.subject_id=u.subject_id AND sess.purpose='STANDARD'
-         AND sess.last_activity_at >= i.created_at
-         AND sess.last_activity_at BETWEEN window_start AND statement_timestamp()
+         AND ((sess.created_at >= greatest(i.created_at,window_start) AND sess.created_at < window_end)
+           OR (sess.last_activity_at >= greatest(i.created_at,window_start) AND sess.last_activity_at < window_end))
      )
      ELSE true END
  ), filtered AS (
@@ -328,7 +383,7 @@ BEGIN
  INTO result FROM totals;
  IF user_window IS NOT NULL THEN
    RETURN (result::jsonb || jsonb_build_object('period_days',(req->>'period_days')::integer,
-     'user_window',user_window))::text;
+     'from_secs',req->'from_secs','until_secs',req->'until_secs','user_window',user_window))::text;
  END IF;
  RETURN result;
 END $$;
