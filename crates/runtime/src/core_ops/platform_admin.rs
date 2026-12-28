@@ -165,6 +165,8 @@ struct Request {
     rights: Option<Vec<String>>,
     before: Option<i64>,
     event_seq: Option<i64>,
+    metric: Option<String>,
+    project_status: Option<String>,
     period_days: Option<u8>,
     user_window: Option<String>,
     audit_actor: Option<String>,
@@ -208,6 +210,13 @@ impl Request {
     fn validate(&self) -> Result<bool, BrowserSessionError> {
         let invalid = BrowserSessionError::InvalidRequest("INVALID_PLATFORM_ADMIN_REQUEST");
         let op = self.operation.as_str();
+        if self.metric.as_deref().is_some_and(|key| op != "overview"
+            || !matches!(key, "known_members" | "active_rules" | "problem_bindings")
+            || self.period_days.is_some() || self.from_secs.is_some() || self.until_secs.is_some())
+            || self.project_status.as_deref().is_some_and(|status| op != "projects"
+                || !matches!(status, "ACTIVE" | "STAGED")) {
+            return Err(invalid);
+        }
         if self.owner_subject_id.as_deref().is_some_and(|id| op != "projects" || !is_valid_opaque_id(id)) {
             return Err(invalid);
         }
@@ -311,7 +320,7 @@ impl Request {
             {
                 return Err(invalid);
             }
-        } else if self.project_id.is_some() || self.q.is_some() || self.limit.is_some() || (!matches!(op, "bots" | "resource_registry" | "registrations" | "project_creations" | "appointments" | "rights_changes" | "connections") && !self.history() && self.offset.is_some()) {
+        } else if self.project_id.is_some() || self.q.is_some() || self.limit.is_some() || (!matches!(op, "bots" | "resource_registry" | "registrations" | "project_creations" | "appointments" | "rights_changes" | "connections") && !self.history() && self.metric.is_none() && self.offset.is_some()) {
             return Err(invalid);
         }
         for id in [&self.audit_actor, &self.audit_target].into_iter().flatten() {
@@ -397,6 +406,22 @@ fn r83_stats_bounds_are_paired_and_scoped() {
         bad[key] = value;
         assert!(!valid(bad));
     }
+}
+
+#[cfg(test)]
+#[test]
+fn overview_lists_only_accept_registry_metrics() {
+    use serde_json::json;
+    let valid = |v| matches!(serde_json::from_value::<Request>(v).unwrap().validate(), Ok(false));
+    for field in ["known_members","active_rules","problem_bindings"] {
+        let mut req = json!({"request_id":"stat-list","operation":"overview","metric":field,"offset":25});
+        assert!(valid(req.clone()));
+        req["operation"] = json!("users");
+        assert!(!valid(req));
+    }
+    assert!(!valid(json!({"request_id":"stat-list","operation":"overview","metric":"private"})));
+    assert!(valid(json!({"request_id":"stat-list","operation":"projects","project_status":"STAGED"})));
+    assert!(!valid(json!({"request_id":"stat-list","operation":"projects","project_status":"ALL"})));
 }
 
 // Candidate IDs come from visible profiles or a verified exact Telegram username.
@@ -1113,7 +1138,10 @@ fn user_tickets(
     json!({"offset":offset,"next_offset":next,"items":items})
 }
 
-fn overview_metrics(state: &crate::mfa::MfaState, subject: &str, now: i64, value: &mut Value) {
+fn overview_metrics(state: &crate::mfa::MfaState, subject: &str, now: i64, value: &mut Value,
+    metric: Option<&str>, offset: usize,
+) -> Vec<Value> {
+    let mut rows = Vec::new();
     use crate::core_ops::portal::support::platform;
     use crate::core_ops::rule_editor::{authz, model::{RuleEditorCapability, RuleLifecycleState}};
     use std::collections::BTreeSet;
@@ -1123,22 +1151,42 @@ fn overview_metrics(state: &crate::mfa::MfaState, subject: &str, now: i64, value
         .filter(|(id, p)| *id == &p.id && p.status == ProjectStatus::Active
             && state.project_team.projects.get(*id).is_some_and(|record| record.id == p.id))
         .map(|(id, _)| id.as_str()).collect();
-    let members: BTreeSet<_> = authority.memberships.values()
+    let mut members = std::collections::BTreeMap::<&str, BTreeSet<&str>>::new();
+    for m in authority.memberships.values()
         .filter(|m| m.status == Status::Active && active.contains(m.project_id.as_str())
             && !m.subject_id.is_empty())
-        .map(|m| m.subject_id.as_str()).collect();
+    {
+        members.entry(m.subject_id.as_str()).or_default().insert(m.project_id.as_str());
+    }
+    if metric == Some("known_members") {
+        // Only names already visible via the live public profile projection.
+        // Never serialize the membership key or link anonymous rows across requests.
+        let names = published_names(state, subject, "", now);
+        for (id, projects) in members.iter().skip(offset).take(25) {
+            rows.push(json!({"name":names.get(*id).filter(|n| !n.is_empty()),
+                "projects":projects.len()}));
+        }
+    }
     value["known_members"] = json!((!active.is_empty()).then_some(members.len()));
 
     let readable: BTreeSet<_> = active.into_iter().filter(|id|
         authz::require_rule_capability(authority, &state.rule_editor, id, subject,
             RuleEditorCapability::RuleRead, now).is_ok()).collect();
-    let published = state.rule_editor.rules.values().filter(|rule|
+    let mut published = 0usize;
+    for rule in state.rule_editor.rules.values().filter(|rule|
         readable.contains(rule.tenant_id.as_str()) && rule.latest_state != RuleLifecycleState::Disabled
         && rule.published_version.and_then(|v| rule.versions.get(&v))
             .is_some_and(|v| v.state == RuleLifecycleState::Published && v.rule_id == rule.rule_id
-                && v.tenant_id == rule.tenant_id)).count();
+                && v.tenant_id == rule.tenant_id)) {
+        if metric == Some("active_rules") && published >= offset && rows.len() < 25 {
+            rows.push(json!({"id":rule.rule_id,"project":rule.tenant_id,
+                "version":rule.published_version}));
+        }
+        published += 1;
+    }
     value["active_rules"] = json!((!readable.is_empty()).then_some(published));
 
+    if metric.is_some() { return rows; }
     // Use the same live context and queue visibility checks as the support screen.
     let context = value["queue_context"].take();
     if let Some(object) = value.as_object_mut() {
@@ -1149,6 +1197,7 @@ fn overview_metrics(state: &crate::mfa::MfaState, subject: &str, now: i64, value
     let open = count(json!({"view":"QUEUE"})).and_then(|all|
         all.checked_sub(count(json!({"view":"QUEUE","state":"CLOSED"}))?));
     value["open_tickets"] = json!(open);
+    rows
 }
 
 fn bot_registry(
@@ -1286,6 +1335,8 @@ impl BrowserSessionService {
                 NAME_SEARCH_SQL
             } else if matches!(req.operation.as_str(), "registrations" | "project_creations" | "appointments" | "rights_changes") {
                 OBJECT_HISTORY_SQL
+            } else if req.metric.is_some() {
+                "SELECT ft_platform.dispatch($1,$2,$3::text::jsonb)"
             } else if req.operation == "overview" {
                 OVERVIEW_SQL
             } else if req.operation == "audit" && (req.audit_actor.is_some() || req.audit_target.is_some()
@@ -1414,12 +1465,18 @@ impl BrowserSessionService {
                 let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
                 let mut bots = std::collections::BTreeSet::new();
                 let mut bindings = 0usize;
-                overview_metrics(&locked.state, &session.subject_id, now, &mut value);
+                let offset = req.offset.unwrap_or(0) as usize;
+                let metric = req.metric.as_deref();
+                let mut rows = overview_metrics(&locked.state, &session.subject_id, now,
+                    &mut value, metric, offset);
                 let mut problems = 0usize;
                 for (binding, mirror) in registry_bindings(&locked.state, &session.subject_id, now, None) {
                     bots.insert(binding.bot_id.as_str());
                     bindings += 1;
                     if registry_binding_status(&locked.state, binding, mirror) == "UNKNOWN" {
+                        if metric == Some("problem_bindings") && problems >= offset && rows.len() < 25 {
+                            rows.push(json!({"id":binding.id,"project":binding.project_id}));
+                        }
                         problems += 1;
                     }
                 }
@@ -1438,6 +1495,12 @@ impl BrowserSessionService {
                 value["groups"] = json!(groups);
                 value["channels"] = json!(channels);
                 value["resources"] = json!(groups + channels);
+                if let Some(key) = metric {
+                    let total = value[key].as_u64().ok_or(E::Forbidden("PLATFORM_ADMIN_DENIED"))?;
+                    let next = offset as u64 + rows.len() as u64;
+                    value = json!({"metric":key,"offset":offset,"total":total,"items":rows,
+                        "next_offset":(next < total).then_some(next)});
+                }
             }
             if matches!(req.operation.as_str(), "context" | "support") {
                 use crate::core_ops::portal::support::platform;

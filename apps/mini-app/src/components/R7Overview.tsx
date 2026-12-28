@@ -35,13 +35,78 @@ type OverviewCounts = Counts & StatsReply & {
   active_users?: number | null;
 };
 
+type Detail = "known_members" | "active_rules" | "problem_bindings";
+type Row = {name?: string | null; projects?: number; id?: string; project?: string; version?: number};
+type Page = {metric:Detail; offset:number; total:number; next_offset:number|null; items:Row[]};
+
+function MetricList({kind,title,close}:{kind:Detail;title:string;close:()=>void}) {
+  const {t,locale} = usePlatformText();
+  const ru = locale === "ru";
+  const [offset, move] = useState(0);
+  const [revision,retry] = useState(0);
+  const [page,setPage] = useState<Page>();
+  const [failed,fail] = useState(false);
+  useEffect(() => {
+    let current = true;
+    request<Page>("overview",{metric:kind,offset}).then(data => {
+      if (!current) return;
+      if (data.metric !== kind || data.offset !== offset ||
+          !Number.isSafeInteger(data.total) || data.total < 0 ||
+          data.next_offset !== (offset+25 < data.total ? offset+25 : null) ||
+          !Array.isArray(data.items) ||
+          data.items.length !== Math.min(25,Math.max(0,data.total-offset)) ||
+          !data.items.every(row => row && (kind === "known_members"
+            ? (row.name === null || typeof row.name === "string") &&
+              typeof row.projects === "number" && Number.isSafeInteger(row.projects) && row.projects > 0
+            : typeof row.id === "string" && !!row.id && typeof row.project === "string" && !!row.project &&
+              (kind !== "active_rules" || Number.isSafeInteger(row.version))))) throw Error();
+      if (offset > 0 && !data.items.length) { move(0); return; }
+      setPage(data);
+    }).catch(() => { if (current) fail(true); });
+    return () => {current=false;};
+  },[kind,offset,revision]);
+  function go(next:number) {
+    setPage(undefined);
+    fail(false);
+    if (next === offset) retry(n=>n+1);
+    else move(next);
+  }
+  return <SafeDialog open title={title} onClose={close}>
+    {failed ? <p role="alert">{ru ? "Список недоступен. Проверьте права и обновите данные."
+      : "List unavailable. Check your access and refresh."}</p>
+      : !page ? <p role="status">{t("Загружаем…")}</p> : <>
+        <small role="status">{page.total
+          ? (offset+1)+"–"+(offset+page.items.length)+" / "+page.total
+          : t("Записей нет")}</small>
+        <div className="r6-list s6-list">{page.items.map((row,i) =>
+          <article className="at-box stack-xs" key={offset+i} style={{overflowWrap:"anywhere"}}>
+            {kind === "known_members" ? <>
+              <strong>{row.name ? <bdi>{row.name}</bdi> :
+                (ru ? "Участник №" : "Member #")+(offset+i+1)}</strong>
+              <small>{ru ? "Действующих проектов" : "Active projects"} · {row.projects}</small>
+            </> : <>
+              <strong>{kind === "active_rules" ? (ru ? "Правило" : "Rule") :
+                (ru ? "Привязка" : "Binding")} · <bdi>{row.id}</bdi></strong>
+              <small>{ru ? "Проект" : "Project"} · <bdi>{row.project}</bdi></small>
+              <small>{kind === "active_rules"
+                ? (ru ? "Опубликованная версия" : "Published version")+" · "+row.version
+                : (ru ? "Данные привязки расходятся" : "Binding records disagree")}</small>
+            </>}
+          </article>)}</div>
+        {offset > 0 && <button type="button" onClick={()=>go(offset-25)}>{t("Предыдущая страница")}</button>}
+        {page.next_offset !== null && <button type="button" onClick={()=>go(offset+25)}>{t("Следующая страница")}</button>}
+      </>}
+    {(page || failed) && <button type="button" className="r4-secondary" onClick={()=>go(offset)}>{t("Обновить")}</button>}
+  </SafeDialog>;
+}
+
 return function Overview({ reportTickets, searching, audit, days, setDays, totals, showTotals, openBots, openResources, users, projects, staff, operations }: {
   reportTickets: (value: number | undefined) => void;
   searching: boolean;
   totals: boolean;
   showTotals: (next: boolean) => void;
   users: (period?: "active" | "new") => void;
-  projects: () => void;
+  projects: (status: "ACTIVE" | "STAGED") => void;
   staff: (status: string) => void;
   operations: () => void;
   support?: () => void;
@@ -89,6 +154,10 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
   const [selected, select] = useState<"new" | "members">("new");
   const ru = locale === "ru";
   const missing = t("нет данных");
+  const [detail, openList] = useState<Detail>();
+  const list = detail && <MetricList kind={detail} close={()=>openList(undefined)}
+    title={detail === "known_members" ? (ru ? "Участники проектов" : "Project members") :
+      detail === "active_rules" ? t("Активные правила") : t("Проблемные подключения")} />;
   function metric(title: string, value: string, open?: () => void) {
     const content = <>
       <span style={{flex:1,minWidth:0,textAlign:"start",overflowWrap:"anywhere"}}>
@@ -169,12 +238,13 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
                 aria-label={t("Активные пользователи") + " · " + active + " · " + period}
                 onClick={() => users("active")}>{activeContent}</button>
             : <div className="r81-value r81-active">{activeContent}</div>}
-          {isNew && signedUp !== missing
+          {value !== missing
             ? <button type="button" className="r81-value r81-selected"
-                aria-label={label + " · " + value + " · " + period}
-                onClick={() => users("new")}>{selectedContent}</button>
+                aria-label={label + " · " + value + (isNew ? " · " + period : "")}
+                onClick={() => isNew ? users("new") : openList("known_members")}>{selectedContent}</button>
             : <div className="r81-value r81-selected">{selectedContent}</div>}
         </div>
+        {list}
         {chart}
         <div className="r81-bottom">
           <button type="button" className="r81-period"
@@ -243,6 +313,7 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
         <span>{ru ? "Итоги за период" : "Period totals"}</span>
         <small>{period}</small>
       </div>
+      {list}
       {chart}
         <div className="r6-list">
           {metric(t("Активные пользователи"),active,() => users("active"))}
@@ -252,18 +323,19 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
         <h3>{ru ? "Сейчас" : "Now"}</h3>
         <div className="r6-list">
           {metric(ru ? "Пользователи" : "Users",total,() => users())}
-          {metric(ru ? "Участники проектов" : "Project members",members)}
+          {metric(ru ? "Участники проектов" : "Project members",members,()=>openList("known_members"))}
           {countKeys.filter(k => k !== "verified_users").map(k =>
             metric(t(metrics[k]),snapshot.counts[k].toLocaleString(locale),
               k.endsWith("_admins") ? () => staff(k.split("_")[0]) :
               k === "resources" ? () => openResources("") :
-              k === "operations" ? (audit ? operations : undefined) : projects))}
+              k === "operations" ? (audit ? operations : undefined) :
+              () => projects(k === "active_projects" ? "ACTIVE" : "STAGED")))}
           {metric(t("Боты"),registryCount("bots"),openBots)}
           {metric(t("Привязки"),registryCount("bot_bindings"),openBots)}
           {metric(t("Группы"),registryCount("groups"),() => openResources("GROUP"))}
           {metric(t("Каналы"),registryCount("channels"),() => openResources("CHANNEL"))}
-          {metric(t("Проблемные подключения"),registryCount("problem_bindings"))}
-          {metric(t("Активные правила"),registryCount("active_rules"))}
+          {metric(t("Проблемные подключения"),registryCount("problem_bindings"),()=>openList("problem_bindings"))}
+          {metric(t("Активные правила"),registryCount("active_rules"),()=>openList("active_rules"))}
         </div>
         <small>{ru ? "Обновлено" : "Updated"} · {snapshot.received.toLocaleString(locale, {
           day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", timeZoneName:"short"
