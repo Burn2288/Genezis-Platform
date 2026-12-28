@@ -45,9 +45,10 @@ import { PersonalFactors } from "../components/PersonalFactors";
 
 export interface SettingsViewProps {
   onBack?: () => void;
+  embedded?: boolean;
 }
 
-export function SettingsView({ onBack }: SettingsViewProps) {
+export function SettingsView({ onBack, embedded = false }: SettingsViewProps) {
   const { operatorUI, sessionKey } = useSession();
   const { t, translateErrorCode } = useI18n();
   const {
@@ -90,13 +91,10 @@ export function SettingsView({ onBack }: SettingsViewProps) {
     });
   };
 
-  return (
-    <section
-      className="settings-view stack-md"
-      data-testid="settings-view"
-      aria-labelledby="settings-heading"
-    >
+  const motion = embedded ? "personal-motion" : "reduced-motion";
+  const preferences = <>
       <div className="stack-sm">
+        {!embedded && <>
         <div
           style={{
             display: "flex",
@@ -122,7 +120,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
             </button>
           )}
         </div>
-
+        </>}
         <div
           style={{
             display: "flex",
@@ -209,16 +207,16 @@ export function SettingsView({ onBack }: SettingsViewProps) {
         </div>
       )}
 
-      {operatorUI && <div className="r4-tabs" role="group" aria-label={t.settings.title}>
+      {operatorUI && !embedded && <div className="r4-tabs" role="group" aria-label={t.settings.title}>
         {(["appearance","language","security"] as const).map((id,i) =>
           <button type="button" key={id} aria-pressed={panel === id} onClick={() => choose(id)}>
             {(locale === "ru" ? ["Внешний вид","Язык","Безопасность и сеансы"] :
               ["Appearance","Language","Security and sessions"])[i]}
           </button>)}
       </div>}
-      {operatorUI && panel === "appearance" && <AtlasTheme ru={locale === "ru"} />}
+      {operatorUI && !embedded && panel === "appearance" && <AtlasTheme ru={locale === "ru"} />}
       <form className="stack-md" hidden={security} onSubmit={(ev) => void handleSubmit(ev)} noValidate>
-        <fieldset hidden={operatorUI && panel !== "language"}
+        <fieldset hidden={!embedded && operatorUI && panel !== "language"}
           className="card stack-sm"
           style={{ border: "1px solid var(--border-subtle, #E2E8F0)", margin: 0 }}
         >
@@ -261,7 +259,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           </div>
         </fieldset>
 
-        <fieldset hidden={operatorUI && panel !== "appearance"}
+        <fieldset hidden={!embedded && operatorUI && panel !== "appearance"}
           className="card stack-sm"
           style={{ border: "1px solid var(--border-subtle, #E2E8F0)", margin: 0 }}
         >
@@ -270,7 +268,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           </legend>
 
           <label
-            htmlFor="reduced-motion-input"
+            htmlFor={motion + "-input"}
             style={{
               display: "flex",
               alignItems: "center",
@@ -285,7 +283,7 @@ export function SettingsView({ onBack }: SettingsViewProps) {
                 {t.settings.reducedMotionLabel}
               </span>
               <span
-                id="reduced-motion-desc"
+                id={motion + "-desc"}
                 className="text-muted"
                 style={{ display: "block", fontSize: "0.875rem" }}
               >
@@ -293,12 +291,12 @@ export function SettingsView({ onBack }: SettingsViewProps) {
               </span>
             </span>
             <input
-              id="reduced-motion-input"
+              id={motion + "-input"}
               type="checkbox"
               role="switch"
               data-testid="reduced-motion-toggle"
               aria-checked={draftReducedMotion}
-              aria-describedby="reduced-motion-desc"
+              aria-describedby={motion + "-desc"}
               checked={draftReducedMotion}
               disabled={isBusy}
               style={{
@@ -354,11 +352,24 @@ export function SettingsView({ onBack }: SettingsViewProps) {
           </details>
         </div>
       </form>
-      {operatorUI && authenticated && <section className="r4-section" hidden={!security}>
+    </>;
+  const account = operatorUI && authenticated && <section className="r4-section" hidden={!embedded && !security}>
         <CurrentSessionSettings key={sessionKey} ru={locale === "ru"} saving={status === "saving"} />
         <PersonalFactors ru={locale === "ru"} />
         <ProfilePrivacySettings locale={locale} />
-      </section>}
+      </section>;
+  if (embedded) return <div className="r5-options">
+    <details><summary>{locale === "ru" ? "Язык и анимация" : "Language and motion"}</summary>
+      <div className="stack-sm">{preferences}</div>
+    </details>
+    {account && <details><summary>{locale === "ru" ? "Безопасность и сеансы" : "Security and sessions"}</summary>
+      {account}
+    </details>}
+  </div>;
+  return (
+    <section className="settings-view stack-md" data-testid="settings-view" aria-labelledby="settings-heading">
+      {preferences}
+      {account}
     </section>
   );
 }

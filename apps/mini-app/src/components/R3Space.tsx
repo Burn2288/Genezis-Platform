@@ -1,3 +1,5 @@
+import "./R5Shell.css";
+import { SettingsView } from "../screens/SettingsView";
 import { createContext, useEffect, useState } from "react";
 import { R3Icon } from "./R3";
 import { SafeDialog } from "./SafeDialog";
@@ -50,7 +52,7 @@ export function SpacePicker({ ru, user, admin }: {
   );
 }
 
-export function PersonalOptions({ ru, prefs, admin, switchSpace, settings }: {
+export function PersonalOptions({ ru, prefs, admin, switchSpace }: {
   ru: boolean; prefs: ReturnType<typeof useSpacePreferences>; admin: boolean;
   switchSpace?: () => void; settings?: () => void;
 }) {
@@ -75,13 +77,11 @@ export function PersonalOptions({ ru, prefs, admin, switchSpace, settings }: {
         <small>{ru ? "При следующем запуске на этом устройстве" : "Next time on this device"}</small>
       </>}
       {temporary && <p role="status">{ru ? "Настройки действуют до закрытия приложения." : "Changes last until you close the app."}</p>}
-      {settings && <button type="button" className="at-link" onClick={() => { show(false); settings(); }}>
-        {ru ? "Все настройки" : "All settings"}
+      {switchSpace && <button type="button" className="r5-switch" onClick={() => { show(false); switchSpace(); }}>
+        {admin ? (ru ? "В режим пользователя" : "Switch to user mode")
+          : (ru ? "В админ-панель" : "Open admin panel")}
       </button>}
-      {switchSpace && <button type="button" className="r3-primary" onClick={() => { show(false); switchSpace(); }}>
-        {admin ? (ru ? "Перейти в пользовательский интерфейс" : "Switch to user view")
-          : (ru ? "Перейти в админ-панель" : "Switch to admin view")}
-      </button>}
+      {open && <SettingsView embedded />}
     </SafeDialog>
   </>;
 }
@@ -129,12 +129,20 @@ async function notices(subject: string, admin: boolean, signal: AbortSignal): Pr
   };
 }
 
+// Atlas remounts the bell on route changes. Keep only the last scroll offset.
+let journal: { subject: string; origin: string; top: number } | undefined;
+
 export function NoticeBell({ subject, admin, ru, onProject, related }: {
   onProject: (workspace: Workspace, id: string) => void;
   related?: NoticeLink;
   subject: string; admin: boolean; ru: boolean;
 }) {
-  const [open, show] = useState(false);
+  const [open, show] = useState(() => !admin && journal?.subject === subject &&
+    journal.origin === location.href);
+  useEffect(() => {
+    if (admin || journal?.subject !== subject ||
+        (journal.origin !== location.href && !location.pathname.endsWith("/projects"))) journal = undefined;
+  }, [admin, subject]);
   const [feed, set] = useState<Feed>();
   const [attempt, retry] = useState(0);
   const title = ru ? "Уведомления" : "Notifications";
@@ -155,16 +163,25 @@ export function NoticeBell({ subject, admin, ru, onProject, related }: {
           <button className="r3-primary" type="button" onClick={() => {
             set(undefined); retry(n => n + 1);
           }}>{ru ? "Повторить" : "Retry"}</button>
-        </> : "events" in feed ? feed.events.length ? feed.events.map((e, i) =>
-          <article className="r3-card" key={i}>
-            <strong><bdi>{e.name}</bdi></strong>
-            <p>{eventLabels[e.kind][ru ? 0 : 1]}</p>
-            <small>{new Date(e.at * 1000).toLocaleString(ru ? "ru-RU" : "en-GB")}</small>
-            <button className="at-link" type="button" onClick={() => {
-              show(false);
-              onProject(feed.workspace, e.project);
-            }}>{ru ? "Показать в проектах" : "Show in projects"}</button>
-          </article>) : <p>{ru ? "Нет недавних событий проектов" : "No recent project events"}</p>
+        </> : "events" in feed ? feed.events.length ? <div className="r5-journal"
+          ref={node => {
+            if (node && journal?.subject === subject) {
+              node.scrollTop = journal.top;
+              journal = undefined;
+            }
+          }}>
+          {feed.events.map((e, i) => <button type="button" key={i} onClick={event => {
+            journal = { subject, origin: location.href, top: event.currentTarget.parentElement?.scrollTop ?? 0 };
+            show(false);
+            onProject(feed.workspace, e.project);
+          }}>
+            <span><strong>{eventLabels[e.kind][ru ? 0 : 1]}</strong>
+              <small>{ru ? "Проект · " : "Project · "}<bdi>{e.name}</bdi></small></span>
+            <time>{new Date(e.at * 1000).toLocaleString(ru ? "ru-RU" : "en-GB",
+              {day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit"})}</time>
+            <span aria-hidden="true">›</span>
+          </button>)}
+        </div> : <p>{ru ? "Нет недавних событий проектов" : "No recent project events"}</p>
         : feed.tickets || feed.failures ? <PlatformNotifications ru={ru} related={related} {...feed} />
         : <p>{ru ? "Нет включённых источников" : "No sources enabled"}</p>)}
     </SafeDialog>

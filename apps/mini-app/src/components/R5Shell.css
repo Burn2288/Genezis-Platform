@@ -1,0 +1,25 @@
+.atlas[data-mode]:not([data-mode=picker]) :is(.r3-card,.at-box,.r3-tile) {padding:11px 12px}
+.atlas[data-mode]:not([data-mode=picker]) :is(.r3-row,.at-link) {min-height:44px;padding:5px 10px;gap:8px}
+.atlas[data-mode]:not([data-mode=picker]) .r3-tile {min-height:104px}
+.atlas[data-mode]:not([data-mode=picker]) :is(.r4-section,.r4-form,.r4-card) {gap:10px}
+.atlas[data-mode]:not([data-mode=picker]) :is(.r4-form,.r4-card) {padding:13px}
+.atlas[data-mode]:not([data-mode=picker]) :is(.r3-row,.r3-tile,.r4-card,.r3-card) strong {font-weight:600}
+.atlas[data-mode] .safe-dialog {overscroll-behavior:contain}
+.atlas[data-mode] button.r5-switch {
+  min-height:44px;width:100%;margin-block:10px;padding:6px 10px;border:0;border-radius:12px;
+  color:var(--r3-accent);background:var(--r3-soft);font-size:14px;font-weight:500
+}
+.r5-options > details {border-top:1px solid var(--r4-line)}
+.r5-options > details > summary {cursor:pointer;min-height:44px;box-sizing:border-box;padding:11px 0;font-weight:500}
+.r5-options > details[open] {padding-bottom:10px}
+.r5-journal {max-height:55dvh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
+.atlas[data-mode] .r5-journal button {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,5.5em) auto;align-items:center;
+  width:100%;min-height:48px;gap:8px;padding:10px 4px;text-align:left;color:inherit;
+  background:none;border:0;border-bottom:1px solid var(--r4-line);border-radius:0
+}
+.r5-journal button:focus-visible {outline-offset:-3px!important}
+.r5-journal strong {font-size:14px;font-weight:600}
+.r5-journal :is(time,small) {display:block;font-size:13px;color:var(--r3-muted)}
+.r5-journal time {text-align:right}
+.r5-journal [aria-hidden] {color:var(--r3-accent);font-size:20px}

@@ -81,7 +81,7 @@ export function SafeDialog({
     const handleKeyDown = (event: KeyboardEvent) => {
       const dialogEl = dialogRef.current;
       // The browser manages focus and Escape in a nested native detail dialog.
-      if (!dialogEl || dialogEl.querySelector("dialog[open]")) {
+      if (!dialogEl || dialogEl.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) {
         return;
       }
       trapFocusKeyDown(event, dialogEl, () => onCloseRef.current());
@@ -191,8 +191,11 @@ export function SafeDialog({
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
-              fontWeight: 700,
-              fontSize: "1.125rem",
+              fontWeight: 400,
+              fontSize: "1rem",
+              border: "none",
+              borderRadius: "50%",
+              background: "var(--r3-soft, var(--accent-soft))",
               padding: 0,
             }}
           >
