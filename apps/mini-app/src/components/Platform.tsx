@@ -1,6 +1,7 @@
 import { AdminPlanScope } from "./PlansEntitlementsPanel";
 import { R3Icon, R3Row, R3Title } from "./R3";
 import "./PlatformR3.css";
+import "./Admin51.css";
 import { PlatformSettings } from "./PlatformSettings";
 import { PlatformOp } from "./PlatformOp";
 import { useHome } from "../state/homeContext";
@@ -759,7 +760,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
       return allowed && [title, detail, extra].join(" ").toLocaleLowerCase().includes(term);
     });
     const placeholder = ru ? "Поиск по разделам" : "Search sections";
-    return <>
+    return <div className={totals ? undefined : "r51 admin51-home"} style={totals ? { display: "contents" } : undefined}>
       {!totals && <><div className="s2-line" ref={top}>
         <input type="search" aria-label={placeholder} placeholder={placeholder} value={search}
           maxLength={96} onChange={e => find(e.target.value)} />
@@ -774,11 +775,21 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
         users={openDirectory} projects={() => showBrowse(true)}
         staff={status => { searchAdmins(""); filterAdmins(status); openSection("staff"); }} operations={() => showOperations(true)}
         support={context.support_available === true ? () => openSection("support") : undefined} />}
-      {!totals && <><div className="s2-links">{matches.map(([icon,title,detail,onClick]) =>
-        <R3Row key={icon} icon={icon} title={title} detail={detail} disabled={busy || older} onClick={onClick} />)}</div>
-      {!matches.length && <p role="status">{ru ? "Разделы не найдены" : "No sections found"}</p>}
-      {registry && audit && !term && <RecentEvents />}</>}
-    </>;
+      {!totals && <>
+        {matches.length ? <div className="r51-list admin51-menu">
+          {matches.map(([icon,title,detail,onClick]) =>
+            <button key={icon} type="button" className="r51-row" disabled={busy || older} onClick={onClick}>
+              <R3Icon name={icon} size={18} />
+              <span className="admin51-copy">
+                <span className="r51-title">{title}</span>
+                {term && !title.toLocaleLowerCase().includes(term) && <span className="r51-meta">{detail}</span>}
+              </span>
+              <R3Icon name="go" size={16} />
+            </button>)}
+        </div> : <p role="status">{ru ? "Разделы не найдены" : "No sections found"}</p>}
+        {registry && audit && !term && <RecentEvents />}
+      </>}
+    </div>;
   }
   if (registry && section === "support" && context.support_available === true)
     return <PlatformSupport subjectId={context.subject_id} locale={locale} back={() => navigate("home")} />;
@@ -2288,6 +2299,32 @@ type OverviewCounts = Counts & {
   active_users?: number | null;
 };
 
+// The overview contract returns totals only. A local gallery may supply a
+// chronological series independently, without treating totals as samples.
+export function AdminActivityTrend({ period, ru, samples }: {
+  period: string; ru: boolean; samples?: readonly number[];
+}) {
+  if (!samples || samples.length < 2 || !samples.every(n => Number.isSafeInteger(n) && n >= 0)) {
+    return <small className="s2-trend r51-meta">{period} · {ru ? "Динамика пока недоступна" : "Trend unavailable"}</small>;
+  }
+  const low = Math.min(...samples);
+  const high = Math.max(...samples);
+  const points = samples.map((n,i) => {
+    const x = 160 * i / (samples.length - 1);
+    const y = high === low ? 14 : 25 - 22 * (n - low) / (high - low);
+    return [x,y].join(",");
+  });
+  const delta = samples[samples.length - 1] - samples[0];
+  return <div className="s2-trend admin51-chart">
+    <span>{ru ? "Активные" : "Active users"} · {period}</span>
+    <svg aria-hidden="true" viewBox="0 0 160 28" preserveAspectRatio="none">
+      <polyline points={points.join(" ")} fill="none" stroke="currentColor" strokeWidth="2"
+        strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+    <strong>{delta > 0 ? "+" : ""}{delta}</strong>
+  </div>;
+}
+
 function Overview({ audit, days, setDays, totals, showTotals, openBots, openResources, users, projects, staff, operations, support }: {
   totals: boolean;
   showTotals: (next: boolean) => void;
@@ -2375,7 +2412,8 @@ function Overview({ audit, days, setDays, totals, showTotals, openBots, openReso
         {metric(t("Открытые обращения"), registryCount("open_tickets"), support)}
       </div>
       {explanation && <p role="status">{explanation} · {ru ? "Для этого показателя доступно только общее число." : "Only the total is available for this metric."}</p>}
-      <small className="s2-trend">{period} · {ru ? "Нет данных для графика" : "No trend data"}</small>
+      {totals ? <small className="s2-trend">{period} · {ru ? "Нет данных для графика" : "No trend data"}</small>
+        : <AdminActivityTrend period={period} ru={ru} />}
       {totals && <>
         <h3>{ru ? "Пользователи и проекты" : "Users and projects"}</h3>
         <div className="s2-stats">
@@ -3069,7 +3107,7 @@ function Directory({
     </>}
   </section>;
   return (
-    <section className="r4-section" data-r4-level={selected ? "user" : "directory"}>
+    <section className={selected ? "r4-section" : "r4-section r51 admin51-users"} data-r4-level={selected ? "user" : "directory"}>
       <div className="s2-head">
       <button data-r4-back
         className="r4-back"
@@ -3077,7 +3115,7 @@ function Directory({
       >
         {t("← Назад")}
       </button>
-      {selected ? <h1>{identity}</h1> : <R3Title title={hiring ? (ru ? "Выбор сотрудника" : "Choose staff member") : t(plansFirst ? "Найти клиента" : "Подтверждённые пользователи")}
+      {selected ? <h1>{identity}</h1> : <R3Title title={hiring ? (ru ? "Выбор сотрудника" : "Choose staff member") : plansFirst ? t("Найти клиента") : (ru ? "Пользователи" : "Users")}
             help={locale === "ru" ? "Выберите поиск по Telegram или по опубликованному профилю. Откройте пользователя для просмотра проектов."
               : "Search Telegram identities or published profiles. Open a user to view projects."} />}
       </div>
@@ -3164,6 +3202,7 @@ function Directory({
               </button>
             </div>
             {filters && <>
+          <small className="r51-meta">{t("Подтверждённые пользователи")}</small>
           <label className="at-box ft-command">
             {locale === "ru" ? "Период по всему реестру" : "Registry-wide period"} · {days} {locale === "ru" ? "дн." : "days"}
             <select value={windowFilter ?? ""} onChange={e => {
@@ -3259,9 +3298,12 @@ function Directory({
           )}
           {page && (
             <>
-              <p role="status">
+              <p className="r51-meta" role="status">
                 {page.items.length
-                  ? locale === "en" ? `Showing ${offset + 1}–${offset + page.items.length} of ${page.total}` : `Показаны ${offset + 1}–${offset + page.items.length} из ${page.total}`
+                  ? roleFilter
+                    ? (ru ? "На странице" : "On this page") + " · " + visible.length + " / " + page.items.length
+                    : (ru ? "Найдено" : "Found") + " · " + page.total +
+                      (page.total > pageSize ? ` · ${offset + 1}–${offset + page.items.length}` : "")
                   : offset
                     ? t("Список изменился. Вернитесь на первую страницу.")
                     : q || windowFilter
@@ -3269,20 +3311,39 @@ function Directory({
                       : t("Подтверждённых пользователей пока нет.")}
               </p>
               {!filters && page.items.length > 0 && !visible.length && <p>{ru ? "На странице нет совпадений. Измените фильтры." : "No matching rows on this page. Adjust filters."}</p>}
-              {visible.map((u) => (
-                <button
-                  className="at-link" data-subject={u.subject_id}
-                  key={u.subject_id}
-                  onClick={() => { open(u); if (plansFirst) visit("plans"); }}
-                >
-                  <span className="ft-project-name">
-                    <strong>{personLabel(u)}</strong>
-                    {badges(u)}
-                    {hasProfile(u) && <small>{ru ? "Проектов" : "Projects"} · {u.owned_projects}</small>}
-                  </span>
-                  <span aria-hidden="true">›</span>
-                </button>
-              ))}
+              {visible.length > 0 && <div className="r51-list admin51-people">
+                {visible.map(u => {
+                  const name = typeof u.display_name === "string" ? u.display_name.trim() : "";
+                  const tag = typeof u.telegram_username === "string" && u.telegram_username
+                    ? "@" + u.telegram_username.replace(/^@/, "") : "";
+                  const id = tag || readableSubject(u.subject_id);
+                  const platformRole = u.global_owner ? "owner"
+                    : u.admin_status === "active" || u.admin_status === "suspended" ? "admin" : "user";
+                  const exception = u.admin_status === "revoked" || u.admin_status === "suspended";
+                  return <button type="button" className="r51-row" key={u.subject_id} data-subject={u.subject_id}
+                    onClick={() => { open(u); if (plansFirst) visit("plans"); }}>
+                    <span className="admin51-copy">
+                      <span className="r51-title" dir="auto">{name || id}</span>
+                      {name && name !== id && <span className="r51-meta" dir="auto">{id}</span>}
+                    </span>
+                    {u.identity_state === "ESTABLISHED" && <span className="admin51-verified" role="img"
+                      aria-label={ru ? "Учётная запись подтверждена" : "Verified account"}
+                      title={ru ? "Учётная запись подтверждена" : "Verified account"}>
+                      <R3Icon name="shield" size={14} />
+                    </span>}
+                    <span className="admin51-role">
+                      <span className="r51-chip" data-role={platformRole}
+                        title={t(role(u))}>{platformRole === "owner" ? (ru ? "Владелец" : "Owner")
+                          : platformRole === "admin" ? (ru ? "Админ" : "Admin") : t(role(u))}</span>
+                      {exception && <span className="r51-meta admin51-exception">
+                        {u.admin_status === "revoked" ? (ru ? "Роль отозвана" : "Role revoked")
+                          : (ru ? "Приостановлен" : "Suspended")}
+                      </span>}
+                    </span>
+                    <R3Icon name="go" size={16} />
+                  </button>;
+                })}
+              </div>}
               {offset > 0 && (
                 <button
                   onClick={() =>
