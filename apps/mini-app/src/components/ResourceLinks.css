@@ -17,3 +17,7 @@
 @container (max-width: 255px) {
   .r3-links :is(.rl-tiles,[role=group]) { grid-template-columns:minmax(0,1fr) }
 }
+
+.r3-links .rl-tiles > details:only-child { grid-column:1 / -1 }
+.r3-links .rl-tiles > details:only-child > summary { flex-direction:row; align-items:center }
+.r3-links.s3-scope .rl-tiles > details:only-child > summary > svg:last-child { display:block }

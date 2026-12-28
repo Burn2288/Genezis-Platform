@@ -182,3 +182,44 @@
 .r51-projects .r5-roles .s3-heading + .s3-heading { border-top:1px solid var(--r6-line,#343642) }
 .atlas[data-mode] .s3-scope.r3-links :is(.rl-list,.rl-tiles) summary:focus-visible { outline-offset:-3px }
 .atlas[data-mode] .s3-scope.r3-links [aria-pressed=true] { background:var(--s3-accent); color:#11121a }
+
+/* Share the directory heading row with the existing Atlas back action. */
+.atlas[data-mode=user] main:has(> .at-back + .s3-settings[data-resource-directory]) > :is(.at-back,.s3-settings) {
+  grid-area:1 / 1;
+}
+.atlas[data-mode=user] main > .at-back:has(+ .s3-settings[data-resource-directory]) {
+  z-index:1;
+  place-self:start;
+  width:44px;
+  height:44px;
+  padding:0;
+  font-size:0;
+}
+.atlas[data-mode=user] main > .at-back:has(+ .s3-settings[data-resource-directory])::before {
+  content:"←";
+  font-size:20px;
+}
+.atlas[data-mode=user] main > .at-back + .s3-settings[data-resource-directory] > .s3-setup-title {
+  min-height:44px;
+  padding-inline-start:48px;
+}
+.s3-scope .s3-saved-check {
+  display:grid;
+  gap:8px;
+  padding:8px 10px;
+  border-radius:10px;
+  background:var(--r6-soft,#ffffff0a);
+  font-size:13px;
+  line-height:1.35;
+}
+.s3-saved-check .s3-check-heading,.s3-saved-check dl {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:4px 12px;
+  margin:0;
+}
+.s3-saved-check :is(time,dt) { color:var(--s3-muted); font-size:12px }
+.s3-saved-check dl > div { display:flex; flex-wrap:wrap; gap:0 4px; align-items:baseline }
+.s3-saved-check dd { margin:0; font-weight:550 }
