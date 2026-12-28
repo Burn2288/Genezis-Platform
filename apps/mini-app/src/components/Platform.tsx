@@ -1,3 +1,5 @@
+import { R81Help } from "./R81Help";
+import "./R81Header.css";
 import { createOverview } from "./R7Overview";
 import { AdminPlanScope } from "./PlansEntitlementsPanel";
 import { R3Icon, R3Row, R3Title } from "./R3";
@@ -509,7 +511,6 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
   const ru = locale === "ru";
   const [section, navigate] = useState<Section>("home");
   const [search, find] = useState("");
-  const [help, explain] = useState(false);
   const [tickets, reportTickets] = useState<number>();
   const [totals, showTotals] = useState(false);
   const [previous, remember] = useState<Section>("home");
@@ -770,10 +771,8 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
       {!totals && <><div className="s2-line r7-search">
         <input type="search" aria-label={placeholder} placeholder={placeholder} value={search}
           maxLength={96} onChange={e => find(e.target.value)} />
-        <button type="button" className="s2-question r7-icon-action" aria-label={ru ? "Помощь" : "Help"} aria-expanded={help} onClick={() => explain(!help)}>?</button>
+        <R81Help ru={ru} />
       </div>
-      {help && <p className="s2-box">{ru ? "Найдите раздел по названию или выберите показатель обзора. Доступные действия зависят от ваших прав."
-        : "Search for a section or select an overview metric. Available actions depend on your permissions."}</p>}
       </>}
       {registry && !busy && <Overview reportTickets={reportTickets} searching={!!term} audit={audit} days={days} setDays={setDays} totals={totals} showTotals={showTotals}
         openBots={() => showBots(true)} openResources={showResources}

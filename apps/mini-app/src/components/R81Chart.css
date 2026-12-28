@@ -1,0 +1,83 @@
+.r81-chart {
+  --r81-chart-ink: #54d9c5;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.r81-chart .r81-chart__heading,
+.r81-chart.r81-chart--empty {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.r81-chart .r81-chart__title {
+  min-width: 0;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.r81-chart .r81-chart__period,
+.r81-chart .r81-chart__empty-status {
+  flex: none;
+  color: var(--r6-muted, #aebac3);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.r81-chart svg.r81-chart__plot {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 55px;
+  min-width: 0;
+  color: var(--r81-chart-ink);
+  overflow: visible;
+}
+
+.r81-chart .r81-chart__baseline {
+  stroke: var(--r6-line, #ffffff20);
+  stroke-width: 1;
+}
+
+.r81-chart .r81-chart__point {
+  stroke: var(--r6-surface, #16191f);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.r81-chart.r81-chart--empty {
+  min-height: 20px;
+  margin: 0;
+  padding: 0;
+}
+
+.r81-chart .r81-chart__empty-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--r6-muted, #aebac3);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+@media (max-width: 370px) {
+  .r81-chart svg.r81-chart__plot {
+    height: 50px;
+  }
+}

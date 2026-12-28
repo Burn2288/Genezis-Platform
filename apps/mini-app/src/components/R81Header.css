@@ -1,0 +1,88 @@
+/* R8.1 — ADMIN home only. Preserve shell palette and safe areas. */
+
+.atlas[data-mode="admin"]:has(.admin51-home > .r7-search) > header {
+  box-sizing: border-box;
+  min-height: 51px;
+  padding: calc(3px + max(var(--safe-top, 0px), env(safe-area-inset-top, 0px)))
+    12px 3px;
+  gap: 6px;
+  align-items: center;
+}
+
+.atlas[data-mode="admin"]:has(.admin51-home > .r7-search) > header > button {
+  box-sizing: border-box;
+  min-height: 44px;
+  align-items: center;
+}
+
+.atlas[data-mode="admin"]:has(.admin51-home > .r7-search) > header > .r3-brand {
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 7px;
+  padding: 0;
+}
+
+.atlas[data-mode="admin"]:has(.admin51-home > .r7-search) > header > .r3-brand svg {
+  flex: none;
+}
+
+.atlas[data-mode="admin"]:has(.admin51-home > .r7-search) > header > .r3-bell {
+  flex: 0 0 44px;
+  min-width: 44px;
+  margin-left: auto;
+  justify-content: center;
+  padding: 0;
+}
+
+.atlas[data-mode="admin"]:has(.admin51-home > .r7-search) > header > .r3-options {
+  flex: none;
+  margin-left: auto;
+  padding: 6px 9px;
+  gap: 5px;
+  line-height: 1.2;
+}
+
+.atlas[data-mode="admin"]:has(.admin51-home > .r7-search) > header > .r3-bell ~ .r3-options {
+  margin-left: 0;
+}
+
+.atlas[data-mode="admin"]:has(.admin51-home > .r7-search) > main {
+  padding-block-start: 6px;
+}
+
+.atlas[data-mode="admin"]:has(.admin51-home > .r7-search) .s2-admin .admin51-home > .s2-line.r7-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+}
+
+.atlas[data-mode="admin"]:has(.admin51-home > .r7-search) .s2-admin .admin51-home > .r7-search > input[type="search"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  min-height: 38px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 20px;
+}
+
+/* S4 owns the help button appearance. */
+.atlas[data-mode="admin"]:has(.admin51-home > .r7-search) .admin51-home > .r7-search > .s2-question {
+  justify-self: center;
+  align-self: center;
+}
+
+.atlas[data-mode="admin"]:has(.admin51-home > .r7-search) > header > button:focus-visible,
+.atlas[data-mode="admin"]:has(.admin51-home > .r7-search) .admin51-home > .r7-search > input:focus-visible,
+.atlas[data-mode="admin"]:has(.admin51-home > .r7-search) .admin51-home > .r7-search > .s2-question:focus-visible {
+  outline: 2px solid var(--r3-accent, #93e4f6);
+  outline-offset: -2px;
+}

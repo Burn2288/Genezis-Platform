@@ -1,4 +1,7 @@
+import { R81Chart } from "./R81Chart";
+import { overviewPeriod } from "./R81Series";
 import { useEffect, useState } from "react";
+import "./R81Overview.css";
 import { R3Icon, R3Title } from "./R3";
 import type { R7OverviewDependencies } from "./Platform";
 
@@ -81,13 +84,6 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
       ? count.toLocaleString(locale === "en" ? "en-US" : "ru-RU")
       : t("нет данных");
   }
-  function periodCount(key: "new_users" | "active_users") {
-    const value = snapshot?.counts[key];
-    return snapshot?.counts.period_days === days && typeof value === "number" &&
-      Number.isSafeInteger(value) && value >= 0 && value <= snapshot.counts.verified_users
-      ? value.toLocaleString(locale === "en" ? "en-US" : "ru-RU")
-      : t("нет данных");
-  }
   const [selected, select] = useState<"new" | "members">("new");
   const ru = locale === "ru";
   const missing = t("нет данных");
@@ -113,8 +109,9 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
   }
   const period = days === 1 ? (ru ? "24 часа" : "24 hours") : days + (ru ? " дней" : " days");
   if (searching && !totals) return null;
-  const active = periodCount("active_users");
-  const signedUp = periodCount("new_users");
+  const stats = overviewPeriod(snapshot?.counts, days);
+  const active = stats.active?.toLocaleString(locale) ?? missing;
+  const signedUp = stats.newUsers?.toLocaleString(locale) ?? missing;
   const members = registryCount("known_members");
   const label = selected === "new"
     ? t("Новые пользователи")
@@ -129,9 +126,92 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
   const share = selected === "new" && signedUp !== missing &&
     typeof newCount === "number" && verified !== undefined && verified > 0
     ? newCount / verified : undefined;
+  if (!totals) {
+    const nextDays = days === 7 ? 30 : days === 30 ? 1 : 7;
+    const nextPeriod = nextDays === 1
+      ? (ru ? "24 часа" : "24 hours")
+      : nextDays + (ru ? " дней" : " days");
+    const isNew = selected === "new";
+    const fraction = share === undefined ? undefined
+      : share.toLocaleString(locale,{style:"percent",maximumFractionDigits:2});
+    const activeContent = <>
+      <span>{ru ? "Активные" : "Active users"}</span>
+      <strong>{active}</strong>
+    </>;
+    const selectedContent = <>
+      <span>{isNew
+        ? (ru ? "Новые пользователи" : "New users")
+        : (ru ? "Участники проектов" : "Project members")}</span>
+      <strong>{value}</strong>
+      {isNew && fraction !== undefined
+        ? <small>{ru ? "из " : "of "}{total}
+            {ru ? " подтверждённых" : " verified"} · {fraction}</small>
+        : !isNew && value !== missing
+          ? <small>{ru ? "Текущий состав" : "Current membership"}</small>
+          : null}
+    </>;
+    return <section className="s2-box s2-overview r6-panel r81-overview"
+      aria-label={ru ? "Статистика платформы" : "Platform statistics"}>
+      <div className="r81-top">
+        <button type="button" className="r81-title"
+          onClick={() => showTotals(true)}>
+          <span>{ru ? "Статистика платформы" : "Platform statistics"}</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <button type="button" className="r81-switch"
+          aria-label={isNew
+            ? (ru ? "Показать участников проектов" : "Show project members")
+            : (ru ? "Показать новых пользователей" : "Show new users")}
+          onClick={() => select(isNew ? "members" : "new")}>
+          {isNew ? (ru ? "Участники" : "Members")
+            : (ru ? "Новые" : "New users")} <span aria-hidden="true">↻</span>
+        </button>
+      </div>
+      {snapshot ? <>
+        <div className="r81-metrics" aria-live="polite">
+          {active !== missing
+            ? <button type="button" className="r81-value r81-active"
+                aria-label={t("Активные пользователи") + " · " + active + " · " + period}
+                onClick={() => users("active")}>{activeContent}</button>
+            : <div className="r81-value r81-active">{activeContent}</div>}
+          {isNew && signedUp !== missing
+            ? <button type="button" className="r81-value r81-selected"
+                aria-label={label + " · " + value + " · " + period +
+                  (fraction === undefined ? "" : (ru ? " из " : " of ") +
+                    total + (ru ? " подтверждённых" : " verified") + " · " + fraction)}
+                onClick={() => users("new")}>{selectedContent}</button>
+            : <div className="r81-value r81-selected">{selectedContent}</div>}
+        </div>
+        <R81Chart points={stats.activeHistory} days={days} ru={ru} />
+        <div className="r81-bottom">
+          <button type="button" className="r81-period"
+            aria-label={t("Период") + " · " + period +
+              (ru ? ". Переключить на " : ". Switch to ") + nextPeriod}
+            onClick={() => { set(undefined); fail(""); setDays(nextDays); }}>
+            <R3Icon name="history" size={15} />
+            {period} <span aria-hidden="true">↻</span>
+          </button>
+          <button type="button" className="r81-users"
+            onClick={() => users()}>
+            <span>{ru ? "Пользователи" : "Users"}</span>
+            <strong>{total}</strong>
+            <R3Icon name="go" size={15} />
+          </button>
+        </div>
+      </> : error
+        ? <div className="r81-bottom">
+            <span role="alert">{t(error)}</span>
+            <button type="button" className="r81-period"
+              onClick={() => { fail(""); bump(n => n+1); }}>
+              {t("Обновить обзор")}
+            </button>
+          </div>
+        : <p role="status">{t("Загружаем обзор…")}</p>}
+    </section>;
+  }
   return <section className="s2-box s2-overview r6-panel"
       data-r4-level={totals ? "statistics" : undefined}>
-    {totals ? <>
+    <>
       <div className="s2-head">
         <button type="button" data-r4-back className="r4-back r7-back" aria-label={t("Назад")}
           onClick={() => showTotals(false)}>‹</button>
@@ -152,13 +232,7 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
             : n + (ru ? " дней" : " days")}
         </button>)}
       </div>
-    </> : <div className="s2-line">
-      <h2><R3Icon name="graph" size={18} />{t("Обзор платформы")}</h2>
-      <button type="button" className="r4-secondary"
-        onClick={() => showTotals(true)}>
-        {ru ? "Статистика →" : "Statistics →"}
-      </button>
-    </div>}
+    </>
     {snapshot ? <>
       <div className="s6-hero" aria-live="polite">
         {active !== missing
@@ -171,9 +245,6 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
               <small>{t("Активные пользователи")}</small>
               <strong>{active}</strong>
             </div>}
-        {!totals && <span className="s6-period">
-          <R3Icon name="history" size={16} />{period}
-        </span>}
       </div>
       <div className="at-box stack-sm r7-stat">
         <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) auto",
@@ -225,9 +296,6 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
             : "Unique members of active projects."}
         </small>}
       </div>
-      {!totals && <div className="r6-list">
-        {metric(ru ? "Пользователи" : "Users", total, () => users())}
-      </div>}
       {totals && <>
         <small className="r6-meta">{ru ? "Показаны итоги. История по дням недоступна." : "Totals only. Daily history is unavailable."}</small>
         <h3>{ru ? "За период" : "During period"}</h3>
