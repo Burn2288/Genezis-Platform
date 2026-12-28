@@ -536,7 +536,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
   const [days, setDays] = useState<StatsPeriod>(7);
   const [operations, showOperations] = useState(false);
   const [bots, showBots] = useState(false);
-  const [browse, showBrowse] = useState(false);
+  const [browse, showBrowse] = useState<boolean | "ACTIVE" | "STAGED">(false);
   const [history, showHistory] = useState(!registry);
   const [admins, setAdmins] = useState<Admin[]>([]);
   const [adminSearch, searchAdmins] = useState("");
@@ -781,7 +781,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
       </>}
       {registry && !busy && <Overview reportTickets={reportTickets} searching={!!term} audit={audit} days={days} setDays={setDays} totals={totals} showTotals={showTotals}
         openBots={() => showBots(true)} openResources={showResources}
-        users={openDirectory} projects={() => showBrowse(true)}
+        users={openDirectory} projects={status => showBrowse(status)}
         staff={status => { searchAdmins(""); filterAdmins(status); openSection("staff"); }} operations={() => showOperations(true)}
         support={context.support_available === true ? () => openSection("support") : undefined} />}
       {!totals && <>
@@ -892,6 +892,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
   if (registry && browse)
     return (
       <Browse
+        projectStatus={typeof browse === "string" ? browse : undefined}
         audit={audit}
         back={() => {
           showBrowse(false);
@@ -2158,6 +2159,7 @@ function ResourceRegistry({ audit, back, initialKind }: {
 }
 
 function Browse({
+  projectStatus,
   timeline,
   initial,
   audit,
@@ -2166,6 +2168,7 @@ function Browse({
 }: {
   audit: boolean;
   back: () => void;
+  projectStatus?: "ACTIVE" | "STAGED";
   owner?: string;
   initial?: Item;
   timeline?: boolean;
@@ -2240,6 +2243,7 @@ function Browse({
       const seen=new Set<string>();
       for(;;){
       const data = await request<Page>(operation, {
+        ...(operation === "projects" && projectStatus ? {project_status:projectStatus} : {}),
         ...(row ? { project_id: row.project_id } : {}),
         ...(operation === "projects" && selectedOwner
           ? { owner_subject_id: selectedOwner }
@@ -2252,6 +2256,7 @@ function Browse({
         !Array.isArray(data.items) ||
         data.offset !== offset ||
         data.limit !== 25 ||
+        (operation === "projects" && projectStatus && data.items.some(i=>i.status!==projectStatus)) ||
         data.items.length !== Math.min(25, Math.max(0, data.total - offset)) ||
         (operation === "projects" &&
           selectedOwner &&

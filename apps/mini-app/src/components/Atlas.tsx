@@ -191,7 +191,7 @@ function R82RouteBack({ label, onBack }: {
 
   return <>
     <span ref={anchor} hidden />
-    {heading ? createPortal(button, heading) : button}
+    {heading ? (!heading.querySelector("[data-r4-back]") && createPortal(button, heading)) : button}
   </>;
 }
 

@@ -367,6 +367,16 @@ impl Request {
 
 #[cfg(test)]
 #[test]
+fn r83_help_scopes_projects_on_server() {
+    let mut body = serde_json::json!({"request_id":"r83-help","operation":"platform_help",
+        "input":{"action":"list","staff":false}});
+    assert!(matches!(serde_json::from_value::<Request>(body.clone()).unwrap().validate(), Ok(false)));
+    body["projects"] = serde_json::json!(["foreign"]);
+    assert!(serde_json::from_value::<Request>(body).is_err());
+}
+
+#[cfg(test)]
+#[test]
 fn r3_user_period_is_a_scoped_registry_read() {
     let query = serde_json::json!({
         "request_id": "test-period", "operation": "users", "limit": 10,
