@@ -239,7 +239,7 @@ export function TeamInvitationEntry({ onAuthorityRefresh }: { onAuthorityRefresh
 
   return (
     <details className="at-profile-details">
-      <summary>{ru ? "Вступить в команду проекта по коду" : "Join a project team with a code"}</summary>
+      <summary>{ru ? "Войти в команду проекта" : "Join a project team"}</summary>
       <div className="at-box" style={stack}>
       {notice === "accepted" || notice === "unknown" ? (
         <>
@@ -259,7 +259,8 @@ export function TeamInvitationEntry({ onAuthorityRefresh }: { onAuthorityRefresh
           e.preventDefault();
           void join(String(new FormData(e.currentTarget).get("code") ?? ""));
         }}>
-          <p>{copy.codeHint}</p>
+          <p>{copy.codeHint} {ru ? "Права зависят от роли в подтверждённом приглашении."
+            : "Permissions depend on the role in the confirmed invitation."}</p>
           <InvitationCodeField disabled={busy} />
           <button disabled={busy}>{busy ? copy.accepting : copy.acceptCode}</button>
           {notice === "failed" && <p role="alert">{ru

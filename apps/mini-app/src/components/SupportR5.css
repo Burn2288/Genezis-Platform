@@ -1,0 +1,18 @@
+.r5-support { overflow-wrap:anywhere; min-width:0 }
+.r5-heading { display:flex; align-items:center; gap:8px }
+.r5-heading .r3-title { flex:1; min-width:0; gap:4px }
+.atlas[data-mode] .r5-heading .r3-title h1 { font-size:18px; margin:0 }
+.r5-search { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px }
+.r5-search > .r4-secondary { justify-self:start }
+.r5-search small { text-align:right }
+.r5-conditions { grid-column:1/-1; display:grid; gap:6px; min-width:0 }
+.r5-support button.r5-ticket {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:4px;
+  width:100%; min-width:0; text-align:start; line-height:1.35;
+}
+.atlas .r5-support button.r5-ticket strong { font-size:17px; font-weight:700; color:var(--r3-accent) }
+.atlas .r5-support button.r5-ticket span { font-size:14px; color:var(--ink-primary); font-weight:400 }
+.r5-ticket small { opacity:.8 }
+.r5-staff { min-width:0; margin:0; padding:8px; border:0 }
+.r5-support .r5-staff label { display:flex; align-items:center; gap:8px; min-height:44px }
+.r5-staff input { flex:none }

@@ -1,6 +1,7 @@
+import "./SupportR5.css";
 import { ReplyField } from "./ReplyField";
 import { R3Title } from "./R3";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { escalateSupportTicket, assignSupportTicket, closeSupportTicket, reopenSupportTicket, replySupportTicket } from "../api/portal";
 import { callContract, isApiError, newIdempotencyKey, newRequestId } from "../api/client";
 
@@ -87,6 +88,9 @@ export function PlatformSupport(props: Props) {
 
 function Queue({ subjectId, locale, back, initial }: Props) {
   const ru = locale === "ru";
+  const [expanded, expand] = useState(false);
+  const position = useRef<{y:number; key:string} | undefined>(undefined);
+  const list = useRef<HTMLElement>(null);
   const [draft, setDraft] = useState<Filters>({ q: "" });
   const [query, setQuery] = useState<Query>({ filters: draft, offset: 0, ticket: initial });
   const [result, setResult] = useState<Result | "denied" | "failed" | null>(null);
@@ -154,7 +158,8 @@ function Queue({ subjectId, locale, back, initial }: Props) {
     return <>
       <strong>{t.title}</strong>
       <span>{t.project} · {kinds[t.kind][i]}</span>
-      <span>{!query.ticket && states[t.state][i] + " · "}{assignments[t.assignment][i]}</span>
+      <span>{ru ? "Статус" : "Status"} · {states[t.state][i]}</span>
+      <span>{ru ? "Ответственный" : "Assignee"} · {assignments[t.assignment][i]}</span>
       <small>{ru ? "Обновлено" : "Updated"} · {date(t.updated)}</small>
     </>;
   }
@@ -238,40 +243,67 @@ function Queue({ subjectId, locale, back, initial }: Props) {
       if (!controller.signal.aborted) setBusy(false);
     }
   }
-  const customer = card ? (ru ? "Автор обращения" : "Ticket author") + " № " + card.ticket_id : "";
-  return <section className="r4-section" data-r4-level={actionMode ?? (query.ticket ? "ticket" : "queue")}>
-    {back && !query.ticket && <button data-r4-back className="r4-back" type="button" disabled={busy} onClick={back}>{ru ? "← Назад" : "← Back"}</button>}
-    <R3Title title={query.ticket ? (ru ? "Карточка обращения" : "Ticket details") : (ru ? "Поддержка" : "Support")}
-      help={ru ? "Клиент видит ответы. Внутренние заметки доступны только команде." : "Customers see replies. Internal notes are for the team only."} />
-    {actionMode ? <button type="button" className="r4-back" data-r4-back disabled={busy}
-      onClick={() => choose(undefined)}>{ru ? "← К обращению" : "← Back to ticket"}</button>
-      : query.ticket ? <button data-r4-back type="button" className="r4-back"
-      disabled={busy} onClick={initial && back ? back : () => navigate({...query, ticket:undefined})}>
-      {initial ? (ru ? "← Назад" : "← Back") : (ru ? "К очереди" : "Back to queue")}</button>
-      : <form style={{display:"grid", gap:8, minWidth:0}} onSubmit={e => {
-        e.preventDefault(); navigate({filters:draft, offset:0});
-      }}>
-        <label>{ru ? "Тема, номер или код проекта" : "Subject, ticket or project ID"}
-          <input style={field} type="search" value={draft.q} maxLength={128}
-            onChange={e => setDraft({...draft, q:e.target.value})} />
-        </label>
+  // The queue is fetched again on return, after local navigation restores the header.
+  useLayoutEffect(() => {
+    if (!page || !position.current) return;
+    const {key,y} = position.current;
+    position.current = undefined;
+    Array.from(list.current?.querySelectorAll<HTMLButtonElement>("[data-ticket]") ?? [])
+      .find(el => el.dataset.ticket === key)?.focus({preventScroll:true});
+    window.scrollTo({top:y,behavior:"instant"});
+  }, [page]);
+  const customer = ru ? "Автор обращения" : "Ticket author";
+  const count = [query.filters.kind,query.filters.state,query.filters.assignment].filter(Boolean).length;
+  const search = ru ? "Тема, номер или код проекта" : "Subject, ticket or project ID";
+  const title = actionMode === "assign" ? (ru ? "Сотрудники" : "Staff")
+    : query.ticket ? (ru ? "Обращение" : "Ticket") : (ru ? "Поддержка" : "Support");
+  return <section ref={list} className="r4-section r5-support" data-r4-level={actionMode ?? (query.ticket ? "ticket" : "queue")}>
+    <div className="r5-heading">
+      {(actionMode || query.ticket || back) && <button data-r4-back className="r4-back" type="button" disabled={busy}
+        onClick={() => {
+          if (actionMode) choose(undefined);
+          else if (query.ticket && !(initial && back)) navigate({...query,ticket:undefined});
+          else back?.();
+        }}>{ru ? "← Назад" : "← Back"}</button>}
+      <R3Title title={title} help={ru ? "Клиент видит ответы. Внутренние заметки доступны только команде." : "Customers see replies. Internal notes are for the team only."} />
+    </div>
+    {!query.ticket && <form className="r5-search" role="search" onSubmit={e => {
+      e.preventDefault();
+      expand(false);
+      navigate({filters:draft,offset:0});
+    }}>
+      <input style={field} type="search" aria-label={search} placeholder={search} value={draft.q} maxLength={128}
+        onChange={e => setDraft({...draft,q:e.target.value})}/>
+      <button className="r4-primary">{ru ? "Найти" : "Search"}</button>
+      <button className="r4-secondary" type="button" aria-expanded={expanded}
+        onClick={() => {
+          if (expanded) setDraft({...query.filters,q:draft.q});
+          expand(!expanded);
+        }}>{ru ? "Фильтры" : "Filters"} · {count}</button>
+      {page && <small role="status">{ru ? "Найдено" : "Results"} · {page.total}</small>}
+      {expanded && <div className="r5-conditions">
         {select("kind", kinds, ru ? "Все категории" : "All categories")}
         {select("state", states, ru ? "Все статусы" : "All states")}
         {select("assignment", assignments, ru ? "Все назначения" : "All assignments")}
-        <button className="at-link">{ru ? "Показать" : "Apply"}</button>
-        <button type="button" className="at-link" onClick={() => {
-          const filters = { q: "" }; setDraft(filters); navigate({filters, offset:0});
+        <button className="r4-primary">{ru ? "Применить" : "Apply"}</button>
+        <button type="button" className="r4-secondary" onClick={() => {
+          const filters = {q:""}; setDraft(filters); expand(false); navigate({filters,offset:0});
         }}>{ru ? "Сбросить фильтры" : "Clear filters"}</button>
-      </form>}
+      </div>}
+    </form>}
     {!result && <p role="status">{ru ? "Загрузка…" : "Loading…"}</p>}
     {typeof result === "string" && <p role="alert">{result === "denied"
       ? (ru ? "Доступ к данным не подтверждён" : "Access not confirmed")
       : (ru ? "Не удалось загрузить данные" : "Unable to load data")}</p>}
     {page && <>
-      <p role="status">{ru ? "Найдено" : "Results"} · {page.total}</p>
-      {page.items.map(t => <button key={t.ticket_id} type="button" className="at-link"
-        style={{display:"grid", gap:4, textAlign:"left", whiteSpace:"normal", minWidth:0, overflowWrap:"anywhere"}}
-        onClick={() => navigate({...query,ticket:t})}>{details(t)}</button>)}
+      {page.items.map(t => {
+        const key = JSON.stringify([t.tenant_id,t.ticket_id]);
+        return <button key={key} data-ticket={key} type="button" className="r4-card r5-ticket"
+          onClick={() => {
+            position.current = {key,y:window.scrollY};
+            navigate({...query,ticket:t});
+          }}>{details(t)}</button>;
+      })}
       {page.offset > 0 && <button type="button" className="at-link"
         onClick={() => navigate({...query,offset:Math.max(0,page.offset-page.limit)})}>{ru ? "Назад" : "Previous"}</button>}
       {page.offset+page.limit < page.total && <button type="button" className="at-link"
@@ -281,9 +313,11 @@ function Queue({ subjectId, locale, back, initial }: Props) {
       {notice && <p role="status">{notice}</p>}
       <section className="r4-card s2-box">
         <h2>{card.title}</h2>
-        <strong>{customer}</strong>
+        <small>{ru ? "Обращение" : "Ticket"} № {card.ticket_id}</small>
+        <small>{ru ? "Автор · имя недоступно" : "Author · name unavailable"}</small>
         <span>{card.project} · {kinds[card.kind][ru ? 0 : 1]}</span>
-        <span>{states[card.state][ru ? 0 : 1]} · {assignments[card.assignment][ru ? 0 : 1]}</span>
+        <span>{ru ? "Статус" : "Status"} · {states[card.state][ru ? 0 : 1]}</span>
+        <span>{ru ? "Ответственный" : "Assignee"} · {assignments[card.assignment][ru ? 0 : 1]}</span>
       </section>
       {!actionMode && <>
       <h3>{ru ? "История переписки" : "Conversation history"}</h3>
@@ -305,11 +339,11 @@ function Queue({ subjectId, locale, back, initial }: Props) {
         {(["assign","reply","note","escalate","close","reopen"] as const).map(action => {
           if (action === "assign" ? !card.assignees.length : action === "escalate" ? !canEscalate(card) : card[`can_${action}`] !== true) return null;
           const label = {
-            assign: card.assignment === "UNASSIGNED" ? (ru ? "Назначить" : "Assign") : (ru ? "Переназначить" : "Reassign"),
+            assign: ru ? "Назначить сотрудника" : "Assign staff",
             reply: ru ? "Ответ клиенту" : "Reply to customer",
             note: ru ? "Заметка команде" : "Internal note",
             escalate: ru ? "Передать" : "Escalate",
-            close: ru ? "Закрыть" : "Close",
+            close: ru ? "Закрыть обращение" : "Close ticket",
             reopen: ru ? "Открыть повторно" : "Reopen",
           }[action];
           return <button className={action === "reply" ? "r4-primary" : action === "close" ? "r4-danger" : action === "note" ? "s2-internal" : "r4-secondary"} type="button" key={action} disabled={busy} aria-pressed={actionMode === action}
@@ -356,11 +390,14 @@ function Queue({ subjectId, locale, back, initial }: Props) {
         e.preventDefault();
         void save(card, "assign", String(new FormData(e.currentTarget).get("staff")));
       }}>
-        <select style={field} required disabled={busy} defaultValue="" name="staff"
-          aria-label={ru ? "Сотрудник" : "Staff"}>
-          <option value="" disabled>{ru ? "Выберите сотрудника" : "Choose staff"}</option>
-          {card.assignees.map(id => <option key={id} value={id}>{id}</option>)}
-        </select>
+        <fieldset className="r5-staff">
+          <legend>{ru ? "Выберите сотрудника" : "Choose a staff member"}</legend>
+          <small>{ru ? "Доступны только коды сотрудников." : "Only staff IDs are available."}</small>
+          {card.assignees.map(id => <label key={id}>
+            <input type="radio" name="staff" required disabled={busy} value={id}/>
+            {id === subjectId ? (ru ? "Я" : "Me") : id}
+          </label>)}
+        </fieldset>
         <button className="at-link" disabled={busy}>{card.assignment === "UNASSIGNED"
           ? (ru ? "Назначить" : "Assign") : (ru ? "Переназначить" : "Reassign")}</button>
       </form>}
@@ -373,8 +410,8 @@ function Queue({ subjectId, locale, back, initial }: Props) {
           reopen:ru ? ["Новое сообщение клиенту","Открыть повторно"] : ["New public message","Reopen ticket"],
         }[action];
         return <form className={action === "note" ? "s2-note" : undefined} key={action} onSubmit={e => {e.preventDefault(); void save(card, action);}}>
-          {action === "close" && <p>{ru ? "Клиент увидит итог. Чтобы продолжить переписку, понадобится открыть обращение повторно."
-            : "The customer will see the outcome. Further replies require reopening the ticket."}</p>}
+          {action === "close" && <p>{ru ? "Закрытие не ограничивает клиента. Он увидит итог. Чтобы продолжить переписку, понадобится открыть обращение повторно."
+            : "Closing does not restrict the customer. They will see the outcome. Further replies require reopening the ticket."}</p>}
           <ReplyField internal={action === "note"} label={label} value={texts[action]} required
             testId={"support-" + action} maxLength={2048} disabled={busy}
             recipient={action === "note" ? card.project : customer}
