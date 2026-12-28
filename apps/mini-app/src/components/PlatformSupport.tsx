@@ -1,4 +1,5 @@
 import "./SupportR5.css";
+import "./Queue51.css";
 import { ReplyField } from "./ReplyField";
 import { R3Title } from "./R3";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -155,12 +156,17 @@ function Queue({ subjectId, locale, back, initial }: Props) {
   });
   function details(t: Ticket) {
     const i = ru ? 0 : 1;
+    const owner = t.assignment === "UNASSIGNED" ? (ru ? "Не назначен" : "Unassigned")
+      : t.assignment === "MINE" ? (ru ? "На мне" : "Mine") : (ru ? "Назначен" : "Assigned");
+    const updated = date(t.updated);
     return <>
-      <strong>{t.title}</strong>
-      <span>{t.project} · {kinds[t.kind][i]}</span>
-      <span>{ru ? "Статус" : "Status"} · {states[t.state][i]}</span>
-      <span>{ru ? "Ответственный" : "Assignee"} · {assignments[t.assignment][i]}</span>
-      <small>{ru ? "Обновлено" : "Updated"} · {date(t.updated)}</small>
+      <span className="r51-title">{t.title}</span>
+      <span className="r51-meta">{t.project} · {kinds[t.kind][i]}</span>
+      <span className="r51-meta queue51-info">
+        <span className="r51-chip" data-state={t.state}>{!ru && t.state === "ASSIGNED" ? "In progress" : states[t.state][i]}</span>
+        <span>{owner}</span>
+        <time aria-label={(ru ? "Обновлено " : "Updated ") + updated}>{updated}</time>
+      </span>
     </>;
   }
   const page = result && typeof result === "object" && "items" in result ? result : null;
@@ -257,7 +263,7 @@ function Queue({ subjectId, locale, back, initial }: Props) {
   const search = ru ? "Тема, номер или код проекта" : "Subject, ticket or project ID";
   const title = actionMode === "assign" ? (ru ? "Сотрудники" : "Staff")
     : query.ticket ? (ru ? "Обращение" : "Ticket") : (ru ? "Поддержка" : "Support");
-  return <section ref={list} className="r4-section r5-support" data-r4-level={actionMode ?? (query.ticket ? "ticket" : "queue")}>
+  return <section ref={list} className={query.ticket ? "r4-section r5-support" : "r4-section r5-support r51 queue51"} data-r4-level={actionMode ?? (query.ticket ? "ticket" : "queue")}>
     <div className="r5-heading">
       {(actionMode || query.ticket || back) && <button data-r4-back className="r4-back" type="button" disabled={busy}
         onClick={() => {
@@ -296,14 +302,16 @@ function Queue({ subjectId, locale, back, initial }: Props) {
       ? (ru ? "Доступ к данным не подтверждён" : "Access not confirmed")
       : (ru ? "Не удалось загрузить данные" : "Unable to load data")}</p>}
     {page && <>
-      {page.items.map(t => {
-        const key = JSON.stringify([t.tenant_id,t.ticket_id]);
-        return <button key={key} data-ticket={key} type="button" className="r4-card r5-ticket"
-          onClick={() => {
-            position.current = {key,y:window.scrollY};
-            navigate({...query,ticket:t});
-          }}>{details(t)}</button>;
-      })}
+      {page.items.length > 0 && <div className="r51-list">
+        {page.items.map(t => {
+          const key = JSON.stringify([t.tenant_id,t.ticket_id]);
+          return <button key={key} data-ticket={key} type="button" className="r51-row"
+            onClick={() => {
+              position.current = {key,y:window.scrollY};
+              navigate({...query,ticket:t});
+            }}>{details(t)}</button>;
+        })}
+      </div>}
       {page.offset > 0 && <button type="button" className="at-link"
         onClick={() => navigate({...query,offset:Math.max(0,page.offset-page.limit)})}>{ru ? "Назад" : "Previous"}</button>}
       {page.offset+page.limit < page.total && <button type="button" className="at-link"
