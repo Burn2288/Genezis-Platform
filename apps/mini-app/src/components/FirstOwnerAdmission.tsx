@@ -55,9 +55,9 @@ function AdmissionForm({ ru, busy, context, begin }: Props & {
   }
 
   return <form className="stack-sm" data-testid="first-owner-admission" onSubmit={submit}>
-    <h3>{t("Первичный допуск владельца", "Initial owner admission")}</h3>
-    <p>{t("Передайте контекст независимому проверяющему. Полученный от него ID позволяет начать регистрацию первого фактора. Права владельца выдаются отдельно.",
-      "Share this context with the independent reviewer. Their admission ID starts first-factor enrollment. Owner access is granted separately.")}</p>
+    <h3>{t("Допуск к регистрации фактора", "Factor enrollment admission")}</h3>
+    <p>{t("Передайте контекст независимому проверяющему. Введите полученный от него ID допуска для регистрации первого фактора. Активация прав владельца выполняется отдельно.",
+      "Share the context with the independent reviewer. Enter the admission ID they provide to enroll the first factor. Owner activation is a separate step.")}</p>
     <label>{t("Контекст для проверяющего", "Reviewer context")}
       <input readOnly value={context} onFocus={event => event.currentTarget.select()} />
     </label>

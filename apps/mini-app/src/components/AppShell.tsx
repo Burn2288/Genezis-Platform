@@ -6,6 +6,7 @@ import { usePreferences } from "../state/preferencesContext";
 import { useHome } from "../state/homeContext";
 import { useLiveAnnouncer } from "./LiveAnnouncer";
 import { ContextSelector } from "./ContextSelector";
+import { R3Icon } from "./R3";
 import { StatusBadge } from "./StatusBadge";
 import { isHomeRoute, type AppRoute } from "../router";
 import type { HomeProjectSummary } from "../api/types";
@@ -280,7 +281,8 @@ export function AppShell({
                 </button>
               )}
               <span className="app-brand-mark" aria-hidden="true">
-                G
+              {bridgeSource === "BROWSER_FALLBACK" && ["entry", "workspace", "platform", "projects", "create"].includes(currentRoute.kind)
+                ? <R3Icon name="logo" size={26} /> : "G"}
               </span>
               <div className="app-brand-text">
                 <span className="app-brand-title">{t.app.brand}</span>
