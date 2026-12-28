@@ -23,3 +23,28 @@
 .r5-journal :is(time,small) {display:block;font-size:13px;color:var(--r3-muted)}
 .r5-journal time {text-align:right}
 .r5-journal [aria-hidden] {color:var(--r3-accent);font-size:20px}
+.atlas[data-mode] > header:has(.safe-dialog-backdrop) {z-index:1100}
+.atlas[data-mode] .safe-dialog {box-sizing:border-box}
+.atlas[data-mode] .r5-projects .at-link .r5-project-heading {
+  color:var(--ink-primary);font-size:16px;line-height:1.32;font-weight:600
+}
+.atlas[data-mode] .r5-projects .r3-project-row {padding:10px 12px}
+.atlas[data-mode] .r5-support form.r5-search {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px
+}
+.atlas[data-mode] .r5-search > :is(button,input) {width:auto;min-width:0;margin:0;min-height:44px}
+.atlas[data-mode] .r5-search > button {padding:6px 12px;font-size:14px}
+.atlas[data-mode] .r5-search small {justify-self:end}
+.atlas[data-mode] .r5-search > input {grid-column:1;max-width:100%}
+.atlas[data-mode] .r5-home .r4-invites {gap:8px}
+.atlas[data-mode] .r5-home .r4-invites > details {padding:0;background:var(--bg-surface,#191921)}
+.atlas[data-mode] .r5-home .r4-invites > details[open] {padding:0 12px 12px}
+.atlas[data-mode] .r5-home .r4-invites > details > summary {
+  padding:13px 12px;font-size:15px;font-weight:600;color:var(--ink-primary)
+}
+.atlas[data-mode] .r5-home .r4-invites > details[open] > summary {padding-inline:0}
+.atlas[data-mode] .r5-home .r4-invites p {font-size:14px;color:var(--r3-muted)}
+.atlas[data-mode] .r5-home .r4-invites form button {
+  background:var(--r3-accent);color:var(--accent-ink);border:0;border-radius:12px;
+  font:inherit;font-weight:600;min-height:44px;padding:8px 12px;margin-block:8px
+}

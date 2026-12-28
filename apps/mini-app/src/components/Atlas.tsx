@@ -12,6 +12,7 @@ import { useSession } from "../state/sessionContext";
 import { PersonalHelp } from "./PersonalHelp";
 import { StaffQueue } from "../screens/SupportView";
 import { PersonalProjects, type ProjectEntry } from "./PersonalProjects";
+import { R5Home } from "./R5Home";
 import { ProjectEntryControl } from "../screens/ProjectEntryControl";
 import { TeamInvitationEntry } from "../screens/TeamPersonal";
 import { ApplicantForm } from "./ApplicantForm";
@@ -80,7 +81,7 @@ const messages = {
     staffProjects: "Я в команде",
     loadingCommunity: "Загружаем сообщество…",
     community: "Сообщество",
-    openCommunity: "Открыть сообщество",
+    openCommunity: "Страница сообщества",
     application: "Моя анкета",
     spaces: "Пространства",
     management: "Управление",
@@ -153,7 +154,7 @@ const messages = {
     staffProjects: "Projects I help manage",
     loadingCommunity: "Loading community…",
     community: "Community",
-    openCommunity: "Open community",
+    openCommunity: "Community page",
     application: "My application",
     spaces: "Workspaces",
     management: "Management",
@@ -596,12 +597,6 @@ function AtlasContent({
   const available = projects?.filter((item) =>
     !item.project_id.startsWith("ft-project-") ||
     (item.state === "ACTIVE" && (draftName === null || item.presentation_role !== "OWNER")));
-  const staffProjects = !home.lastError && available?.filter((project) =>
-    project.state === "ACTIVE" &&
-    (project.presentation_role === "ADMIN" || project.presentation_role === "MODERATOR"));
-  const memberProjects = !home.lastError && available?.filter((item) =>
-    item.state === "ACTIVE" && item.project_id !== active?.project_id &&
-    (item.presentation_role === "MEMBER" || item.presentation_role === "APPLICANT"));
   async function openWorkspace(project: NonNullable<typeof available>[number]) {
     if (opening.current || home.isOffline) return;
     const controller = new AbortController();
@@ -711,53 +706,25 @@ function AtlasContent({
   else if (main)
     content = (
       <>
-        <R3Title title={copy.home} help={ru
-          ? "Откройте проект, чтобы увидеть доступные действия. В колокольчике — последние события личных проектов."
-          : "Open a project for available actions. The bell shows recent events from your own projects."} />
-        <div className="r4-home" data-no-roles={projects?.every(p => p.state !== "ACTIVE")}>
         <PersonalProjects
           create={false}
           onDraftSelection={setDraftName}
           onActivated={home.selectProject}
           open={() => go({ kind: "create" })}
           list={() => go({ kind: "projects" })}
-          shared={null}
-          home={(next) => {
-            setEntry(next);
-            go({ kind: next.kind });
-          }}
+          shared={<section className="r4-section r4-invites">
+            <ApplicantEntry key={JSON.stringify(["applicant", session.sessionKey, session.subjectId])} locale={locale} />
+            <TeamInvitationEntry key={session.sessionKey} onAuthorityRefresh={home.refreshHome} />
+          </section>}
+          home={(workspace, invitations) => <R5Home workspace={workspace} actions={{
+            rules: automation ? () => go({kind:"rules"}) : undefined,
+            analytics: quick.some(([to]) => to === "analytics") ? () => go({kind:"analytics"}) : undefined,
+            setup: manage ? () => go({kind:"setup"}) : undefined,
+            support: staffSupport || ownerSupport || support ? () => go({kind:"support"}) : undefined,
+            queue: serviceTools && tools.some(([to,,ok]) => to === "queue" && ok) ? () => go({kind:"queue"}) : undefined,
+            entryControl: serviceTools && tools.some(([to,,ok]) => to === "entryControl" && ok) ? () => go({kind:"entryControl"}) : undefined,
+          }}>{invitations}</R5Home>}
         />
-        </div>
-        {projects?.every(p => p.state !== "ACTIVE") && !home.lastError && !home.isOffline && home.viewState === "READY" &&
-          <p className="r4-hint">{ru ? "Назначений в командах и сообществах пока нет. Ваши личные проекты доступны отдельно." :
-            "No team or community assignments yet. Your own projects are listed separately."}</p>}
-        {active && <div className="r4-section">
-          <h2>{ru ? "Действия в проекте" : "Project actions"} · <bdi>{active.name}</bdi></h2>
-          <div className="r3-grid r3-quick">
-            {quick.map(([to, label]) => link(to, label, true, active.name))}
-            {quick.length < 2 && !participant && link("workspace", ru ? "Открыть проект" : "Open project", true, active.name)}
-            {!quick.length && link("support", ru ? "Получить помощь" : "Get help", true, active.name)}
-          </div>
-        </div>}
-        {((community && participant) || (memberProjects && memberProjects.length > 0)) && (
-          <section aria-label={copy.availableCommunities}>
-            <h2>{copy.availableCommunities}</h2>
-            {community && participant && link("workspace", active.name)}
-            {memberProjects && projectButtons(memberProjects)}
-          </section>
-        )}
-        {staffProjects && staffProjects.length > 0 && (
-          <section aria-label={copy.staffProjects}>
-            <h2>{copy.staffProjects}</h2>
-            {projectButtons(staffProjects)}
-          </section>
-        )}
-        <section className="r4-section r4-invites">
-          <h2>{ru ? "Вступить в сообщество" : "Join a community"}</h2>
-        <ApplicantEntry key={JSON.stringify(["applicant", session.sessionKey, session.subjectId])} locale={locale} />
-          <h2>{ru ? "Принять приглашение в команду" : "Accept a team invitation"}</h2>
-        <TeamInvitationEntry key={session.sessionKey} onAuthorityRefresh={home.refreshHome} />
-        </section>
         {platform.error && (
           <section className="at-box" role="alert">
             <p>{copy.spacesError}</p>
@@ -771,7 +738,10 @@ function AtlasContent({
   else if (kind === "projects" || kind === "create")
     content = (
       <>
-        <h1>{kind === "create" ? copy.newProject : copy.projects}</h1>
+        {kind === "create" && <div className="r5-overview">
+          <button className="r4-back" type="button" aria-label={copy.back} onClick={back}>←</button>
+          <R3Title title={copy.newProject} help={ru ? "Укажите название. Описание можно добавить позже." : "Enter a name. You can add a description later."} />
+        </div>}
         <PersonalProjects
           key={kind + projectListVisit}
           onDraftSelection={setDraftName}
@@ -797,7 +767,7 @@ function AtlasContent({
           shared={
             available?.length ? (
               <>
-                <h2>{copy.availableCommunities}</h2>
+                <h2>{ru ? "Сообщества" : "Communities"}</h2>
                 {projectList}
               </>
             ) : null
@@ -834,9 +804,13 @@ function AtlasContent({
         retry(() => void home.refreshHome())
       ) : active ? (
         <>
-          <R3Title title={active.name} help={ru
+          <div className="r5-overview">
+          <button type="button" className="r4-back" aria-label={copy.back} onClick={back}>←</button>
+          <R3Title title={manage ? copy.manageProject : copy.openCommunity} help={ru
             ? "Здесь собраны ресурсы и команда этого проекта. Выберите бота или группу, чтобы проверить их права. В каждом разделе доступны действия вашей роли."
             : "This workspace contains the resources and team for this project. Select a bot or group to review permissions. Available actions depend on your role."} />
+          </div>
+          <h2 style={{overflowWrap:"anywhere"}}>{active.name}</h2>
           {manage && active.state === "ACTIVE" && <WorkspaceSummary key={JSON.stringify([active.project_id,active.community_id])}
             project={active.project_id} community={active.community_id} ru={ru} setup={() => go({kind:"setup"})} />}
           {(manage || canListPeople || automation) && <p className="r3-subhead">{ru ? "Управление" : "Management"}</p>}
@@ -948,24 +922,6 @@ function AtlasContent({
         menu={      <>
         <R3Title title={copy.profile} help={ru ? "Здесь можно изменить профиль, проверить его видимость и открыть настройки сеанса." : "Edit your profile, review visibility and open session settings here."} />
 
-        <h2>{copy.yourSpaces}</h2>
-        <button
-          className="at-link"
-          onClick={() => {
-            enter(true);
-            go({ kind: "entry" });
-          }}
-        >
-          {copy.personal} <span aria-hidden="true">›</span>
-        </button>
-        {draftSelected && <p role="status" style={{overflowWrap:"anywhere"}}>{copy.draft} · {draftName ?? project?.name}</p>}
-        {link("projects", copy.myProjects)}
-        {active && link("workspace", active.name)}
-        {canSwitch &&
-          link(
-            "platform",
-            platform.context?.global_owner ? copy.owner : copy.admin,
-          )}
         <h2>{copy.account}</h2>
         {!profile && active?.state === "ACTIVE" && active.presentation_role === "OWNER" &&
           active.project_id.startsWith("ft-project-") && (
@@ -1063,7 +1019,7 @@ function AtlasContent({
             else platform.reload();
           }}>
           <R3Icon name="logo" size={26} />
-          <span>GENEZIS{canSwitch && <em>{kind === "platform" ? "ADMIN" : "USER"}</em>}</span>
+          <span>GENEZIS<em>{kind === "platform" ? "ADMIN" : "USER"}</em></span>
         </button>
         {session.subjectId && (kind !== "platform" || (enteredPlatform && canSwitch &&
           platform.context?.subject_id === session.subjectId && platform.context.rights.includes("registry.read"))) &&
@@ -1095,7 +1051,7 @@ function AtlasContent({
           settings={kind === "platform" ? undefined : () => go({ kind: "settings" })} />
       </header>
       <main id="main-content" key={kind}>
-        {!main && kind !== "platform" && (
+        {!main && !["platform", "profile", "projects", "create", "support"].includes(kind) && !(kind === "workspace" && active) && (
           <button type="button" className="at-back" aria-label={copy.back} onClick={back}>
             ← {copy.back}
           </button>

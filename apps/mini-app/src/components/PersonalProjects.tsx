@@ -17,7 +17,7 @@ import {
   type Workspace,
 } from "../api/ftProjects";
 import { R3Title } from "./R3";
-import { ProjectListRow, HomeProjectFacts, PersonalProjectCard, ProjectDescription } from "./PersonalProjectCard";
+import { ProjectListRow, PersonalProjectCard, ProjectDescription } from "./PersonalProjectCard";
 import { PersonalRulePreparation } from "../screens/RulesView";
 import { ProjectConnection } from "./ProjectConnection";
 
@@ -190,7 +190,7 @@ export function PersonalProjects({
   onActivated?: (projectId: string, communityId: string) => void;
   resumeProfile?: { project: string; community: string; destination?: "support" };
   setup?: { ownership?: boolean; onBackOwnership?: () => void; links?: boolean; project: string; community: string; heading: string; advanced: string; resume: boolean };
-  home?: (next: ProjectEntry) => void;
+  home?: (workspace: Workspace, invitations: ReactNode) => ReactNode;
   initial?: ProjectEntry | null;
   create: boolean;
   open: () => void;
@@ -294,7 +294,6 @@ export function PersonalProjects({
             if (controller.signal.aborted) return;
           }
         }
-        let sessionProject: string | undefined;
         if (cmd.op === "activate" || guided) {
           const active = next.projects.find(
             (p) => p.project_id === cmd.project_id,
@@ -309,20 +308,9 @@ export function PersonalProjects({
             next.version !== expected + (before.state === "STAGED" ? 1 : 0)
           )
             throw Error();
-          sessionProject = active.project_id;
           setOpened(active.project_id);
           if (active.connection_assurance === "DEVICE_ED25519_V1")
             onActivated?.(active.project_id, active.community_id);
-        }
-        if (home) {
-          onDraftSelection?.(selectedDraftName(next));
-          home({
-            kind: "projects",
-            workspace: next,
-            details: true,
-            opened: sessionProject,
-          });
-          return;
         }
         show(true);
       }
@@ -378,52 +366,6 @@ export function PersonalProjects({
     (p) => p.project_id === data.selected_project_id,
   );
   const ready = selected?.state === "ACTIVE" && selected.project_id === opened;
-  const projectRow = (p: Workspace["projects"][number]) =>
-    data && (
-      <button
-        className="at-link r3-project-row"
-        key={p.project_id}
-        disabled={busy || p.state === "DISABLED"}
-        onClick={() =>
-          void run({
-            op:
-              p === selected && p.connection_assurance ? "activate" : "switch",
-            project_id: p.project_id,
-            expected_version: data.version,
-          })
-        }
-      >
-        <span className="ft-project-name">
-          {home && selected === p && !p.links_stale && p.state !== "DISABLED" && (
-            <small data-testid="last-opened-project">{copy.lastOpened}</small>
-          )}
-          {p.name}
-          <small>
-            {status[p.state]}
-            {p.state === "ACTIVE" && <> · {p.links_stale
-              ? copy.check
-              : p.connection_assurance
-                ? copy.groupBot
-                : steps[p.step]}</>}
-          </small>
-          {home && !busy && !error && p.state === "ACTIVE" && !p.links_stale &&
-            p.description !== undefined && <HomeProjectFacts project={p} />}
-        </span>
-        {home && p.state === "ACTIVE" ? copy.openProject : p.state === "STAGED"
-          ? copy.open
-          : p.state === "DISABLED"
-          ? copy.unavailable
-          : p.connection_assurance && p.primary_connection_pending === false && !p.links_stale
-            ? copy.openProject
-          : p.connection_assurance && p.step !== "commands" && !p.links_stale
-            ? <span className="ft-resume-connection">{copy.resumeConnection}</span>
-          : home || p.connection_assurance
-            ? copy.resume
-            : selected === p
-              ? copy.selected
-              : copy.open}
-      </button>
-    );
   const problem = error && (
     <section className="at-box" role="alert">
       <p>{copy[error]}</p>
@@ -525,41 +467,9 @@ export function PersonalProjects({
       </button>
     );
   }
-  if (problem) return problem;
+  if (problem) return <>{problem}{home && shared}</>;
   if (!data) return <p role="status">{copy.loading}</p>;
-  if (home) {
-    const projects = data.projects;
-    const preview = selected
-      ? [selected, ...projects.filter((p) => p !== selected)]
-      : projects;
-    return (
-      <>
-        {preview.slice(0, 3).map(projectRow)}
-        {!projects.length && <section className="at-hero">
-          <h2>{copy.community}</h2>
-          <p>{copy.welcome}</p>
-          <button
-            disabled={busy}
-            onClick={() => home({ kind: "create", workspace: data, details: false })}
-          >
-            ＋ {copy.create}
-          </button>
-        </section>}
-        <AvailableRoles />
-        {projects.length > 0 && (
-          <button
-            className="at-link"
-            disabled={busy}
-            onClick={() =>
-              home({ kind: "projects", workspace: data, details: false })
-            }
-          >
-            {copy.all}
-          </button>
-        )}
-      </>
-    );
-  }
+  if (home) return home(data, shared);
   const atLimit = data.quota?.max_projects != null &&
     data.quota.projects_used >= data.quota.max_projects;
   if (create)
@@ -731,6 +641,9 @@ export function PersonalProjects({
   const search = locale === "ru" ? "Найти проект по названию" : "Find a project by name";
   return (
     <>
+      <R3Title title={locale === "ru" ? "Проекты" : "Projects"} help={locale === "ru"
+        ? "Выберите проект, чтобы открыть обзор и управление. Ниже — ваши роли и переходы к сообществам."
+        : "Select a project for its overview and management. Roles and community links are below."} />
       <section className="r5-projects" aria-busy={busy}>
         {!!data.projects.length && <input type="search" aria-label={search} placeholder={search}
           value={query} onChange={e => setQuery(e.target.value)} />}

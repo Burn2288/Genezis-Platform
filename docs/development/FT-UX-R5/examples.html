@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+<title>R5 · Локальные примеры</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101016;color:#f7f6fd;font:15px/1.45 system-ui;color-scheme:dark}
+main{max-width:490px;margin:auto;padding:16px 14px 60vh}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+nav{margin:12px 0 22px}a{color:#ded1ff}section{--ink:#cfb5ff;scroll-margin:14px;margin-bottom:32px}
+#delivery{--ink:#8ac8ff}article{background:linear-gradient(145deg,#242232,#191921);padding:16px;border:1px solid #ffffff19;border-radius:20px}
+#delivery article{background:linear-gradient(145deg,#192a3b,#191921)}
+h1{font-size:21px;margin:4px 0 12px}small,label,p{font-size:13px;color:#c4c2d1}small{letter-spacing:.05em}
+b,output{color:var(--ink)}label{display:block;margin:10px 0}
+button,select,input{min-height:44px;border:1px solid #ffffff26;border-radius:12px;padding:9px;background:#181820;color:inherit;font:inherit}
+select,input{display:block;width:100%;margin-top:4px;color:#fff;font-size:16px}
+button{cursor:pointer}button:disabled{opacity:.55;cursor:default}button:focus-visible{outline:2px solid white}
+output{display:block;margin:12px 0;font-weight:600;overflow-wrap:anywhere}
+.plot{display:flex;margin-top:14px;position:relative;isolation:isolate}
+.plot:before{content:"";position:absolute;left:0;right:0;top:var(--zero);height:1px;background:#a5a3bc;z-index:-1}
+.day{position:relative;flex:1;min-width:0;background:none;height:172px;border:0;padding:0;font-size:12px}
+.day[aria-pressed=true]{background:#cfb5ff19;outline:1px solid var(--ink)}
+.day span{position:absolute;bottom:5px;left:0;right:0}
+i{position:absolute;border-radius:3px;min-height:0}
+.line{border-top:1px solid #ffffff24;padding-top:12px;font-size:14px}
+[hidden]{display:none}
+</style>
+<main id="app"></main>
+<script>
+const en=new URLSearchParams(location.search).get('lang')==='en';
+const t=(r,e)=>en?e:r;
+document.documentElement.lang=t('ru','en');
+document.title=t('R5 · Локальные примеры','R5 · Local examples');
+const $=id=>document.getElementById(id);
+const select=(id,label,items)=>'<label id="'+id+'Label">'+label+'<select id="'+id+'">'+items.map(x=>'<option>'+x+'</option>').join('')+'</select></label>';
+const local=t('Локальный пример','Local example');
+$('app').innerHTML='<header><strong>R5 · '+local+'</strong><button id="lang">'+t('English','Русский')+'</button></header>'+
+'<nav><a href="#charts">'+t('Графики','Charts')+'</a><a href="#delivery">Telegram</a></nav>'+
+'<section id="charts"><small>USER · '+local+'</small><h1>'+t('Состояние сообщества','Community overview')+'</h1><article>'+
+select('source',t('Источник','Source'),[t('Маяк','Beacon'),t('Север','North')])+
+select('metric',t('Показатель','Metric'),[t('Движение участников','Member movement'),t('Прирост','Net growth'),t('Активность','Activity')])+
+'<b>'+t('1–7 июня · учебные данные','1–7 June · sample data')+'</b><div class="plot" id="plot"></div><output id="value" aria-live="polite"></output><p id="legend"></p></article></section>'+
+'<section id="delivery"><small>ADMIN · '+local+'</small><h1>'+t('Уведомления в Telegram','Telegram notifications')+'</h1><article>'+
+select('group',t('Выделенная группа','Dedicated group'),[t('Дежурные · с темами','On call · topics'),t('Операторы · обычная','Operators · regular')])+
+select('event',t('Событие','Event'),[t('Новое обращение','New ticket'),t('Ошибка операции','Operation error')])+
+select('topic',t('Тема','Topic'),[t('Поддержка','Support')+' · 12',t('Операции','Operations')+' · 34',t('Ввести ID','Enter ID')])+
+'<label id="manual" hidden>'+t('ID темы','Topic ID')+'<input id="topicId" inputmode="numeric" maxlength="16"></label>'+
+'<button id="review">'+t('Проверить назначение','Review destination')+'</button><output id="route" aria-live="polite"></output>'+
+'<button disabled>'+t('Сохранить','Save')+'</button><p>'+t('Проверяется только выбор. Нет API для проверки темы, сохранения и отправки.','Selection preview only. No API for topic verification, saving or sending.')+'</p>'+
+'<div class="line">'+t('Пополнение тарифа','Plan top-up')+'<b>'+t('Скоро','Soon')+'</b></div></article></section>';
+$('lang').onclick=()=>location.search=en?'?lang=ru':'?lang=en';
+const index=id=>$(id).selectedIndex;
+function resetRoute(){
+  $('topicLabel').hidden=index('group')!==0;
+  $('manual').hidden=index('group')!==0||index('topic')!==2;
+  $('route').textContent='';
+}
+$('delivery').oninput=resetRoute;
+$('delivery').onchange=resetRoute;
+$('review').onclick=()=>{
+  const id=$('topicId').value.trim();
+  const manual=!$('manual').hidden;
+  if(manual&&(!/^[1-9][0-9]*$/.test(id)||!Number.isSafeInteger(Number(id)))){
+    $('route').textContent=t('Укажите положительный целый ID','Enter a positive integer ID');
+    return;
+  }
+  $('route').textContent=$('event').value+' → '+$('group').value+
+    (index('group')===0?' → '+(manual?'ID '+id:$('topic').value):'');
+};
+const sample=[[8,3,24,105],[3,6,18,102],[6,6,27,102],[2,9,11,95],[12,4,39,103],[5,7,31,101],[7,1,22,107]];
+function draw(){
+  const mode=index('metric'), plot=$('plot');
+  plot.replaceChildren();
+  const plus='#cfb5ff',minus='#ff997f';
+  const format=(i,row)=>{
+    const date=(i+1)+t(' июня',' June')+' · ';
+    if(!row)return date+t('Нет данных','No data');
+    const [a,b,u,n]=row;
+    return date+[
+      t('Вступили ','Joined ')+a+t(', вышли ',', left ')+b,
+      t('Прирост ','Growth ')+(a>b?'+':'')+(a-b),
+      u+t(' из ',' of ')+n+' · '+(100*u/n).toFixed(1)+'%'
+    ][mode];
+  };
+  const zero=mode===1?74:146;
+  plot.style.setProperty('--zero',zero+'px');
+  $('legend').textContent=[
+    t('Сиреневый — вступили, коралловый — вышли.','Lilac shows joins, coral shows departures.'),
+    t('Вступили минус вышли. Горизонтальная линия — ноль.','Joins minus departures. The horizontal line marks zero.'),
+    t('Уникальные авторы за день из всех участников в этот день.','Unique daily authors out of all members that day.')
+  ][mode]+' '+t('Нажмите дату для деталей.','Tap a date for details.');
+  sample.forEach((item,i)=>{
+    const row=index('source')?(i===3?null:[item[0],item[1],item[2]+3,item[3]+50]):item;
+    const button=document.createElement('button');
+    button.className='day';
+    const label=format(i,row);
+    button.setAttribute('aria-label',label);
+    button.innerHTML='<span>'+(i+1)+'</span>';
+    const bar=(x,w,h,c)=>{
+      const b=document.createElement('i');
+      Object.assign(b.style,{background:c,left:x+'%',width:w+'%',height:Math.abs(h)+'px',top:(zero-Math.max(0,h))+'px'});
+      button.append(b);
+    };
+    if(row){
+      const [a,b,u,n]=row;
+      if(!mode){bar(20,27,a*11,plus);bar(53,27,b*11,minus)}
+      else if(mode===1)bar(25,50,(a-b)*8,a>=b?plus:minus);
+      else bar(25,50,140*u/n,plus);
+    }else button.prepend('—');
+    button.onclick=()=>{
+      for(const d of plot.children)d.setAttribute('aria-pressed',String(d===button));
+      $('value').textContent=label;
+    };
+    plot.append(button);
+  });
+  plot.children[index('source')?3:1].click();
+}
+$('source').onchange=$('metric').onchange=draw;
+draw();
+if(location.hash==='#delivery')$('delivery').scrollIntoView();
+</script>
+</html>
