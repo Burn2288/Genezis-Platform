@@ -45,6 +45,7 @@ impl DurableWorkerService {
             let mut locked = mfa_store::lock(&mut uow, &actor).await.map_err(map_mfa_error)?;
             let clock = uow.db_utc().await.map_err(|_| WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
             let now = clock.value().timestamp();
+            if crate::core_ops::ft_projects::is_archived(&locked.state,project) {return Err(DENY)}
             let state = &locked.state;
             let owner = uow.current_telegram_provider_subject(&actor, &clock).await.map_err(|_| DENY)?
                 .telegram_user_id(&actor, &uow, &clock).map_err(|_| DENY)?;

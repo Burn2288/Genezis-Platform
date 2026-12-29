@@ -26,6 +26,7 @@ fn eligible(state: &MfaState, actor: &VerifiedActor, pin: &IngressCoordinates, c
     if state.authority.projects.get(tenant)?.owner_subject_id != actor.subject_id() {
         return None;
     }
+    if !crate::core_ops::ft_projects::external_allowed(state,&pin.project_id,&pin.resource_id,sent,now) {return None}
     let (migration_id, subject_id, plan_version, text) = target(state, pin, chat, update, sent, now)?;
     let key = sha256_payload_hex("FT.migration.notice", &json!([tenant, migration_id, subject_id]));
     let expected = FtNotice {

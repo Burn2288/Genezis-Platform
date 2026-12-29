@@ -4783,6 +4783,10 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if super::ft_projects::archived_scope(&locked.state,req_val) {
+            return Err(BrowserSessionError::Forbidden("FT_PROJECT_ARCHIVED"));
+        }
         let seeded = self.seed_synthetic_fixtures(&mut locked.state);
         let req_tenant_id = req_val
             .get("scope")
@@ -4904,8 +4908,16 @@ impl BrowserSessionService {
         let locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let home=&locked.state.ux_home;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        let home={
+            let mut visible=home.clone();
+            visible.projects.retain(|id,_|!super::ft_projects::is_archived(&locked.state,id));
+            visible.communities.retain(|_,c|!super::ft_projects::is_archived(&locked.state,&c.tenant_id));
+            visible
+        };
         let outcome = match home_projection::handle_home_context(
-            &locked.state.ux_home,
+            &home,
             &locked.state.authority,
             &session.subject_id,
             &session.audience_bot_id,
@@ -4954,8 +4966,16 @@ impl BrowserSessionService {
         let locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        let home=&locked.state.ux_home;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        let home={
+            let mut visible=home.clone();
+            visible.projects.retain(|id,_|!super::ft_projects::is_archived(&locked.state,id));
+            visible.communities.retain(|_,c|!super::ft_projects::is_archived(&locked.state,&c.tenant_id));
+            visible
+        };
         let outcome = match home_projection::handle_project_list(
-            &locked.state.ux_home,
+            &home,
             &locked.state.authority,
             &session.subject_id,
             req_val,
@@ -5424,6 +5444,11 @@ impl BrowserSessionService {
             let mut locked = mfa_store::lock_op(&mut uow)
                 .await
                 .map_err(|_| ManagementError::unavailable("MFA_LOCK_FAILED"))?;
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            if super::ft_projects::archived_scope(&locked.state,req_val)
+                || actor.tenant_id().is_some_and(|id|super::ft_projects::is_archived(&locked.state,id)) {
+                return Err(ManagementError::forbidden("FT_PROJECT_ARCHIVED"));
+            }
             if matches!(
                 child_id,
                 "CR-01.binding.activate.v1"
@@ -5588,6 +5613,11 @@ impl BrowserSessionService {
             let mut locked = mfa_store::lock_op(&mut uow)
                 .await
                 .map_err(|_| ManagementError::unavailable("MFA_LOCK_FAILED"))?;
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            if super::ft_projects::archived_scope(&locked.state,req_val)
+                || actor.tenant_id().is_some_and(|id|super::ft_projects::is_archived(&locked.state,id)) {
+                return Err(ManagementError::forbidden("FT_PROJECT_ARCHIVED"));
+            }
             let receipt = fresh_id("live-wizard-complete")
                 .map_err(|_| ManagementError::unavailable("RECEIPT_FAILED"))?;
             let outcome = management_ops::complete_live_wizard(
@@ -5700,6 +5730,10 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if super::ft_projects::archived_scope(&locked.state,req_val) {
+            return Err(BrowserSessionError::Forbidden("FT_PROJECT_ARCHIVED"));
+        }
         let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let actor = ActorContext {
@@ -6094,6 +6128,10 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if super::ft_projects::archived_scope(&locked.state,req_val) {
+            return Err(BrowserSessionError::Forbidden("FT_PROJECT_ARCHIVED"));
+        }
         let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
@@ -6293,6 +6331,10 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if super::ft_projects::archived_scope(&locked.state,req_val) {
+            return Err(BrowserSessionError::Forbidden("FT_PROJECT_ARCHIVED"));
+        }
         let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
@@ -6469,6 +6511,10 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if super::ft_projects::archived_scope(&locked.state,req_val) {
+            return Err(BrowserSessionError::Forbidden("FT_PROJECT_ARCHIVED"));
+        }
         let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
@@ -6680,6 +6726,10 @@ impl BrowserSessionService {
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
         #[cfg(feature = "ft-provisioning")]
         self.check_ft_module(&locked.state.platform_settings, child_id)?;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if super::ft_projects::archived_scope(&locked.state,req_val) {
+            return Err(BrowserSessionError::Forbidden("FT_PROJECT_ARCHIVED"));
+        }
         let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
@@ -6822,6 +6872,10 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if super::ft_projects::archived_scope(&locked.state,req_val) {
+            return Err(BrowserSessionError::Forbidden("FT_PROJECT_ARCHIVED"));
+        }
         let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
@@ -6956,6 +7010,10 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if super::ft_projects::archived_scope(&locked.state,req_val) {
+            return Err(BrowserSessionError::Forbidden("FT_PROJECT_ARCHIVED"));
+        }
         let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
@@ -7066,6 +7124,10 @@ impl BrowserSessionService {
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
         #[cfg(feature = "ft-provisioning")]
         self.check_ft_module(&locked.state.platform_settings, child_id)?;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if super::ft_projects::archived_scope(&locked.state,req_val) {
+            return Err(BrowserSessionError::Forbidden("FT_PROJECT_ARCHIVED"));
+        }
         let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
@@ -7192,6 +7254,10 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if super::ft_projects::archived_scope(&locked.state,req_val) {
+            return Err(BrowserSessionError::Forbidden("FT_PROJECT_ARCHIVED"));
+        }
         let seeded = self.seed_synthetic_fixtures(&mut locked.state);
 
         let req_tenant_id = req_val
@@ -7339,6 +7405,10 @@ impl BrowserSessionService {
         let mut locked = mfa_store::lock_op(&mut uow)
             .await
             .map_err(|_| BrowserSessionError::Unavailable("MFA_LOCK_FAILED"))?;
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        if super::ft_projects::archived_scope(&locked.state,req_val) {
+            return Err(BrowserSessionError::Forbidden("FT_PROJECT_ARCHIVED"));
+        }
         let seeded = self.seed_synthetic_fixtures(&mut locked.state);
         let effective_locale = locked
             .state

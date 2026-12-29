@@ -1,3 +1,4 @@
+import { ArchivedProjects, LifecycleAction } from "./ProjectArchive";
 import { DraftManagement } from "./DraftManagement";
 import { OwnerWorkspace } from "./OwnerWorkspace";
 import "./PersonalProjects.css";
@@ -212,6 +213,8 @@ export function PersonalProjects({
     [error, fail] = useState<ReturnType<typeof errorKey> | null>(null),
     [name, rename] = useDraft("projectName");
   const [description, describe] = useState("");
+  const [archive, showArchive] = useState(false);
+  const [restored, setRestored] = useState(false);
   const [deleted, setDeleted] = useState(false);
   const [cardSaved, setCardSaved] = useState(false);
   const [details, show] = useState(initial?.details ?? false);
@@ -261,6 +264,7 @@ export function PersonalProjects({
     setActivating(cmd.op === "activate");
     setCardSaved(false);
     setDeleted(false);
+    setRestored(false);
     if (cmd.op !== "save" && cmd.op !== "edit") setOpened(null);
     try {
       let next = await personalProjects(cmd, controller.signal);
@@ -331,6 +335,21 @@ export function PersonalProjects({
         setCardSaved(true);
       }
       set(next);
+      if (cmd.op === "archive" || cmd.op === "restore") {
+        inspectProject(undefined);
+        listReturn = undefined;
+        offset.current = 0;
+        setQuery("");
+        show(false);
+        showArchive(false);
+        if (cmd.op === "archive") {
+          context.afterDraftDeleted(cmd.project_id);
+          list();
+        } else {
+          setRestored(true);
+          void context.refreshHome();
+        }
+      }
       if (cmd.op === "delete_draft") {
         inspectProject(undefined);
         listReturn = undefined;
@@ -465,11 +484,13 @@ export function PersonalProjects({
             </button>
           </section>
         {ownerButton}
+        {canOwn && target === selected && <LifecycleAction name={target.name} ru={locale==="ru"} busy={busy}
+          commit={()=>void run({op:"archive",project_id:target.project_id,expected_version:data.version})}/>}
         {canOwn && <details className="at-box">
           <summary>{locale === "ru" ? "Управление подключениями" : "Manage connections"}</summary>
           <p>{locale === "ru"
-            ? "Активный проект нельзя удалить или архивировать. Можно отдельно отключить привязку бота. Бот и группы в Telegram сохранятся. Команда и анкеты останутся в проекте. Автоматизация через отключённую привязку перестанет работать."
-            : "Active projects cannot be deleted or archived. You can disconnect an individual bot binding. Telegram bots and groups are preserved. The team and forms stay in the project. Automation through the disconnected binding will stop."}</p>
+            ? "Архивирование обратимо. Удаление активного проекта недоступно. Можно отдельно отключить привязку бота. Бот и группы в Telegram сохранятся. Команда и анкеты останутся в проекте. Автоматизация через отключённую привязку перестанет работать."
+            : "Archiving is reversible. Active projects cannot be deleted. You can disconnect an individual bot binding. Telegram bots and groups are preserved. The team and forms stay in the project. Automation through the disconnected binding will stop."}</p>
           {setup.resources && <button type="button" className="r4-secondary" disabled={busy}
             onClick={setup.resources}>{locale === "ru" ? "Боты и группы" : "Bots and groups"}</button>}
         </details>}
@@ -607,6 +628,9 @@ export function PersonalProjects({
               {!busy && managementLink(selected.project_id, selected.community_id)}
             </div>
           )}
+          {selected.recheck_required && <p role="status">{locale==="ru"
+            ?"После восстановления проверьте права бота в подключениях. Автоматизация приостановлена."
+            :"Verify bot permissions in connections after restoration. Automation is paused."}</p>}
           <PersonalProjectCard
             key={JSON.stringify([selected.project_id, data.version])}
             project={selected}
@@ -725,6 +749,13 @@ export function PersonalProjects({
         </div>
       </div>
       {deleted && <p role="status">{locale === "ru" ? "Черновик удалён." : "Draft deleted."}</p>}
+      <div className="at-tabs r4-tabs">
+        <button type="button" aria-pressed={!archive} disabled={busy} onClick={()=>showArchive(false)}>{locale==="ru"?"Действующие":"Active"}</button>
+        <button type="button" aria-pressed={archive} disabled={busy} onClick={()=>showArchive(true)}>{locale==="ru"?"Архив":"Archive"}</button>
+      </div>
+      {restored && !archive && <p role="status">{locale==="ru"?"Проект восстановлен. Проверьте подключения.":"Project restored. Check connections."}</p>}
+      {archive ? <ArchivedProjects items={data.archived_projects??[]} ru={locale==="ru"} busy={busy}
+        restore={id=>void run({op:"restore",project_id:id,expected_version:data.version})}/> : <>
       <section className="r5-projects" aria-busy={busy}>
         {!!data.projects.length && <input type="search" aria-label={search}
           placeholder={locale === "ru" ? "Название проекта" : "Project name"}
@@ -745,6 +776,7 @@ export function PersonalProjects({
         </div>}
       </section>
       {shared && <section className="r5-communities" onClickCapture={rememberList}>{shared}</section>}
+      </>}
     </div>
   );
 }

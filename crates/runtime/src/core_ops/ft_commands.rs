@@ -108,6 +108,7 @@ fn target(
     resource: &str,
     now: i64,
 ) -> Result<(Target, u64)> {
+    if super::ft_projects::is_archived(state,project){return Err(DENIED)}
     let p = state.authority.projects.get(project).ok_or(DENIED)?;
     let a = state.authority.resources.get(resource).ok_or(DENIED)?;
     let b = state.byob.bindings.get(binding).ok_or(DENIED)?;
@@ -705,6 +706,10 @@ pub(crate) enum Outcome {
 }
 
 impl CommandState {
+    pub(super) fn sending(&self,id:&str,now:i64)->bool {
+        self.deliveries.values().any(|d| d.status==Phase::Pending && now.saturating_sub(d.started_at)<120 &&
+            self.revisions.iter().any(|r|r.operation_id==d.revision_id && r.target.project_id==id))
+    }
     fn claim(
         &mut self,
         t: &Target,
@@ -974,6 +979,10 @@ pub(crate) async fn reserve(
     }
     let disabled_probe = once.filter(|grant| grant.is_disabled_probe(state));
     let previous_count = state.ft_commands.deliveries.len();
+    let created=update.pointer("/message/date").and_then(Value::as_i64).unwrap_or(0);
+    if !super::ft_projects::external_allowed(state,&t.project_id,&t.resource_id,created,now){
+        return Ok((None,false));
+    }
     let ticket = state.ft_commands.claim(&t, owner, username, update, now)?;
     if let Some(grant) = disabled_probe {
         // A probe may commit only its own new refusal, never a send reservation.

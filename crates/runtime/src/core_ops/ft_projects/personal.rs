@@ -175,14 +175,14 @@ pub(super) fn card_home<'a>(
 
 pub(super) fn verify_personal(state: &MfaState, owner: &str, id: &str, audience: &str, now: i64) -> Result<()> {
     let origin = state.ft_projects.personal.get(id).ok_or(DENIED)?;
-    if origin.current_owner() != owner || origin.audience != audience || !telegram(owner) {
+    if is_archived(state,id) || origin.current_owner() != owner || origin.audience != audience || !telegram(owner) {
         return Err(DENIED);
     }
     verify_active(state, id, now)
 }
 
 pub(crate) fn editor_owner(state: &MfaState, owner: &str, id: &str) -> bool {
-    state.ft_projects.personal.get(id).is_some_and(|origin| origin.current_owner() == owner)
+    !is_archived(state,id) && state.ft_projects.personal.get(id).is_some_and(|origin| origin.current_owner() == owner)
 }
 
 pub(crate) fn editor_allowed(state: &MfaState, owner: &str, id: &str, now: i64) -> bool {
@@ -889,6 +889,7 @@ pub(crate) fn activate_personal(
     now: i64,
 ) -> Result<Value> {
     let id = project_id;
+    if is_archived(state,id) {return Err(DENIED)}
     let origin = state.ft_projects.personal.get(id).ok_or(DENIED)?;
     if !telegram(owner)
         || origin.current_owner() != owner

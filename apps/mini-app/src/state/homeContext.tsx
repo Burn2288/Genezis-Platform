@@ -359,6 +359,22 @@ export function HomeProvider({
         setHomeContext(ctx);
         setLastCorrelationId(ctxEnv.correlation_id);
 
+        // A removed personal scope may still be cached by a second browser tab.
+        // Never reconstruct it from the request when the server omitted it.
+        const personal = targetTenant ?? defaultTenantId;
+        if (!ctx.active_project_id && personal?.startsWith("ft-project-") &&
+            !ctx.projects.some(p => p.project_id === personal)) {
+          memorySnapshotRef.current = null;
+          removeOfflineSnapshot();
+          setOfflineSnapshot(null);
+          setActiveProjectId(null);
+          setActiveCommunityId(null);
+          setHomeRead(null);
+          setProjectList(null);
+          setProjectRead(null);
+          setViewState(ctx.projects.length ? "READY" : "EMPTY");
+          return;
+        }
         const resolvedTenant = ctx.active_project_id ?? targetTenant ?? defaultTenantId;
         const resolvedCommunity = ctx.active_community_id ?? targetCommunity ?? defaultCommunityId;
         setActiveProjectId(resolvedTenant);

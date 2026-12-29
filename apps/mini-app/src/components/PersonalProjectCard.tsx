@@ -161,7 +161,9 @@ export function PersonalProjectCard({ project, busy, editable, connection, save 
   );
 }
 
-const eventLabels: Record<ProjectEventKind, [string, string]> = {
+export const eventLabels: Record<ProjectEventKind|"archived"|"restored", [string, string]> = {
+  archived: ["В архиве","Archived"],
+  restored: ["Проект восстановлен","Project restored"],
   created: ["Проект создан", "Project created"],
   edited: ["Карточка обновлена", "Project details updated"],
   activated: ["Проект активирован", "Project activated"],

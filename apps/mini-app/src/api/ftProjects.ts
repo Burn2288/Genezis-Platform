@@ -10,6 +10,7 @@ const eventKinds = ["created", "edited", "activated", "registered", "verified",
   "unconfirmed", "staged", "connected", "disconnected"] as const;
 export type ProjectEventKind = typeof eventKinds[number];
 export type PersonalProject = {
+  recheck_required?: boolean;
   recent_events?: { at: number; kind: ProjectEventKind }[];
   resource_count?: number;
   pending_connection_count?: number;
@@ -31,7 +32,13 @@ export type PersonalProject = {
   connection_assurance?: "DEVICE_ED25519_V1";
   authority_version?: number;
 };
+export type ArchivedProject = {
+  project_id:string; community_id:string; state:"ARCHIVED"; archived_at:number;
+  name:string; description:string; locale:string; version:number;
+  recent_events:{at:number;kind:ProjectEventKind|"archived"|"restored"}[];
+};
 export type Workspace = {
+  archived_projects?: ArchivedProject[];
   quota?: import("../components/FtProjectQuota").FtProjectQuotaSnapshot;
   projects: PersonalProject[];
   version: number;
@@ -42,11 +49,11 @@ export type Workspace = {
 };
 export type Command =
   | { op: "list" }
+  | { op: "archive" | "restore"; project_id:string; expected_version:number }
   | {
       op: "create";
       name: string;
       description?: string;
-  can_delete_draft?: boolean;
       expected_version: number;
       idempotency_key: string;
     }
@@ -120,6 +127,19 @@ export async function personalProjects(
     new Set(w.projects.map((p) => p.project_id)).size !== w.projects.length
   )
     throw Error();
+  const archived=w.archived_projects ?? [];
+  if (!Array.isArray(archived) || !archived.every(p => p && p.state === "ARCHIVED" &&
+    id(p.project_id) && id(p.community_id) && id(p.name) && typeof p.description === "string" &&
+    id(p.locale) && version(p.version) && version(p.archived_at) && p.archived_at>0 &&
+    p.archived_at<=8640000000000 && Array.isArray(p.recent_events) &&
+    p.recent_events.every(e=>e && version(e.at) && (e.kind==="archived" || e.kind==="restored" || eventKinds.includes(e.kind)))) ||
+    new Set([...w.projects,...archived].map(p=>p.project_id)).size!==w.projects.length+archived.length)
+    throw Error();
+  if (command.op==="archive" || command.op==="restore") {
+    const rows=command.op==="archive"?archived:w.projects.filter(p=>p.state==="ACTIVE");
+    if (w.version!==command.expected_version+1 || w.selected_project_id===command.project_id ||
+        !rows.some(p=>p.project_id===command.project_id)) throw Error();
+  }
   const current = w.projects.find(
     (p) => p.project_id === w.selected_project_id,
   );
