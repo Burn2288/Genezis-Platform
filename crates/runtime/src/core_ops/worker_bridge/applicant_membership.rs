@@ -22,6 +22,7 @@ impl DurableWorkerService {
             let clock = uow.db_utc().await.map_err(|_| WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
             let now = clock.value().timestamp();
             let state = &locked.state;
+            if crate::core_ops::ft_projects::is_archived(state,project) { return Err(DENY); }
             let (resource, uid) = onboarding::approved_group_member(
                 state, actor.subject_id(), project, submission, version, now,
             ).ok_or(DENY)?;

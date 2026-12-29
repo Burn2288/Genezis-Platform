@@ -5,6 +5,14 @@
 #![cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 
 mod activation;
+mod archive;
+pub(crate) fn archived_scope(state:&MfaState, req:&Value)->bool {
+    ["/scope/tenant_id","/input/project_id","/input/tenant_id","/scope/project_id"]
+        .iter().any(|key|req.pointer(key).and_then(Value::as_str).is_some_and(|id|is_archived(state,id)))
+        || req.pointer("/input/community_id").and_then(Value::as_str)
+            .and_then(|id|state.ux_home.communities.get(id)).is_some_and(|c|is_archived(state,&c.tenant_id))
+}
+pub(crate) use archive::{is_archived, external_allowed};
 mod card;
 mod discard;
 mod create_space;
@@ -69,6 +77,7 @@ pub(crate) use transfer_session::{enter_transfer, transfer_actor};
 pub(crate) fn finish_transfer(
     state: &mut MfaState, id: &str, old: &str, new: &str, operation: &str, now: i64,
 ) -> Result<()> {
+    if is_archived(state,id) { return Err(DENIED); }
     personal::finish_transfer(state, id, old, new, operation, now)?;
     state.ft_projects.transfer_sessions.retain(|_, link| link.project != id);
     Ok(())
@@ -105,6 +114,10 @@ const STORAGE: &str = "FT_PROJECT_STORAGE_UNAVAILABLE";
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Navigation {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    archived: BTreeMap<String, i64>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    restored: BTreeMap<String, i64>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     catalogs: BTreeMap<String, catalog::Permit>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -379,6 +392,8 @@ enum Command {
     },
     Activate { project_id: String, expected_version: u64 },
     List {},
+    Archive { project_id: String, expected_version: u64 },
+    Restore { project_id: String, expected_version: u64 },
     DeleteDraft { project_id: String, expected_version: u64 },
     Edit {
         project_id: String,
@@ -535,6 +550,7 @@ fn view(state: &MfaState, owner: &str, now: i64) -> Value {
     let mut selected = None;
     let mut projects = Vec::new();
     for id in state.authority.projects.keys() {
+        if is_archived(state,id) { continue; }
         let Ok(home) = owned(state, owner, id, now) else {
             continue;
         };
@@ -630,7 +646,7 @@ fn apply(
         | Command::UpgradeAccess { .. } | Command::SupportOffer { .. }
         | Command::UpgradeSupport { .. } => return Err(DENIED),
         Command::CreateSpace { .. } | Command::Activate { .. } | Command::Edit { .. } => return Err(DENIED),
-        Command::DeleteDraft { .. } => return Err(DENIED),
+        Command::Archive { .. } | Command::Restore { .. } | Command::DeleteDraft { .. } => return Err(DENIED),
         Command::List {} => return Ok((view(state, owner, now), None)),
         Command::Create {
             name,
@@ -658,6 +674,7 @@ fn apply(
                     return Err(CONFLICT);
                 }
                 let id = old.result["project_id"].as_str().ok_or(STORAGE)?;
+                if is_archived(state,id) {return Err(DENIED)}
                 owned(state, owner, id, now)?;
                 let mut result = view(state, owner, now);
                 result["created_project_id"] = json!(id);
@@ -680,6 +697,7 @@ fn apply(
             project_id,
             expected_version,
         } => {
+            if is_archived(state,&project_id) { return Err(DENIED); }
             let home = owned(state, owner, &project_id, now)?;
             if version != expected_version {
                 return Err(CONFLICT);
@@ -697,6 +715,7 @@ fn apply(
             resource_id,
             binding_id,
         } => {
+            if is_archived(state,&project_id) { return Err(DENIED); }
             let home = owned(state, owner, &project_id, now)?;
             if version != expected_version
                 || ws.and_then(|w| w.selected.as_ref()) != Some(&project_id)
@@ -758,6 +777,9 @@ pub(crate) async fn execute(
     let clock = uow.db_utc().await.map_err(|_| STORAGE)?;
     current.ensure_uow(&uow, &clock).map_err(|_| DENIED)?;
     let now = clock.value().timestamp();
+    if !matches!(&cmd,Command::Restore { .. }) &&
+        serde_json::to_value(&cmd).map_err(|_|INVALID)?["project_id"].as_str()
+            .is_some_and(|id| is_archived(&locked.state,id)) {return Err(DENIED)}
     let applicant_request = matches!(&cmd, Command::InviteApplicant { .. }
         | Command::AcceptApplicant { .. } | Command::MyApplications {} | Command::Application { .. }
         | Command::MemberTicket { .. });
@@ -934,6 +956,12 @@ pub(crate) async fn execute(
                 project_id, clock.value()).map_err(|_| DENIED)?;
         }
         applicant::dispatch(&mut locked.state, current.subject_id(), audience, now, cmd)?
+    } else if let Command::Archive {project_id,expected_version}=cmd {
+        archive::change(&mut locked.state,current.subject_id(),&current.record().audience,
+            &project_id,expected_version,false,now)?
+    } else if let Command::Restore {project_id,expected_version}=cmd {
+        archive::change(&mut locked.state,current.subject_id(),&current.record().audience,
+            &project_id,expected_version,true,now)?
     } else if let Command::DeleteDraft { project_id, expected_version } = cmd {
         let result = discard::discard(&mut locked.state, current.subject_id(),
             &current.record().audience, &project_id, expected_version, now)?;
@@ -1002,6 +1030,7 @@ pub(crate) async fn execute(
             )?;
         }
         if result.get("projects").is_some() {
+            archive::project(&locked.state,current.subject_id(),&current.record().audience,now,&mut result);
             card::project(&locked.state, current.subject_id(), &current.record().audience, now, &mut result);
         }
         // Navigation hint only. Selection survives a fresh login, the child session does not.

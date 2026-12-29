@@ -1378,6 +1378,14 @@ impl DurableWorkerService {
                 .cloned()
                 .ok_or(WorkerBridgeError::Conflict("EFFECT_NOT_FOUND"))?;
 
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            {
+                let pin=&effect.authority.coordinates;
+                if !super::ft_projects::external_allowed(&locked.state,&pin.project_id,&pin.resource_id,
+                    op.created_at,clock.value().timestamp()) {
+                    return Err(WorkerBridgeError::Conflict("FT_PROJECT_PAUSED"));
+                }
+            }
             let permit = authorization::for_dispatch(
                 &effect,
                 &locked.state.authority,
@@ -2017,6 +2025,13 @@ impl DurableWorkerService {
             let(mut uow,actor)=self.begin_authenticated_uow(cookie,0).await?;
             let clock=uow.db_utc().await.map_err(|_|WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
             let locked=mfa_store::lock(&mut uow,&actor).await.map_err(map_mfa_error)?;
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            if let Some(resource)=locked.state.management_ops.resources.get(&wire.resource_id) {
+                let now=clock.value().timestamp();
+                if !super::ft_projects::external_allowed(&locked.state,&resource.tenant_id,&wire.resource_id,now,now) {
+                    return Err(WorkerBridgeError::Conflict("FT_PROJECT_PAUSED"));
+                }
+            }
             let ticket=PendingLiveMembershipPoll::prepare(&locked.state.byob,&locked.state.authority,&self.custody,&actor,&uow,expected,&wire.resource_id,&clock).map_err(map_mfa_error)?;
             let(commit,saved)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_POLL_PREPARE").await?;receipts.push(saved);(ticket,commit)
         };
@@ -2047,8 +2062,13 @@ impl DurableWorkerService {
         let update_id=batch.update_id();
         // Only the authenticated FT group watcher can omit the policy. Never
         // downgrade a rejected policy request to an observation.
-        let check_scope = |state: &crate::mfa::MfaState, pin: &crate::event_inbox::shared::IngressCoordinates| {
-            if policy.is_none() && !crate::rules::shared::ft_observation_allowed(
+        let observation_only = policy.is_none();
+        let check_scope = |state: &crate::mfa::MfaState, pin: &crate::event_inbox::shared::IngressCoordinates, _now:i64| {
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            if !super::ft_projects::external_allowed(state,&pin.project_id,&pin.resource_id,batch.ft_event_at().unwrap_or(0),_now) {
+                return Err(WorkerBridgeError::Conflict("FT_PROJECT_ARCHIVED"));
+            }
+            if observation_only && !crate::rules::shared::ft_observation_allowed(
                 state, &pin.project_id, &pin.resource_id,
             ) {
                 return Err(WorkerBridgeError::Conflict("FT_UPDATE_HELD"));
@@ -2059,6 +2079,11 @@ impl DurableWorkerService {
             let(mut uow,actor)=self.begin_authenticated_uow(cookie,0).await?;
             let clock=uow.db_utc().await.map_err(|_|WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
             let mut locked=mfa_store::lock(&mut uow,&actor).await.map_err(map_mfa_error)?;
+            #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+            if locked.state.management_ops.resources.get(&wire.resource_id)
+                .is_some_and(|r|super::ft_projects::is_archived(&locked.state,&r.tenant_id)) {
+                return Err(WorkerBridgeError::Conflict("FT_PROJECT_ARCHIVED"));
+            }
             let ad=LiveRulesContext::new(&batch,&self.custody);
             let saved=save_live_rule(&mut locked.state,&actor,&uow,&ad,wire.rule_json.as_deref().ok_or(WorkerBridgeError::InvalidRequest("RULE_JSON_REQUIRED"))?,&clock).map_err(map_mfa_error)?;
             let(_,receipt)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_RULE_SAVE").await?;receipts.push(receipt);
@@ -2072,7 +2097,7 @@ impl DurableWorkerService {
             let clock=uow.db_utc().await.map_err(|_|WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
             let mut locked=mfa_store::lock(&mut uow,&actor).await.map_err(map_mfa_error)?;
             let context=batch.resolve(&locked.state.byob,&locked.state.authority,&self.custody,&actor,&uow,&clock).map_err(map_mfa_error)?;
-            check_scope(&locked.state, context.coordinates())?;
+            check_scope(&locked.state, context.coordinates(),clock.value().timestamp())?;
             let received=batch.receive(&mut locked.state.event_inbox,&context,&uow,&clock).map_err(map_mfa_error)?;
             let(_,receipt)=self.persist_live_phase(uow,&actor,locked,"LIVE_POLICY_INBOX_RECEIVE").await?;receipts.push(receipt);received
         };
@@ -2082,7 +2107,7 @@ impl DurableWorkerService {
             let clock=uow.db_utc().await.map_err(|_|WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
             let mut locked=mfa_store::lock(&mut uow,&actor).await.map_err(map_mfa_error)?;
             let context=batch.resolve(&locked.state.byob,&locked.state.authority,&self.custody,&actor,&uow,&clock).map_err(map_mfa_error)?;
-            check_scope(&locked.state, context.coordinates())?;
+            check_scope(&locked.state, context.coordinates(),clock.value().timestamp())?;
             let processed=consumers::process(&mut locked.state.event_inbox,&context,&received.event_id,2,&uow,&clock).map_err(|_|WorkerBridgeError::Forbidden("LIVE_POLICY_CONSUMER_DENIED"))?;
             let count=processed.applied.len();
             // Restricted membership is an observation, not a Present/Absent rule input.
@@ -2125,6 +2150,7 @@ impl DurableWorkerService {
             let clock=uow.db_utc().await.map_err(|_|WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
             let mut locked=mfa_store::lock(&mut uow,&actor).await.map_err(map_mfa_error)?;
             let ad=LiveRulesContext::new(&batch,&self.custody);
+            check_scope(&locked.state,&input.coordinates,clock.value().timestamp())?;
             let source=bridge::resolve_source(&locked.state,&actor,&uow,&ad,wire.rule_id.as_deref().ok_or(WorkerBridgeError::InvalidRequest("RULE_ID_REQUIRED"))?,wire.rule_version.as_ref().ok_or(WorkerBridgeError::InvalidRequest("RULE_VERSION_REQUIRED"))?,&input.id,&wire.grant_id,&clock).map_err(map_mfa_error)?;
             match ledger::reserve(&mut locked.state.causal,&source,&uow,&clock).map_err(|_|WorkerBridgeError::Forbidden("LIVE_POLICY_RESERVATION_DENIED"))? {
                 ledger::ReserveOutcome::Admitted(pending)=>{
@@ -2155,7 +2181,9 @@ impl DurableWorkerService {
             let clock=uow.db_utc().await.map_err(|_|WorkerBridgeError::Unavailable("DB_CLOCK_FAILED"))?;
             let mut locked=mfa_store::lock(&mut uow,&actor).await.map_err(map_mfa_error)?;
             let ad=LiveRulesContext::new(&batch,&self.custody);
-            let context=batch.resolve(&locked.state.byob,&locked.state.authority,&self.custody,&actor,&uow,&clock).map_err(map_mfa_error)?;context.ensure_for(&input.coordinates,&uow,&clock).map_err(map_mfa_error)?;
+            let context=batch.resolve(&locked.state.byob,&locked.state.authority,&self.custody,&actor,&uow,&clock).map_err(map_mfa_error)?;
+            check_scope(&locked.state,context.coordinates(),clock.value().timestamp())?;
+            context.ensure_for(&input.coordinates,&uow,&clock).map_err(map_mfa_error)?;
             let causal=if let Some(commit)=terminal {commit} else {
                 let measured=bridge::compute(reservation.ok_or(WorkerBridgeError::Forbidden("LIVE_POLICY_E1_TICKET_REQUIRED"))?,&locked.state,&actor,&uow,&ad,&clock);
                 bridge::settle_and_outbox(&mut locked.state,measured,&actor,&uow,&ad,&clock).map_err(map_mfa_error)?

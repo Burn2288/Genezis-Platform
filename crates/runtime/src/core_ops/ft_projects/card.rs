@@ -113,7 +113,7 @@ mod tests;
 
 // Called only after card_home checks ownership, audience and current grants.
 // Project only user-facing facts, never raw audit text or provider identifiers.
-fn activity(state: &MfaState, home: &HomeProjectRecord, now: i64, item: &mut Value) {
+pub(super) fn activity(state: &MfaState, home: &HomeProjectRecord, now: i64, item: &mut Value) {
     use crate::authority::model::ResourceStatus;
     let id = &home.project_id;
     let origin = &state.ft_projects.personal[id];
@@ -149,6 +149,8 @@ fn activity(state: &MfaState, home: &HomeProjectRecord, now: i64, item: &mut Val
                 continue;
             }
             let kind = match (op.command_id.as_str(), op.state.as_str()) {
+                ("FT.projects.archive.v1", "SUCCEEDED") if is_archived(state,id) => "archived",
+                ("FT.projects.restore.v1", "SUCCEEDED") if is_archived(state,id) => "restored",
                 ("FT.projects.activate.v1", "SUCCEEDED") => "activated",
                 ("CR-01.resource.register.v1", "SUCCEEDED") => "registered",
                 ("CR-01.resource.control.verify.v1", "SUCCEEDED") => "verified",

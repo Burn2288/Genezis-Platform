@@ -55,6 +55,12 @@ pub(crate) enum Tick<T> {
     NoticeUnknown,
 }
 
+impl LiveMembershipBatch {
+    pub(crate) fn ft_event_at(&self) -> Option<i64> {
+        self.transition.map(|t| t.at)
+    }
+}
+
 pub(crate) fn empty(ticket: CommittedLiveMembershipPoll) -> LiveMembershipBatch {
     LiveMembershipBatch {
         transition: None,
@@ -119,7 +125,9 @@ async fn prepare(
         .get(&pin.resource_id)
         .ok_or(DENIED)?;
     let binding = state.byob.bindings.get(&pin.binding_id).ok_or(DENIED)?;
-    if previous.is_some_and(|old| old != pin)
+    let now=clock.value().timestamp();
+    if !crate::core_ops::ft_projects::external_allowed(state,&pin.project_id,&pin.resource_id,now,now)
+        || previous.is_some_and(|old| old != pin)
         || binding.primary_resource_id != pin.resource_id
         || chat >= 0
         || chat.to_string() != pin.provider_chat_id
@@ -529,9 +537,18 @@ where
     let mut result = match poll_route(&ctx.source, row, chat)? {
         Route::Ignore => Tick::Ignored,
         Route::Member => {
+            // Validate and consume an old update without running membership automations.
+            let (mut uow,actor)=begin().await.map_err(|_|DENIED)?;
+            let locked=store::lock(&mut uow,&actor).await.map_err(|_|DB)?;
+            let now=uow.db_utc().await.map_err(|_|DB)?.value().timestamp();
+            let sent=row.pointer("/chat_member/date").and_then(Value::as_i64).unwrap_or(0);
+            let current=crate::core_ops::ft_projects::external_allowed(
+                &locked.state,&pin.project_id,&pin.resource_id, sent,now);
+            uow.rollback().await.map_err(|_|DB)?;
             let update = crate::event_inbox::ingress::normalize_live_membership(&rows)
                 .map_err(|_| HELD)?
                 .ok_or(HELD)?;
+            if !current { Tick::Ignored } else {
             let batch = LiveMembershipBatch {
                 transition: super::live_transition(&rows),
                 coordinates: pin.clone(),
@@ -554,6 +571,7 @@ where
             }
             uow.rollback().await.map_err(|_| DB)?;
             Tick::Membership(outcome)
+            }
         }
         Route::Message => {
             let (uow, _) = begin().await.map_err(|_| DENIED)?;

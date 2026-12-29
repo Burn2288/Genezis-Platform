@@ -21,7 +21,7 @@ fn key(project: &str, subject: &str) -> String {
 
 fn current(state: &MfaState, project: &str, subject: &str, audience: &str, now: i64)
     -> Result<(String, Permit)> {
-    if !state.platform_settings.defaults.spaces_enabled ||
+    if is_archived(state,project) || !state.platform_settings.defaults.spaces_enabled ||
         state.platform_restrictions.check_entry(subject).is_err() ||
         authz::has_blocking_entry_sanction_at(&state.entry, project, subject, now) {
         return Err(DENIED);
