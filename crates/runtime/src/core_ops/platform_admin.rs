@@ -1011,7 +1011,7 @@ fn user_links(state: &crate::mfa::MfaState, viewer: &str, target: &str, now: i64
     let relation = |id: &str| {
         let project = authority.projects.get(id)?;
         let record = state.project_team.projects.get(id)?;
-        if project.id != id || record.id != id || project.owner_subject_id.is_empty()
+        if crate::core_ops::ft_projects::is_archived(state, id) || project.id != id || record.id != id || project.owner_subject_id.is_empty()
             || project.status != ProjectStatus::Active
             || record.status != crate::project_team::model::ProjectStatus::Active {
             return None;
@@ -1048,7 +1048,7 @@ fn user_plans(
     target: &str, request_id: &str, offset: u32,
 ) -> Value {
     let mut plans = state.authority.projects.iter().filter_map(|(id, project)| {
-        if project.id != *id || project.owner_subject_id != target
+        if crate::core_ops::ft_projects::is_archived(state, id) || project.id != *id || project.owner_subject_id != target
             || project.status != ProjectStatus::Active { return None; }
         let record = state.project_team.projects.get(id)?;
         if record.id != *id || record.status != crate::project_team::model::ProjectStatus::Active {
@@ -1174,6 +1174,7 @@ fn overview_metrics(state: &crate::mfa::MfaState, subject: &str, now: i64, value
     let authority = &state.authority;
     let active: BTreeSet<_> = authority.projects.iter()
         .filter(|(id, p)| *id == &p.id && p.status == ProjectStatus::Active
+            && !crate::core_ops::ft_projects::is_archived(state, id)
             && state.project_team.projects.get(*id).is_some_and(|record| record.id == p.id))
         .map(|(id, _)| id.as_str()).collect();
     let mut members = std::collections::BTreeMap::<&str, BTreeSet<&str>>::new();
@@ -1330,7 +1331,7 @@ impl BrowserSessionService {
             let payload = if req.operation == "platform_help" {
                 let authority = &locked.state.authority;
                 for p in authority.projects.values() {
-                    if p.status != ProjectStatus::Active || !(p.owner_subject_id == session.subject_id ||
+                    if p.status != ProjectStatus::Active || crate::core_ops::ft_projects::is_archived(&locked.state, &p.id) || !(p.owner_subject_id == session.subject_id ||
                         authority.membership(&p.id, &session.subject_id)
                             .is_some_and(|m| m.status == Status::Active)) { continue; }
                     if let Some(record) = locked.state.project_team.projects.get(&p.id)
@@ -1488,6 +1489,7 @@ impl BrowserSessionService {
                             let project = authority.projects.get(&m.project_id)?;
                             let record = locked.state.project_team.projects.get(&m.project_id)?;
                             if project.id != m.project_id || record.id != project.id
+                                || crate::core_ops::ft_projects::is_archived(&locked.state, &m.project_id)
                                 || project.status != ProjectStatus::Active
                                 || record.status != crate::project_team::model::ProjectStatus::Active
                                 || project.owner_subject_id.is_empty() || project.owner_subject_id == subject {
@@ -1665,7 +1667,7 @@ impl BrowserSessionService {
                 }
                 let authority = &locked.state.authority;
                 for project in authority.projects.values() {
-                    if project.status == ProjectStatus::Active &&
+                    if project.status == ProjectStatus::Active && !crate::core_ops::ft_projects::is_archived(&locked.state, &project.id) &&
                         (project.owner_subject_id == session.subject_id ||
                         authority.membership(&project.id,&session.subject_id)
                             .is_some_and(|m| m.status == Status::Active)) {

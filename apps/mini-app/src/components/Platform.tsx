@@ -1681,6 +1681,8 @@ function readableSubject(value: string) {
 }
 
 const r7Names:Record<string,[string,string]>={
+  "ft.projects.archive":["Архивирование проекта","Archive project"],
+  "ft.projects.restore":["Восстановление проекта","Restore project"],
   "ft.projects.activate":["Активация проекта","Project activation"],
   "ft.projects.delete_draft":["Удаление черновика","Delete draft"],
   "ft.projects.create":["Создание проекта","Project creation"],

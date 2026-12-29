@@ -1,20 +1,19 @@
-import { useId, useRef } from "react";
+import { useState } from "react";
+import { SafeDialog } from "./SafeDialog";
 import type { ArchivedProject } from "../api/ftProjects";
 import { eventLabels } from "./PersonalProjectCard";
 
 export function LifecycleAction({ru, name, restore=false, busy, commit}: {
   ru:boolean; name:string; restore?:boolean; busy:boolean; commit:()=>void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const title = useId();
+  const [open, setOpen] = useState(false);
   const action = restore ? (ru ? "Восстановить" : "Restore") : (ru ? "Архивировать" : "Archive");
   return <>
-    <button type="button" className="r4-secondary" disabled={busy} onClick={()=>ref.current?.showModal()}>
+    <button type="button" className="r4-secondary" disabled={busy} onClick={()=>setOpen(true)}>
       {restore ? action : ru ? "Архивировать проект" : "Archive project"}
     </button>
-    <dialog ref={ref} aria-labelledby={title} className="at-box"
-      style={{width:"min(90vw, 24rem)",boxSizing:"border-box",margin:"auto",color:"inherit",overflowWrap:"anywhere"}}>
-      <h2 id={title}>{action} {ru ? "проект «" : "project “"}<bdi>{name}</bdi>{ru ? "»?" : "”?"}</h2>
+    <SafeDialog open={open} onClose={()=>setOpen(false)}
+      title={action + (ru ? " проект «" : " project “") + name + (ru ? "»?" : "”?")}>
       <p>{restore ? (ru
         ? "Проект вернётся в основной список. Проверьте подключения перед запуском автоматизации. Пропущенные сообщения не будут отправлены."
         : "The project will return to the main list. Verify connections before restarting automation. Missed messages won’t be sent.")
@@ -22,10 +21,10 @@ export function LifecycleAction({ru, name, restore=false, busy, commit}: {
         ? "Автоматические действия, новые заявки и приглашения будут приостановлены. Настройки, права команды, анкеты, ответы и история сохранятся. Боты и группы останутся подключёнными. Проект можно восстановить."
         : "Automation, new applications and invitations will pause. Settings, team permissions, forms, responses and history will be kept. Bots and groups stay linked. You can restore the project.")}</p>
       <div className="r6-stack">
-        <button type="button" className="r4-secondary" onClick={()=>ref.current?.close()}>{ru?"Отмена":"Cancel"}</button>
-        <button type="button" className="r4-primary" disabled={busy} onClick={()=>{ref.current?.close();commit()}}>{action}</button>
+        <button type="button" className="r4-secondary" onClick={()=>setOpen(false)}>{ru?"Отмена":"Cancel"}</button>
+        <button type="button" className="r4-primary" disabled={busy} onClick={()=>{setOpen(false);commit()}}>{action}</button>
       </div>
-    </dialog>
+    </SafeDialog>
   </>;
 }
 

@@ -449,7 +449,9 @@ export function PersonalProjects({
     </section>;
     const ownerButton = canOwn && <button className="r4-secondary" data-testid="setup-ownership"
       onClick={() => setOwnership(target.project_id)}>{ownerLabel}</button>;
-    if (target.connection_assurance !== "DEVICE_ED25519_V1") return <>{shared}{!setup.links && ownerButton}</>;
+    const archiveAction = canOwn && target === selected && <LifecycleAction name={target.name} ru={locale==="ru"} busy={busy}
+          commit={()=>void run({op:"archive",project_id:target.project_id,expected_version:data.version})}/>;
+    if (target.connection_assurance !== "DEVICE_ED25519_V1") return <>{shared}{!setup.links && ownerButton}{!setup.links && archiveAction}</>;
     const resume = setup.resume && !returned;
     const connect = () => {
       returnFromConnection(false);
@@ -484,8 +486,7 @@ export function PersonalProjects({
             </button>
           </section>
         {ownerButton}
-        {canOwn && target === selected && <LifecycleAction name={target.name} ru={locale==="ru"} busy={busy}
-          commit={()=>void run({op:"archive",project_id:target.project_id,expected_version:data.version})}/>}
+        {archiveAction}
         {canOwn && <details className="at-box">
           <summary>{locale === "ru" ? "Управление подключениями" : "Manage connections"}</summary>
           <p>{locale === "ru"
