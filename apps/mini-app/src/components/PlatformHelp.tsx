@@ -1,3 +1,4 @@
+import { HelpImages, useHelpFiles, type HelpFile } from "./HelpFiles";
 import "./PlatformHelp.css";
 import { R7FAQLink, R7Hint } from "./R7Support";
 import { useEffect, useRef, useState } from "react";
@@ -28,7 +29,7 @@ type Page = {
 type Ticket = Item & {
   category: string;
   version: number;
-  events: { staff: boolean; body: string | null; state: State; sent: string }[];
+  events: { files?: HelpFile[]; staff: boolean; body: string | null; state: State; sent: string }[];
 };
 type Action = "list" | "get" | "create" | "reply" | "status";
 
@@ -65,6 +66,8 @@ function Inbox({ ru, faq, projectEntry }: Props) {
   const [page, setPage] = useState<Page>();
   const [offset, setOffset] = useState(0);
   const [ticket, setTicket] = useState<Ticket>();
+  const attachments = useHelpFiles(ru, false, ticket?.id);
+  const initialFiles = useHelpFiles(ru, false);
   const [compose, setCompose] = useState(false);
   const [category, setCategory] = useState("account");
   const [project, setProject] = useState("");
@@ -105,10 +108,11 @@ function Inbox({ ru, faq, projectEntry }: Props) {
     setBusy(true);
     setError("");
     setNotice("");
-    const input = { action, ...fields, staff: false };
-    const key = JSON.stringify(input);
     const write = action !== "list" && action !== "get";
     try {
+      const sending = action === "reply" ? attachments : action === "create" ? initialFiles : undefined;
+      const input = {action, ...fields, staff:false, ...(sending ? {files:await sending.upload()} : {})};
+      const key = JSON.stringify(input);
       const request_id = retries.current.get(key) ?? newRequestId("help");
       if (write) retries.current.set(key, request_id);
       const { result } = await callContract<Page | { ticket: Ticket }>(
@@ -136,6 +140,7 @@ function Inbox({ ru, faq, projectEntry }: Props) {
         setOffset(Number(fields.offset ?? 0));
         setTicket(undefined);
       }
+      sending?.clear();
       retries.current.delete(key);
     } catch (e) {
       const status = (e as { httpStatus?: number })?.httpStatus;
@@ -273,6 +278,7 @@ function Inbox({ ru, faq, projectEntry }: Props) {
                   {" "}
                   · {date(event.sent)} · {states[event.state]}
                 </small>
+          <HelpImages files={event.files} ru={ru} staff={false}/>
                 {event.body && (
                   <p
                     style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
@@ -309,7 +315,8 @@ function Inbox({ ru, faq, projectEntry }: Props) {
                     }
                   />
                 </label>
-                <button className="r4-primary" disabled={busy || !reply.trim()}>
+          {attachments.picker(busy)}
+                <button className="r4-primary" disabled={attachments.busy || busy || !reply.trim()}>
                   {send}
                 </button>
               </form>
@@ -405,10 +412,11 @@ function Inbox({ ru, faq, projectEntry }: Props) {
               onChange={(e) => setBody(e.target.value)}
             />
           </label>
+          {initialFiles.picker(busy)}
           {feedback}
           <button
             className="r4-primary"
-            disabled={busy || !title.trim() || !body.trim()}
+            disabled={initialFiles.busy || busy || !title.trim() || !body.trim()}
           >
             {busy ? working : send}
           </button>

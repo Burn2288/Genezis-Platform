@@ -1663,7 +1663,7 @@ impl BrowserSessionService {
             // Personal support writes do not require platform administrator rights.
             let help_write = req.operation == "platform_help" && matches!(
                 req.input.as_ref().and_then(|i| i["action"].as_str()),
-                Some("create" | "reply" | "status")
+                Some("create" | "reply" | "status" | "upload" | "discard")
             );
             let completion = if mutation || help_write {
                 Some(mfa_store::write_op(&mut uow,locked,"FT.platform.admin.v1",

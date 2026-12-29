@@ -1,3 +1,4 @@
+import { HelpImages, useHelpFiles, type HelpFile } from "./HelpFiles";
 import { useEffect, useRef, useState } from "react";
 import { callContract, newRequestId } from "../api/client";
 import { R7Hint } from "./R7Support";
@@ -17,7 +18,7 @@ type Item = {
   project_id: string | null;
 };
 type Ticket = Item & {
-  events: { staff: boolean; body: string | null; state: State; sent: string }[];
+  events: { files?: HelpFile[]; staff: boolean; body: string | null; state: State; sent: string }[];
 };
 type Page = { items: Item[]; more: boolean; can_staff: boolean };
 type Command =
@@ -45,6 +46,7 @@ export function AdminHelp({ru, back, waiting}: {ru:boolean; back:()=>void; waiti
   const [search, setSearch] = useState("");
   const [page, setPage] = useState<Page>();
   const [ticket, setTicket] = useState<Ticket>();
+  const attachments = useHelpFiles(ru, true, ticket?.id);
   const [drafts, setDrafts] = useState<Record<string,string>>({});
   const [busy, setBusy] = useState(false);
   const [error,setError] = useState("");
@@ -65,15 +67,16 @@ export function AdminHelp({ru, back, waiting}: {ru:boolean; back:()=>void; waiti
     pending.current = true;
     setBusy(true);
     setError("");
-    const input = {...command,staff:true};
     const write = command.action==="reply" || command.action==="status";
-    const key = JSON.stringify(input);
     if (command.action==="list") {
       setTicket(undefined);
       setPage(undefined);
       setQuery({state:command.state,offset:command.offset,q:command.q});
     }
     try {
+      const sending = command.action === "reply" ? attachments : undefined;
+      const input = {...command, staff:true, ...(sending ? {files:await sending.upload()} : {})};
+      const key = JSON.stringify(input);
       const request_id = retries.current.get(key) ?? newRequestId("help");
       if (write) retries.current.set(key,request_id);
       const {result} = await callContract<Page | {ticket:Ticket}>(
@@ -96,6 +99,7 @@ export function AdminHelp({ru, back, waiting}: {ru:boolean; back:()=>void; waiti
         if (command.action==="reply") setDrafts(d=>({...d,[item.id]:""}));
       }
       setConflict(false);
+      sending?.clear();
       retries.current.delete(key);
     } catch (e) {
       const status = (e as {httpStatus?:number})?.httpStatus;
@@ -197,6 +201,7 @@ export function AdminHelp({ru, back, waiting}: {ru:boolean; back:()=>void; waiti
         <article key={index} style={{overflowWrap:"anywhere"}}>
           <strong><bdi>{event.staff?"GENEZIS":author(ticket)}</bdi></strong>
           <small> · {date(event.sent)} · {states[event.state]}</small>
+          <HelpImages files={event.files} ru={ru} staff={true}/>
           {event.body && <p style={{whiteSpace:"pre-wrap"}}>{event.body}</p>}
         </article>)}</div>
       {ticket.state!=="closed" ? <>
@@ -209,7 +214,8 @@ export function AdminHelp({ru, back, waiting}: {ru:boolean; back:()=>void; waiti
             <textarea required rows={3} maxLength={4000} disabled={busy} value={reply}
               onChange={e=>{const text=e.target.value;setDrafts(d=>({...d,[ticket.id]:text}));}}/>
           </label>
-          <button type="submit" className="r4-primary" disabled={busy || conflict || !reply.trim()}>
+          {attachments.picker(busy)}
+          <button type="submit" className="r4-primary" disabled={attachments.busy || busy || conflict || !reply.trim()}>
             {tr("Отправить","Send")}</button>
         </form>
         <div className="r6-actions">

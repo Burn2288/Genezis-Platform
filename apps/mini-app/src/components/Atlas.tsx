@@ -1200,7 +1200,7 @@ function AtlasContent({
   else if (route.kind === "support" && !route.project && session.subjectId) {
     const platformInfo = platform.context?.subject_id === session.subjectId ? platform.context : undefined;
     content = <PlatformHelp key={session.sessionKey} subjectId={session.subjectId} ru={ru}
-      projectEntry={active && !draftSelected && (staffSupport || ownerSupport || support) ?
+      projectEntry={active?.state === "ACTIVE" && !draftSelected && (staffSupport || ownerSupport || support) ?
         <button className="r4-secondary" type="button" onClick={() => go({kind:"support",project:true})}>
           {ru ? "Поддержка проекта" : "Project support"} · {active.name}
         </button> : null}
