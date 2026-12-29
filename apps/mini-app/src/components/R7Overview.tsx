@@ -100,8 +100,7 @@ function MetricList({kind,title,close}:{kind:Detail;title:string;close:()=>void}
   </SafeDialog>;
 }
 
-return function Overview({ reportTickets, searching, audit, days, setDays, totals, showTotals, openBots, openResources, users, projects, staff, operations }: {
-  reportTickets: (value: number | undefined) => void;
+return function Overview({ searching, audit, days, setDays, totals, showTotals, openBots, openResources, users, projects, staff, operations }: {
   searching: boolean;
   totals: boolean;
   showTotals: (next: boolean) => void;
@@ -134,17 +133,14 @@ return function Overview({ reportTickets, searching, audit, days, setDays, total
         if (!current) return;
         const received = new Date();
         set({ counts, received });
-        const tickets = counts.open_tickets;
-        reportTickets(typeof tickets === "number" && Number.isSafeInteger(tickets) && tickets > 0 ? tickets : undefined);
       })
       .catch(() => {
         if (current) fail("Не удалось загрузить обзор.");
       });
     return () => {
       current = false;
-      reportTickets(undefined);
     };
-  }, [revision, days, reportTickets]);
+  }, [revision, days]);
   function registryCount(key: "known_members" | "active_rules" | "problem_bindings" | "open_tickets" | "bots" | "bot_bindings" | "groups" | "channels") {
     const count = snapshot?.counts[key];
     return typeof count === "number" && Number.isSafeInteger(count) && count >= 0

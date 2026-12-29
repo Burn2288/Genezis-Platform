@@ -1,3 +1,4 @@
+import { AdminHelp } from "./AdminHelp";
 import { R81Help } from "./R81Help";
 import "./R81Header.css";
 import { type StatsPeriod, type StatsReply, statsParams, matchesPeriod, periodLabel } from "./R81Series";
@@ -492,7 +493,7 @@ export function usePlatform() {
   return { context, allowed, error: error && t(error), reload };
 }
 
-type Section = "home" | "staff" | "connections" | "support" | "settings" | "log";
+type Section = "home" | "staff" | "connections" | "support" | "projectSupport" | "settings" | "log";
 type PlatformProps = { context: Context; leave: () => void; refresh: () => void };
 
 export function Platform(props: PlatformProps) {
@@ -516,7 +517,8 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
   const ru = locale === "ru";
   const [section, navigate] = useState<Section>("home");
   const [search, find] = useState("");
-  const [tickets, reportTickets] = useState<number>();
+  const [tickets, setTickets] = useState<number>();
+  const [waitingOnly, setWaitingOnly] = useState(false);
   const [totals, showTotals] = useState(false);
   const [previous, remember] = useState<Section>("home");
   const [summary, review] = useState(false);
@@ -754,13 +756,24 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
   }, [root, totals]);
   const back = (to: Section = "home") => <button data-r4-back className="r4-back r7-back" aria-label={t("Назад")} type="button" disabled={busy || older}
     onClick={() => { if (to === "staff" && history) void load(false); navigate(to); }}>‹</button>;
+  useEffect(() => {
+    if (!registry || !root || totals) return;
+    let current = true;
+    setTickets(undefined);
+    request<{waiting:number}>("platform_help", {input:{action:"count", staff:true}})
+      .then(reply => {
+        if (current && Number.isSafeInteger(reply.waiting) && reply.waiting >= 0)
+          setTickets(reply.waiting);
+      }).catch(() => { if (current) setTickets(undefined); });
+    return () => { current = false; };
+  }, [registry, root, totals, context]);
   if (root) {
     const links: [string, string, string, () => void, boolean][] = [
       ["team", ru ? "Пользователи" : "Users", ru ? "Клиенты, проекты и обращения" : "Customers, projects and tickets", () => openDirectory(), registry],
       ["box", ru ? "Проекты" : "Projects", ru ? "Владельцы и подключённые ресурсы" : "Owners and connected resources", () => showBrowse(true), registry],
       ["bot", ru ? "Боты и группы" : "Bots and groups", ru ? "Подключения и права ботов" : "Connections and bot permissions", () => openSection("connections"), registry],
       ["shield", ru ? "Администраторы" : "Administrators", ru ? "Сотрудники платформы и их права" : "Platform staff and permissions", () => openSection("staff"), registry],
-      ["chat", ru ? "Поддержка" : "Support", ru ? "Обращения клиентов" : "Customer tickets", () => openSection("support"), registry && context.support_available === true],
+      ["chat", ru ? "Поддержка" : "Support", tickets === undefined ? (ru ? "Обращения проектов" : "Project tickets") : (ru ? "Обращения пользователей" : "User tickets"), () => { setWaitingOnly(false); openSection(tickets === undefined ? "projectSupport" : "support"); }, registry && (tickets !== undefined || context.support_available === true)],
       ["log", ru ? "Журнал действий" : "Activity log", ru ? "История изменений" : "Change history", () => openSection("log"), audit],
       ["set", ru ? "Настройки платформы" : "Platform settings", ru ? "Доступ, тарифы и уведомления" : "Access, plans and notifications", () => openSection("settings"), registry],
     ];
@@ -779,15 +792,20 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
         <R81Help ru={ru} />
       </div>
       </>}
-      {registry && !busy && <Overview reportTickets={reportTickets} searching={!!term} audit={audit} days={days} setDays={setDays} totals={totals} showTotals={showTotals}
+      {registry && !busy && <Overview searching={!!term} audit={audit} days={days} setDays={setDays} totals={totals} showTotals={showTotals}
         openBots={() => showBots(true)} openResources={showResources}
         users={openDirectory} projects={status => showBrowse(status)}
         staff={status => { searchAdmins(""); filterAdmins(status); openSection("staff"); }} operations={() => showOperations(true)}
-        support={context.support_available === true ? () => openSection("support") : undefined} />}
+        support={context.support_available === true ? () => openSection("projectSupport") : undefined} />}
       {!totals && <>
         {matches.length ? <div className="r51-list admin51-menu r6-list">
           {matches.map(([icon,title,detail,onClick]) =>
-            <button key={icon} type="button" className="r51-row r6-row" data-section={icon} disabled={busy || older} onClick={onClick}>
+            <button key={icon} type="button" className="r51-row r6-row" data-section={icon} disabled={busy || older}
+              onClick={event => {
+                if (icon === "chat" && (event.target as Element).closest(".s6-count")) {
+                  setWaitingOnly(true); openSection("support");
+                } else onClick();
+              }}>
               <span className="s6-icon"><R3Icon name={icon} size={18} /></span>
               <span className="admin51-copy">
                 <span className="r51-title">{title}</span>
@@ -804,7 +822,15 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
       </>}
     </div>;
   }
-  if (registry && section === "support" && context.support_available === true)
+  if (registry && section === "support")
+    return <>
+      <AdminHelp ru={ru} waiting={waitingOnly} back={() => navigate("home")} />
+      {context.support_available === true &&
+        <button type="button" className="r4-secondary" onClick={() => openSection("projectSupport")}>
+          {ru ? "Поддержка проектов" : "Project support"}
+        </button>}
+    </>;
+  if (registry && section === "projectSupport" && context.support_available === true)
     return <PlatformSupport subjectId={context.subject_id} locale={locale} back={() => navigate("home")} />;
   if (registry && section === "connections" && !bots && resources === null && !operations)
     return <section data-r4-level="connections" className="r4-section"><div className="s2-head">{back()}<R3Title title={ru ? "Боты и группы" : "Bots and groups"}

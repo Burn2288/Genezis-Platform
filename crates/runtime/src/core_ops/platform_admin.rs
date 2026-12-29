@@ -1309,16 +1309,22 @@ impl BrowserSessionService {
             } else { None };
             let restriction = matches!(req.operation.as_str(),
                 "user_restriction" | "restrict_user" | "unrestrict_user");
+            // The project selector and related labels use the same live authority.
+            // Neither staff access nor a historical ticket grants project visibility.
+            let mut project_names = std::collections::BTreeMap::new();
             let payload = if req.operation == "platform_help" {
-                // A related project is only a reference. It never grants ticket access.
                 let authority = &locked.state.authority;
-                let projects: Vec<_> = authority.projects.values()
-                    .filter(|p| p.status == ProjectStatus::Active &&
-                        (p.owner_subject_id == session.subject_id ||
-                         authority.membership(&p.id, &session.subject_id)
-                            .is_some_and(|m| m.status == Status::Active)))
-                    .map(|p| &p.id).collect();
-                json!({"request_id":req.request_id,"input":req.input,"projects":projects}).to_string()
+                for p in authority.projects.values() {
+                    if p.status != ProjectStatus::Active || !(p.owner_subject_id == session.subject_id ||
+                        authority.membership(&p.id, &session.subject_id)
+                            .is_some_and(|m| m.status == Status::Active)) { continue; }
+                    if let Some(record) = locked.state.project_team.projects.get(&p.id)
+                        .filter(|t| t.id == p.id && !t.name.trim().is_empty()) {
+                        project_names.insert(p.id.clone(), record.name.clone());
+                    }
+                }
+                let projects = project_names.keys().collect::<Vec<_>>();
+                json!({"request_id":req.request_id,"input":req.input,"projects":projects,"include_author":true}).to_string()
             } else if restriction {
                 req.target_id.clone().ok_or(E::InvalidRequest("TARGET_REQUIRED"))?
             } else if req.telegram_username.is_some() {
@@ -1333,7 +1339,7 @@ impl BrowserSessionService {
                 String::from_utf8(body.to_vec()).map_err(|_| E::InvalidRequest("INVALID_JSON"))?
             };
             let query = if req.operation == "platform_help" {
-                "SELECT ft_platform.platform_help($1,$2,$3::text::jsonb)"
+                "SELECT ft_platform.help_with_files($1,$2,$3::text::jsonb)"
             } else if req.rights.is_some() {
                 if req.target_id.as_deref() == Some(session.subject_id.as_str()) {
                     return Err(E::Forbidden("PLATFORM_ADMIN_DENIED"));
@@ -1375,6 +1381,25 @@ impl BrowserSessionService {
             }
             let mut value: Value = serde_json::from_str(&data)
                 .map_err(|_| E::Unavailable("PLATFORM_ADMIN_STORAGE"))?;
+            if req.operation == "platform_help" && (value.get("items").is_some() || value.get("ticket").is_some()) {
+                let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
+                let names = published_names(&locked.state, &session.subject_id, "", now);
+                let enrich = |row: &mut Value| {
+                    let name = row["project_id"].as_str().and_then(|id| project_names.get(id));
+                    row["project_name"] = json!(name);
+                    // Never pass internal identity keys through to the browser.
+                    if let Some(fields) = row.as_object_mut() {
+                        if let Some(author) = fields.remove("_author") {
+                            fields.insert("author_name".into(), json!(author.as_str().and_then(|id| names.get(id))));
+                        }
+                    }
+                };
+                if let Some(rows) = value.get_mut("items").and_then(Value::as_array_mut) {
+                    for row in rows { enrich(row); }
+                    value["project_names"] = json!(project_names);
+                }
+                if let Some(ticket) = value.get_mut("ticket") { enrich(ticket); }
+            }
             if restriction {
                 if !session.telegram_owner || value["subject_id"].as_str() != Some(session.subject_id.as_str()) {
                     return Err(E::Forbidden("PLATFORM_ADMIN_DENIED"));
