@@ -21,6 +21,7 @@ use std::{future::Future, path::Path};
 
 type Result<T> = std::result::Result<T, &'static str>;
 type Auth = (IdentityUnitOfWork, VerifiedActor);
+const EXPIRED: &str = "FT_RESTORED_CONTROL_EXPIRED";
 const DENIED: &str = "FT_WORKER_DENIED";
 const DB: &str = "FT_WORKER_STORAGE";
 const REMOTE: &str = "FT_WORKER_PROVIDER";
@@ -40,6 +41,7 @@ pub(crate) struct Context<'a> {
     pub(crate) external_effects_enabled: bool,
     pub(crate) vault: &'a PrivateCustody,
     pub(crate) client: &'a TelegramBotApiClient,
+    pub(crate) provider: Option<&'a crate::byob::resources::LiveResourceProvider>,
     pub(crate) source: PollSource<'a>,
 }
 
@@ -78,6 +80,37 @@ fn decimal(s: &str) -> Result<u64> {
         .ok_or(DENIED)
 }
 
+async fn owner_uid(uow: &mut IdentityUnitOfWork, actor: &VerifiedActor, bot: u64) -> Result<u64> {
+    // Verify the current tenant owner's Telegram binding and exclude the
+    // platform bot even if somebody presented its credential during intake.
+    let subject = actor.subject_id().to_owned();
+    let audience = actor.audience().to_owned();
+    let ids: Vec<String> = uow
+        .mfa_kernel()
+        .run(move |conn| {
+            Box::pin(async move {
+                sqlx::query_scalar(
+                "SELECT p.provider_subject FROM dev10_identity.provider_binding p
+                 WHERE p.identity_id=$1 AND p.audience=$2 AND p.provider='TELEGRAM'
+                 AND p.state='VERIFIED'
+                 AND EXISTS (SELECT 1 FROM dev10_identity.telegram_application WHERE enabled)
+                 AND NOT EXISTS (SELECT 1 FROM dev10_identity.telegram_application WHERE bot_id=$3)"
+            )
+            .bind(subject)
+            .bind(audience)
+            .bind(bot.to_string())
+            .fetch_all(conn)
+            .await
+            })
+        })
+        .await
+        .map_err(|_| DB)?;
+    let [uid] = ids.as_slice() else {
+        return Err(DENIED);
+    };
+    Ok(decimal(uid)?)
+}
+
 async fn prepare(
     ctx: &Context<'_>,
     (mut uow, actor): Auth,
@@ -95,6 +128,19 @@ async fn prepare(
     let state = &locked.state;
     if let PollSource::Once(group, grant) = &ctx.source {
         grant.check(state, *group, actor.subject_id(), clock.value().timestamp())?;
+    }
+    if previous.is_none() && ctx.external_effects_enabled {
+        let resource = match &ctx.source {
+            PollSource::Policy(_, r) => Some(*r),
+            PollSource::GroupWatch(g) | PollSource::Commands(g) => Some(g.resource),
+            PollSource::Once(..) => None,
+        };
+        if actor.tenant_id().zip(resource).is_some_and(|(project, resource)| {
+            crate::core_ops::ft_projects::renewal_due(state, project, resource, clock.value().timestamp())
+        }) {
+            uow.rollback().await.map_err(|_| DB)?;
+            return Err(EXPIRED);
+        }
     }
     let (expected, resource) = match &ctx.source {
         PollSource::Policy(expected, resource) => (expected.clone(), *resource),
@@ -145,36 +191,10 @@ async fn prepare(
     {
         return Err(DENIED);
     }
-    // Verify the current tenant owner's Telegram binding and exclude the
-    // platform bot even if somebody presented its credential during intake.
-    let subject = actor.subject_id().to_owned();
-    let audience = actor.audience().to_owned();
-    let ids: Vec<String> = uow
-        .mfa_kernel()
-        .run(move |conn| {
-            Box::pin(async move {
-                sqlx::query_scalar(
-                "SELECT p.provider_subject FROM dev10_identity.provider_binding p
-                 WHERE p.identity_id=$1 AND p.audience=$2 AND p.provider='TELEGRAM'
-                 AND p.state='VERIFIED'
-                 AND EXISTS (SELECT 1 FROM dev10_identity.telegram_application WHERE enabled)
-                 AND NOT EXISTS (SELECT 1 FROM dev10_identity.telegram_application WHERE bot_id=$3)"
-            )
-            .bind(subject)
-            .bind(audience)
-            .bind(bot.to_string())
-            .fetch_all(conn)
-            .await
-            })
-        })
-        .await
-        .map_err(|_| DB)?;
-    let [uid] = ids.as_slice() else {
-        return Err(DENIED);
-    };
-    policy.authorize(decimal(uid)?).map_err(|_| DENIED)?;
+    let uid = owner_uid(&mut uow, &actor, bot).await?;
+    policy.authorize(uid).map_err(|_| DENIED)?;
     if let PollSource::Once(_, grant) = &ctx.source {
-        if decimal(uid)? != grant.owner_uid()? {
+        if uid != grant.owner_uid()? {
             return Err(DENIED);
         }
     }
@@ -486,7 +506,13 @@ where
     C: FnOnce(LiveMembershipBatch) -> B,
     B: Future<Output = std::result::Result<T, E>>,
 {
-    let ticket = prepare(&ctx, begin().await.map_err(|_| DENIED)?, None, None).await?;
+    let ticket = match prepare(&ctx, begin().await.map_err(|_| DENIED)?, None, None).await {
+        Err(EXPIRED) => {
+            renew(&ctx, &mut begin).await?;
+            prepare(&ctx, begin().await.map_err(|_| DENIED)?, None, None).await?
+        }
+        result => result?,
+    };
     let pin = ticket.coordinates.clone();
     let bot = decimal(&pin.bot_id)?;
     let chat = pin.provider_chat_id.parse::<i64>().map_err(|_| DENIED)?;
@@ -897,4 +923,87 @@ mod tests {
         m["message_id"] = json!(0);
         assert_eq!(confirmed(&m, 19, -11, "reply"), None);
     }
+}
+
+// Only a previously confirmed, now expired restored primary may be probed.
+// This path cannot poll updates or perform effects. The normal poll starts over.
+async fn renew<F, A, E>(ctx: &Context<'_>, begin: &mut F) -> Result<()>
+where
+    F: FnMut() -> A,
+    A: Future<Output = std::result::Result<Auth, E>>,
+{
+    use crate::byob::{rotation, service};
+    use crate::core_ops::{ft_projects, management_ops};
+    let provider = ctx.provider.ok_or(DENIED)?;
+    if std::env::var("GENEZIS_FT_PROFILE").as_deref() != Ok("operator-v1") {
+        return Err(DENIED);
+    }
+    let (mut uow, actor) = begin().await.map_err(|_| DENIED)?;
+    let locked = store::lock(&mut uow, &actor).await.map_err(|_| DB)?;
+    let clock = uow.db_utc().await.map_err(|_| DB)?;
+    let now = clock.value().timestamp();
+    let state = &locked.state;
+    let project = actor.tenant_id().ok_or(DENIED)?;
+    let (binding, resource) = match &ctx.source {
+        PollSource::Policy(e, r) => (e.binding_id.as_str(), *r),
+        PollSource::Commands(g) | PollSource::GroupWatch(g) if g.project == project => (g.binding, g.resource),
+        _ => return Err(DENIED),
+    };
+    ft_projects::verify_personal(state, actor.subject_id(), project, actor.audience(), now)?;
+    let b = state.byob.bindings.get(binding).ok_or(DENIED)?;
+    let r = state.byob.resources.records.get(resource).ok_or(DENIED)?;
+    let expected = ActiveCredentialExpectation {
+        binding_id: binding.into(), custody_receipt_id: b.custody_receipt_id.clone(),
+        binding_epoch: b.epoch, credential_epoch: b.credential_epoch,
+    };
+    if b.project_id != project || b.id != binding || b.primary_resource_id != resource
+        || r.target.binding_id != binding || r.controller_subject_id != actor.subject_id()
+        || !ft_projects::renewal_due(state, project, resource, now)
+        || matches!(&ctx.source, PollSource::Policy(e, _) if e != &expected)
+    {
+        return Err(DENIED);
+    }
+    let uid = owner_uid(&mut uow, &actor, decimal(&b.bot_id)?).await?;
+    ft_access::load(ctx.root, ctx.environment).map_err(|e| e.code())?.ok_or(DENIED)?
+        .authorize(uid).map_err(|_| DENIED)?;
+    let subject = uow.current_telegram_provider_subject(&actor, &clock).await.map_err(|_| DENIED)?;
+    if uid.to_string() != r.provider_actor_id || subject.telegram_user_id(&actor, &uow, &clock).map_err(|_| DENIED)? != uid {
+        return Err(DENIED);
+    }
+    let credential = rotation::prepare_live_credential(ctx.vault, &state.byob, &state.authority,
+        &actor, &uow, &expected, &clock).map_err(|_| DENIED)?;
+    let pending = service::prepare_live_control_current(state, &actor, &uow, &clock, provider,
+        binding, resource, r.provider_chat_id.parse().map_err(|_| DENIED)?, credential, &subject)
+        .map_err(|_| DENIED)?;
+    let session = actor.session_id().to_owned();
+    let versions = (state.byob.version, state.authority.version,
+        state.management_ops.resources.get(resource).ok_or(DENIED)?.version);
+    let receipt = || -> Result<String> {
+        let mut bytes = [0u8; 16];
+        getrandom::getrandom(&mut bytes).map_err(|_| DB)?;
+        Ok(format!("ft-renew-{:032x}", u128::from_be_bytes(bytes)))
+    };
+    let (completion, _) = store::write(&mut uow, &actor, locked, "FT.control.prepare.v1", receipt()?)
+        .await.map_err(|_| DB)?;
+    let commit = uow.commit_mfa(completion).await.map_err(|_| DB)?;
+    let observed = pending.release(&commit).map_err(|_| DENIED)?.observe(provider).map_err(|_| REMOTE)?;
+
+    let (mut uow, current) = begin().await.map_err(|_| DENIED)?;
+    let mut locked = store::lock(&mut uow, &current).await.map_err(|_| DB)?;
+    let clock = uow.db_utc().await.map_err(|_| DB)?;
+    if versions != (locked.state.byob.version, locked.state.authority.version,
+        locked.state.management_ops.resources.get(resource).ok_or(DENIED)?.version)
+        || current.session_id() != session || current.subject_id() != actor.subject_id()
+        || current.tenant_id() != Some(project) || !ft_projects::renewal_due(&locked.state, project, resource, clock.value().timestamp())
+    {
+        return Err(DENIED);
+    }
+    crate::byob::binding::authorize_owner(&locked.state.authority, &current, &uow, project, clock.value())
+        .map_err(|_| DENIED)?;
+    management_ops::renew_primary(&mut locked.state, &current, &uow, &clock, provider, observed)
+        .map_err(|_| DENIED)?;
+    let (completion, _) = store::write(&mut uow, &current, locked, "FT.control.renew.v1", receipt()?)
+        .await.map_err(|_| DB)?;
+    uow.commit_mfa(completion).await.map_err(|_| DB)?;
+    Ok(())
 }

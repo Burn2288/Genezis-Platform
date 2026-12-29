@@ -475,6 +475,8 @@ fn validate_worker_request(
 /// no fixture-derived principal or plaintext credential comes from HTTP. A pilot
 /// without installed ports fails closed before it can claim or send work.
 pub(crate) trait PilotWorkerPorts: Send + Sync {
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    fn control_provider(&self) -> Option<&crate::byob::resources::LiveResourceProvider>;
     fn authenticate<'a>(
         &'a self,
         config: &'a DurableWorkerRuntimeConfig,
@@ -1877,6 +1879,7 @@ impl DurableWorkerService {
             external_effects_enabled: self.external_effects_enabled,
             vault: &self.custody,
             client: executor.provider_client(),
+            provider: self.pilot_ports()?.control_provider(),
             source,
         };
         let result = tick(
@@ -1982,6 +1985,7 @@ impl DurableWorkerService {
             external_effects_enabled: self.external_effects_enabled,
             vault: &self.custody,
             client: executor.provider_client(),
+            provider: self.pilot_ports()?.control_provider(),
             source: PollSource::Policy(expected, &resource),
         };
         let result = tick(

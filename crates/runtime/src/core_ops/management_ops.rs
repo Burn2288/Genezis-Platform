@@ -8225,7 +8225,35 @@ pub(crate) fn complete_live_wizard(
             } else { 1 };
             json!({"custody_receipt_id":id,"bot_id":view.bot_id,"receipt_version":version,"state":"STORED","receipt_usable":true,"expires_at":format_utc_rfc3339(view.expires_at)})
         }
-        ObservedWizardWork::Control(observation) => {
+        ObservedWizardWork::Control(observation) => apply_control(
+            state, actor, uow, clock, provider, observation, p.tenant.clone(), p.resource.clone(), p.resource_version,
+        )?,
+    };
+    sync_native_resource_projection(state, &p.tenant, &p.resource)?;
+    store_idempotency(
+        &mut state.management_ops,
+        p.command,
+        actor.subject_id(),
+        &p.key,
+        p.digest,
+        result.clone(),
+    );
+    Ok(ManagementOutcome {
+        envelope: wrap_ok(&p.request_id, result, correlation),
+        mutated: true,
+        upgrade_bootstrap_session: false,
+    })
+}
+
+fn apply_control(
+    state: &mut crate::mfa::MfaState,
+    actor: &crate::mfa::shared::VerifiedActor,
+    uow: &crate::identity::store::IdentityUnitOfWork,
+    clock: &crate::identity::store::DbUtc,
+    provider: &crate::byob::resources::LiveResourceProvider,
+    observation: crate::byob::service::LiveControlResult,
+    tenant: String, resource: String, resource_version: u64,
+) -> Result<Value, ManagementError> {
             let target = observation.target().clone();
             let id = live_error(crate::byob::service::record_live_control(
                 state,
@@ -8250,9 +8278,9 @@ pub(crate) fn complete_live_wizard(
             let chat = verified.provider_chat_id().to_owned();
             #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
             let classification = if std::env::var("GENEZIS_FT_PROFILE").as_deref() == Ok("operator-v1")
-                && p.tenant.starts_with("ft-project-")
+                && tenant.starts_with("ft-project-")
             {
-                let row = state.management_ops.resources.get(&p.resource)
+                let row = state.management_ops.resources.get(&resource)
                     .ok_or(ManagementError::not_found("RESOURCE_NOT_FOUND"))?;
                 let pair = match live_error(verified.resource_type(row.role != "SECONDARY"))? {
                     "group" => ("GROUP", "TELEGRAM_GROUP"),
@@ -8274,9 +8302,9 @@ pub(crate) fn complete_live_wizard(
             #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
             if classification.is_some() {
                 let b = &state.byob.bindings[&target.binding_id];
-                if b.status == ByobBindingStatus::Active && b.primary_resource_id == p.resource {
-                    ft_active_primary(state, &state.management_ops.resources[&p.resource], b, &chat)?;
-                    let old = &state.byob.resources.records[&p.resource];
+                if b.status == ByobBindingStatus::Active && b.primary_resource_id == resource {
+                    ft_active_primary(state, &state.management_ops.resources[&resource], b, &chat)?;
+                    let old = &state.byob.resources.records[&resource];
                     if !rights.can_invite_users || !verified.same_controller(old) {
                         return Err(ManagementError::forbidden("FT_CONNECTION_DENIED"));
                     }
@@ -8307,23 +8335,23 @@ pub(crate) fn complete_live_wizard(
             }
             #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
             if std::env::var("GENEZIS_FT_PROFILE").as_deref() == Ok("operator-v1")
-                && p.tenant.starts_with("ft-project-")
+                && tenant.starts_with("ft-project-")
             {
-                if target.project_id != p.tenant || target.resource_id != p.resource {
+                if target.project_id != tenant || target.resource_id != resource {
                     return Err(ManagementError::forbidden("FT_CONNECTION_DENIED"));
                 }
                 if control_state == "ACTIVE" {
                     live_error(crate::byob::resources::observed_group_type(
-                        &state.byob, &state.byob.resources.records[&p.resource], &id,
+                        &state.byob, &state.byob.resources.records[&resource], &id,
                         provider, actor, uow, clock.value(),
                     ))?;
                 }
-                if state.management_ops.resources[&p.resource].role == "SECONDARY" {
-                    let record = state.byob.resources.records.get(&p.resource)
+                if state.management_ops.resources[&resource].role == "SECONDARY" {
+                    let record = state.byob.resources.records.get(&resource)
                         .ok_or(ManagementError::not_found("RESOURCE_NOT_FOUND"))?;
                     if record.target != target || record.version.checked_add(
-                        state.management_ops.group_config_edits.get(&p.resource).copied().unwrap_or(0)
-                    ) != Some(p.resource_version) {
+                        state.management_ops.group_config_edits.get(&resource).copied().unwrap_or(0)
+                    ) != Some(resource_version) {
                         return Err(ManagementError::version_conflict("RESOURCE_VERSION_CONFLICT"));
                     }
                     live_error(crate::byob::resources::observed_resource_type(
@@ -8332,7 +8360,7 @@ pub(crate) fn complete_live_wizard(
                 } else {
                     let binding = state.management_ops.bindings.get_mut(&target.binding_id)
                         .ok_or(ManagementError::not_found("BINDING_NOT_FOUND"))?;
-                    if binding.project_id != p.tenant || binding.primary_resource_id != p.resource
+                    if binding.project_id != tenant || binding.primary_resource_id != resource
                         || binding.bot_id != target.bot_id
                     {
                         return Err(ManagementError::forbidden("FT_CONNECTION_DENIED"));
@@ -8351,7 +8379,7 @@ pub(crate) fn complete_live_wizard(
             let record = state
                 .management_ops
                 .resources
-                .get_mut(&p.resource)
+                .get_mut(&resource)
                 .ok_or(ManagementError::not_found("RESOURCE_NOT_FOUND"))?;
             #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
             if let Some((category, kind)) = classification {
@@ -8374,23 +8402,32 @@ pub(crate) fn complete_live_wizard(
             if control_state != "ACTIVE" { record.guard_assignment = "UNASSIGNED".into(); }
             record.version += 1;
             record.updated_at_secs = clock.value().timestamp();
-            json!({"resource_id":p.resource,"evidence_id":id,"state":control_state,"bot_rights":rights,"observed_at":record.observed_at,"version":record.version,"guard_assignment":record.guard_assignment})
-        }
-    };
-    sync_native_resource_projection(state, &p.tenant, &p.resource)?;
-    store_idempotency(
-        &mut state.management_ops,
-        p.command,
-        actor.subject_id(),
-        &p.key,
-        p.digest,
-        result.clone(),
-    );
-    Ok(ManagementOutcome {
-        envelope: wrap_ok(&p.request_id, result, correlation),
-        mutated: true,
-        upgrade_bootstrap_session: false,
-    })
+            Ok(json!({"resource_id":resource,"evidence_id":id,"state":control_state,"bot_rights":rights,"observed_at":record.observed_at,"version":record.version,"guard_assignment":record.guard_assignment}))
+}
+
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(crate) fn renew_primary(
+    state: &mut crate::mfa::MfaState,
+    actor: &crate::mfa::shared::VerifiedActor,
+    uow: &crate::identity::store::IdentityUnitOfWork,
+    clock: &crate::identity::store::DbUtc,
+    provider: &crate::byob::resources::LiveResourceProvider,
+    observation: crate::byob::service::LiveControlResult,
+) -> Result<(), ManagementError> {
+    let target = observation.target().clone();
+    let id = &target.resource_id;
+    let tenant = &target.project_id;
+    let denied = || ManagementError::forbidden("FT_CONNECTION_DENIED");
+    let row = state.management_ops.resources.get(id).ok_or_else(denied)?;
+    let binding = state.byob.bindings.get(&target.binding_id).ok_or_else(denied)?;
+    ft_active_primary(state, row, binding, row.provider_chat_id.as_deref().ok_or_else(denied)?)?;
+    let version = row.version;
+    version.checked_add(1).ok_or_else(denied)?;
+    apply_control(state, actor, uow, clock, provider, observation, tenant.clone(), id.clone(), version)?;
+    if state.management_ops.resources[id].state != "ACTIVE" {
+        return Err(denied());
+    }
+    sync_native_resource_projection(state, tenant, id)
 }
 
 /// Activation uses the existing wizard proof/dual-approval and binding writer,

@@ -12,7 +12,7 @@ pub(crate) fn archived_scope(state:&MfaState, req:&Value)->bool {
         || req.pointer("/input/community_id").and_then(Value::as_str)
             .and_then(|id|state.ux_home.communities.get(id)).is_some_and(|c|is_archived(state,&c.tenant_id))
 }
-pub(crate) use archive::{is_archived, external_allowed};
+pub(crate) use archive::{is_archived, external_allowed, renewal_due};
 mod card;
 mod discard;
 mod create_space;

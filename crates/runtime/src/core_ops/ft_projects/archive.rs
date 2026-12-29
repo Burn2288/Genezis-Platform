@@ -23,6 +23,15 @@ pub(crate) fn external_allowed(
     // Only positive, fresh control evidence obtained after restoration counts.
     created > *at
         && created <= now
+        && state.byob.resources.records.get(resource).is_some_and(|r| {
+            r.target.project_id == id
+                && r.target.resource_id == resource
+                && r.rights.is_administrator
+                && r.observed_at > *at
+                && r.observed_at <= now
+                && now < r.control_expires_at
+                && now.saturating_sub(r.observed_at) < 300
+        })
         && state
             .management_ops
             .resources
@@ -42,6 +51,23 @@ pub(crate) fn external_allowed(
                                 && (0..300).contains(&now.saturating_sub(v.timestamp()))
                         })
             })
+}
+
+pub(crate) fn renewal_due(state: &MfaState, id: &str, resource: &str, now: i64) -> bool {
+    let Some(at) = state.ft_projects.restored.get(id) else {
+        return false;
+    };
+    let Some(r) = state.byob.resources.records.get(resource) else {
+        return false;
+    };
+    !is_archived(state, id)
+        && r.target.project_id == id
+        && r.target.resource_id == resource
+        && r.observed_at > *at
+        && r.observed_at < r.control_expires_at
+        && now >= r.control_expires_at
+        && r.rights.is_administrator
+        && r.rights.can_invite_users
 }
 
 pub(super) fn project(state: &MfaState, owner: &str, audience: &str, now: i64, result: &mut Value) {
@@ -172,17 +198,31 @@ pub(super) fn change(
 #[cfg(test)]
 mod tests {
     use super::*;
+    // Isolated input at the committed observation boundary, no provider or sends.
+    fn confirmed(s: &mut MfaState, id: &str, at: i64) {
+        s.byob.resources.records.insert("r".into(), serde_json::from_value(json!({
+            "target":{"project_id":id,"binding_id":"b","binding_version":2,"binding_epoch":1,
+                "bot_id":"bot","resource_id":"r","resource_version":1},
+            "version":2,"provider_chat_id":"-123","provider_actor_id":"42",
+            "controller_subject_id":"subj-tg-42","audience":"bot-1",
+            "rights":{"is_administrator":true,"can_invite_users":true,
+                "can_restrict_members":false,"can_delete_messages":false,"can_post_messages":false},
+            "observed_at":at,"control_expires_at":at+300
+        })).unwrap());
+        s.management_ops.resources.insert("r".into(),serde_json::from_value(json!({
+            "resource_id":"r","tenant_id":id,"community_id":"c","name":"Club",
+            "resource_type":"GROUP","kind":"GROUP","role":"PRIMARY","state":"ACTIVE",
+            "is_administrator":true,"evidence_id":"verified","reason_code":"LIVE_TELEGRAM_ADMIN_OBSERVED",
+            "observed_at":chrono::DateTime::from_timestamp(at,0).unwrap().to_rfc3339(),"guard_capability":"CAPABLE","guard_assignment":"UNASSIGNED",
+            "version":1,"created_at_secs":9,"updated_at_secs":15
+        })).unwrap());
+    }
+
     #[test]
     fn only_fresh_observations_and_post_restore_events() {
         let mut s = MfaState::default();
         s.ft_projects.restored.insert("p".into(), 14);
-        s.management_ops.resources.insert("r".into(),serde_json::from_value(json!({
-            "resource_id":"r","tenant_id":"p","community_id":"c","name":"Club",
-            "resource_type":"GROUP","kind":"GROUP","role":"PRIMARY","state":"ACTIVE",
-            "is_administrator":true,"evidence_id":"verified","reason_code":"LIVE_TELEGRAM_ADMIN_OBSERVED",
-            "observed_at":"1970-01-01T00:00:15Z","guard_capability":"CAPABLE","guard_assignment":"UNASSIGNED",
-            "version":1,"created_at_secs":9,"updated_at_secs":15
-        })).unwrap());
+        confirmed(&mut s, "p", 15);
         assert!(!external_allowed(&s, "p", "r", 14, 16));
         assert!(external_allowed(&s, "p", "r", 15, 16));
         assert!(!external_allowed(&s, "p", "r", 16, 315));
@@ -222,6 +262,8 @@ mod tests {
         assert!(change(&mut s, "subj-tg-43", "bot-1", id, version, false, 12).is_err());
         assert!(change(&mut s, owner, "bot-2", id, version, false, 12).is_err());
         assert!(change(&mut s, owner, "bot-1", id, version - 1, false, 12).is_err());
+        confirmed(&mut s, id, 11);
+        assert!(external_allowed(&s, id, "r", 11, 11));
         let auth = json!(s.authority);
         let (mut v, _) = change(&mut s, owner, "bot-1", id, version, false, 12).unwrap();
         project(&s, owner, "bot-1", 12, &mut v);
@@ -249,6 +291,20 @@ mod tests {
         assert_eq!(auth, json!(s.authority));
         assert!(!external_allowed(&s, id, "r", 13, 15));
         assert!(!external_allowed(&s, id, "r", 15, 15));
+        assert!(!renewal_due(&s, id, "r", 311));
+        confirmed(&mut s, id, 15);
+        assert!(!external_allowed(&s, id, "r", 14, 16));
+        assert!(external_allowed(&s, id, "r", 16, 16));
+        assert!(external_allowed(&s, id, "r", 314, 314));
+        assert!(!renewal_due(&s, id, "r", 314));
+        assert!(renewal_due(&s, id, "r", 315));
+        assert!(!external_allowed(&s, id, "r", 315, 315));
+        // No committed reply during an outage. Next tick can retry.
+        assert!(!external_allowed(&s, id, "r", 316, 316));
+        assert!(renewal_due(&s, id, "r", 316));
+        confirmed(&mut s, id, 317);
+        assert!(external_allowed(&s, id, "r", 318, 318));
+        assert!(!external_allowed(&s, id, "r", 13, 318));
         assert!(external_allowed(&s, "other", "r", 15, 15));
         assert!(verify_personal(&s, owner, id, "bot-1", 15).is_ok());
     }

@@ -49,6 +49,8 @@ pub mod telegram_live_adapter;
 
 use chrono::{DateTime, SecondsFormat, Utc};
 impl worker_bridge::PilotWorkerPorts for browser_session::BrowserSessionService {
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    fn control_provider(&self) -> Option<&crate::byob::resources::LiveResourceProvider> { self.live_control_provider() }
     fn authenticate<'a>(
         &'a self,
         _config: &'a worker_bridge::DurableWorkerRuntimeConfig,

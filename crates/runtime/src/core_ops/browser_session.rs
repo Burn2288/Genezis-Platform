@@ -2357,6 +2357,11 @@ impl BrowserSessionService {
         Ok(PrivateAssuranceCookie(found.raw.clone()))
     }
 
+    #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+    pub(crate) fn live_control_provider(&self) -> Option<&crate::byob::resources::LiveResourceProvider> {
+        self.live_management.as_ref().map(|ports| &ports.provider)
+    }
+
     pub(crate) fn database_ref(&self) -> &str {
         &self.database_ref
     }
