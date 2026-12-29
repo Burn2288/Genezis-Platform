@@ -14,7 +14,7 @@
 //! list => {owner_id,admins:[{subject_id,status,rights,version}]}, audit => newest
 //! 100 events with optional exclusive before seq. Only the owner manages grants. Reviewers can record audit checks.
 //! grant/change require target_id (existing subject), expected_version (0 for new)
-//! and unique nonempty rights from registry.read/audit.read/audit.review. suspend/resume/revoke
+//! and unique nonempty rights from registry.read/audit.read/audit.review/help.process. suspend/resume/revoke
 //! use same target/version without rights. Regrant revoked with current version.
 //! Success returns updated row. Replayed mutation or stale version => 409.
 //! No project selector, actor, role, owner UID or authority accepted from client.
@@ -354,9 +354,10 @@ impl Request {
             return Err(invalid);
         }
         if let Some(r) = &self.rights {
-            if !(1..=3).contains(&r.len()) || r.iter().enumerate().any(|(i,v)| r[..i].contains(v))
+            if !(1..=4).contains(&r.len()) || r.iter().enumerate().any(|(i,v)| r[..i].contains(v))
                 || (r.iter().any(|v| v == "audit.review") && !r.iter().any(|v| v == "audit.read"))
-                || !r.iter().all(|v| matches!(v.as_str(),"registry.read"|"audit.read"|"audit.review"))
+                || (r.iter().any(|v| v == "help.process") && !r.iter().any(|v| v == "registry.read"))
+                || !r.iter().all(|v| matches!(v.as_str(),"registry.read"|"audit.read"|"audit.review"|"help.process"))
             {
                 return Err(invalid);
             }
@@ -373,6 +374,20 @@ fn r83_help_scopes_projects_on_server() {
     assert!(matches!(serde_json::from_value::<Request>(body.clone()).unwrap().validate(), Ok(false)));
     body["projects"] = serde_json::json!(["foreign"]);
     assert!(serde_json::from_value::<Request>(body).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn r84_help_delegation_requires_registry() {
+    let valid = |rights: Value| {
+        let body = serde_json::json!({"request_id":"r84-test","operation":"grant",
+            "expected_version":0,"target_id":"subj-test","rights":rights});
+        matches!(serde_json::from_value::<Request>(body).unwrap().validate(), Ok(true))
+    };
+    assert!(valid(serde_json::json!(["registry.read","help.process"])));
+    assert!(valid(serde_json::json!(["registry.read","audit.read","audit.review","help.process"])));
+    assert!(!valid(serde_json::json!(["audit.read","help.process"])));
+    assert!(!valid(serde_json::json!(["registry.read","help.process","help.process"])));
 }
 
 #[cfg(test)]

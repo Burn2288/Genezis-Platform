@@ -125,12 +125,14 @@ const english = {
   "Версия записи —": "Record version —",
   "По загруженным записям": "Within loaded entries",
   "Проверка назначений": "Review access changes",
+  "Обработка обращений поддержки": "Handle support tickets",
+  "Можно читать обращения в GENEZIS, отвечать и менять их статус. Требуется просмотр реестра.": "Read, reply to and update GENEZIS tickets. Requires registry access.",
   "С правом просмотра истории можно отмечать события проверенными, кроме своих действий и изменений своих прав.": "With history access, mark events as reviewed except your own actions and changes to your own permissions.",
   "Отметить проверенным": "Mark as reviewed",
   "Проверил сотрудник —": "Reviewed by",
   "Отметка не меняет права администратора.": "A review does not change admin permissions.",
   "Проекты можно просматривать в реестре. Для управления нужны права в проекте.": "Projects are visible in the registry. Managing them requires project permissions.",
-  "Для просмотра обращений поддержки и ответов нужны отдельные права в проекте.": "Viewing and replying to support tickets require separate project permissions.",
+  "Для обработки обращений внутри проекта нужны отдельные права в этом проекте.": "Handling tickets within a project requires separate permissions in that project.",
   "Настройки платформы доступны только для просмотра.": "Platform settings are read-only.",
   "Просмотр реестра": "View registry",
   "Просмотр истории": "View history",
@@ -346,9 +348,11 @@ const labels = {
   "registry.read": "Просмотр реестра",
   "audit.read": "Просмотр истории",
   "audit.review": "Проверка назначений",
+  "help.process": "Обработка обращений поддержки",
 } as const;
 const browseRights = ["registry.read", "audit.read"];
 const hints = {
+  "help.process": "Можно читать обращения в GENEZIS, отвечать и менять их статус. Требуется просмотр реестра.",
   "audit.review": "С правом просмотра истории можно отмечать события проверенными, кроме своих действий и изменений своих прав.",
   "registry.read":
     "Можно просматривать обзор и сведения о пользователях, сотрудниках, проектах и ресурсах.",
@@ -517,6 +521,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
   const ru = locale === "ru";
   const [section, navigate] = useState<Section>("home");
   const [search, find] = useState("");
+  const canHandle = registry && (owner || context.rights.includes("help.process"));
   const [tickets, setTickets] = useState<number>();
   const [waitingOnly, setWaitingOnly] = useState(false);
   const [totals, showTotals] = useState(false);
@@ -570,6 +575,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
   const [saved, store] = useDraft("adminRights");
   const [rights, setRights] = useState<string[]>([]);
   function choose(next: string[]) {
+    if (!next.includes("registry.read")) next = next.filter(r => r !== "help.process");
     if (!next.includes("audit.read")) next = next.filter((r) => r !== "audit.review");
     review(false);
     setRights(next);
@@ -661,7 +667,9 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
         if (!validRights(effective) || !effective.includes("registry.manage") ||
             !validRights(assignable) || !validRights(owner_only)) throw Error();
         const available = Object.keys(labels).filter(r => assignable.includes(r) && !owner_only.includes(r));
-        if (current) allow(available.filter(r => r !== "audit.review" || available.includes("audit.read")));
+        if (current) allow(available.filter(r =>
+          (r !== "audit.review" || available.includes("audit.read")) &&
+          (r !== "help.process" || available.includes("registry.read"))));
       })
       .catch(() => { if (current) policyFailed(true); });
     return () => { current = false; };
@@ -672,6 +680,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
   const invalidSelection = permissions && (!allowed || !rights.length ||
     !rights.every(r => allowed.includes(r)) || new Set(rights).size !== rights.length ||
     (rights.includes("audit.review") && !rights.includes("audit.read")) ||
+    (rights.includes("help.process") && !rights.includes("registry.read")) ||
     (!added.length && !removed.length));
   const describe = (items: string[]) => items.map(r => t(labels[r as keyof typeof labels])).join(", ");
   function eligible(user: VerifiedUser) {
@@ -757,7 +766,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
   const back = (to: Section = "home") => <button data-r4-back className="r4-back r7-back" aria-label={t("Назад")} type="button" disabled={busy || older}
     onClick={() => { if (to === "staff" && history) void load(false); navigate(to); }}>‹</button>;
   useEffect(() => {
-    if (!registry || !root || totals) return;
+    if (!canHandle || !root || totals) return;
     let current = true;
     setTickets(undefined);
     request<{waiting:number}>("platform_help", {input:{action:"count", staff:true}})
@@ -766,14 +775,14 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
           setTickets(reply.waiting);
       }).catch(() => { if (current) setTickets(undefined); });
     return () => { current = false; };
-  }, [registry, root, totals, context]);
+  }, [canHandle, root, totals, context]);
   if (root) {
     const links: [string, string, string, () => void, boolean][] = [
       ["team", ru ? "Пользователи" : "Users", ru ? "Клиенты, проекты и обращения" : "Customers, projects and tickets", () => openDirectory(), registry],
       ["box", ru ? "Проекты" : "Projects", ru ? "Владельцы и подключённые ресурсы" : "Owners and connected resources", () => showBrowse(true), registry],
       ["bot", ru ? "Боты и группы" : "Bots and groups", ru ? "Подключения и права ботов" : "Connections and bot permissions", () => openSection("connections"), registry],
       ["shield", ru ? "Администраторы" : "Administrators", ru ? "Сотрудники платформы и их права" : "Platform staff and permissions", () => openSection("staff"), registry],
-      ["chat", ru ? "Поддержка" : "Support", tickets === undefined ? (ru ? "Обращения проектов" : "Project tickets") : (ru ? "Обращения пользователей" : "User tickets"), () => { setWaitingOnly(false); openSection(tickets === undefined ? "projectSupport" : "support"); }, registry && (tickets !== undefined || context.support_available === true)],
+      ["chat", ru ? "Поддержка" : "Support", !canHandle ? (ru ? "Обращения проектов" : "Project tickets") : (ru ? "Обращения пользователей" : "User tickets"), () => { setWaitingOnly(false); openSection(!canHandle ? "projectSupport" : "support"); }, registry && (canHandle || context.support_available === true)],
       ["log", ru ? "Журнал действий" : "Activity log", ru ? "История изменений" : "Change history", () => openSection("log"), audit],
       ["set", ru ? "Настройки платформы" : "Platform settings", ru ? "Доступ, тарифы и уведомления" : "Access, plans and notifications", () => openSection("settings"), registry],
     ];
@@ -811,7 +820,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
                 <span className="r51-title">{title}</span>
                 <span className="r51-meta" data-r7-hint="">{detail}</span>
               </span>
-              {icon === "chat" && tickets !== undefined && tickets > 0 &&
+              {icon === "chat" && canHandle && tickets !== undefined && tickets > 0 &&
                 <span className="s6-count" aria-label={t("Открытые обращения") + " · " + tickets}>
                   {tickets.toLocaleString(locale)}
                 </span>}
@@ -822,7 +831,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
       </>}
     </div>;
   }
-  if (registry && section === "support")
+  if (canHandle && section === "support")
     return <>
       <AdminHelp ru={ru} waiting={waitingOnly} back={() => navigate("home")} />
       {context.support_available === true &&
@@ -989,12 +998,14 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
                 </button>}
               {Object.entries(labels).filter(([r]) => allowed?.includes(r) || rights.includes(r)).map(([r, label]) => (
                 <div key={r}>
-                  {r !== "audit.review" && <h3>{r === "registry.read" ? (ru ? "Реестры" : "Registries") : (ru ? "Журнал" : "Audit")}</h3>}
+                  {r === "help.process" ? <h3>{ru ? "Поддержка GENEZIS" : "GENEZIS support"}</h3>
+                    : r !== "audit.review" && <h3>{r === "registry.read" ? (ru ? "Реестры" : "Registries") : (ru ? "Журнал" : "Audit")}</h3>}
                   <label>
                     <input
                       type="checkbox"
                       aria-describedby={`hint-${r}`}
                       disabled={!allowed || (!rights.includes(r) && (!allowed.includes(r) ||
+                        (r === "help.process" && !rights.includes("registry.read")) ||
                         (r === "audit.review" && !rights.includes("audit.read"))))}
                       checked={rights.includes(r)}
                       onChange={(e) =>
@@ -1007,6 +1018,8 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
                     />
                     {t(label)}
                   </label>
+                  {r === "help.process" && !rights.includes("registry.read") &&
+                    <small>{ru ? "Сначала включите «Просмотр реестра»." : "Enable View registry first."}</small>}
                 </div>
               ))}
               <details><summary>{ru ? "Границы доступа" : "Access limits"}</summary>
@@ -1014,7 +1027,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
                   <p key={r} id={`hint-${r}`}><strong>{t(label)}</strong> · {t(hints[r as keyof typeof hints])}</p>)}
                 {rights.includes("registry.read") && <ul>
                   <li>{t("Проекты можно просматривать в реестре. Для управления нужны права в проекте.")}</li>
-                  <li>{t("Для просмотра обращений поддержки и ответов нужны отдельные права в проекте.")}</li>
+                  <li>{t("Для обработки обращений внутри проекта нужны отдельные права в этом проекте.")}</li>
                   <li>{t("Настройки платформы доступны только для просмотра.")}</li>
                 </ul>}
               </details>
@@ -1038,6 +1051,8 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
                 ? t("Доступ будет закрыт до возобновления.")
                 : edit.op === "resume"
                   ? t("Пользователь снова получит ранее назначенные права.")
+                  : rights.includes("help.process")
+                  ? t(hints["help.process"])
                   : rights.includes("audit.review")
                   ? t("Отметка не меняет права администратора.")
                   : t("Администратор сможет только просматривать выбранные разделы.")}
@@ -2354,6 +2369,7 @@ function Browse({
   }, []);
   const captions: Record<string, string> = {
     ACTIVE: t("Активен"),
+    ARCHIVED: locale === "ru" ? "В архиве" : "Archived",
     PAUSED: locale === "ru" ? "На паузе" : "Paused",
     QUEUED: t("В очереди"), RUNNING: t("Выполняется"), UNKNOWN: t("Результат неизвестен"),
     CONFIRMED: t("Подтверждено"), CANCELLED: t("Отменена"),
