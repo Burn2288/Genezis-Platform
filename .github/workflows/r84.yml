@@ -1,0 +1,38 @@
+name: R84 isolated Linux build
+on:
+  push:
+    branches: [r84-final/linux-build]
+permissions:
+  contents: read
+jobs:
+  binaries:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Build exact parent source and separate test harness
+        run: |
+          set -eu
+          cp crates/runtime/tests/r84_http.rs "$RUNNER_TEMP/"
+          git switch --detach HEAD^
+          mkdir output
+          git log -1 --format='%H %T %ct' > output/SOURCE
+          rustup toolchain install 1.85.0 --profile minimal --no-self-update
+          cargo +1.85.0 build --locked --release -p genezis-core -p genezis-runtime --features genezis-core/ft-continuous,genezis-runtime/ft-provisioning,genezis-runtime/ft-continuous --bin genezis-core --bin ft-initial-trust
+          cp target/release/genezis-core output/
+          cp target/release/ft-initial-trust output/genezis-ft-initial-trust
+          cp "$RUNNER_TEMP/r84_http.rs" crates/runtime/tests/
+          sed -i '/diagnostic_phase("prepare_core_start");/a\    if ft_operator { crate::driver("migrate", \&[f.database_name()])?; }' crates/runtime/tests/live_activation_fixture/mod.rs
+          cargo +1.85.0 test --locked --release -p genezis-runtime --features ft-provisioning,ft-continuous --test ft_base --test r84_http --no-run
+          cp target/release/deps/ft_base-???????????????? output/genezis-ft-base
+          cp target/release/deps/r84_http-???????????????? output/fixture-only
+          cd output
+          sha256sum genezis-* fixture-only SOURCE > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r84-linux
+          path: output/
+          retention-days: 7
