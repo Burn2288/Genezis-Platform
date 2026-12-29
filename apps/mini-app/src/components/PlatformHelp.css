@@ -1,0 +1,31 @@
+.r84-help-summary,
+.r84-help-project {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.r84-help-project {
+  gap: 2px;
+  font-weight: normal;
+}
+
+.r84-help-compose label,
+.r84-help-compose select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.r84-help-compose select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+
+.atlas[data-mode=user] .r7-history .r6-list > .r84-help-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  text-align: start;
+}

@@ -1,3 +1,4 @@
+import "./PlatformHelp.css";
 import { R7FAQLink, R7Hint } from "./R7Support";
 import { useEffect, useRef, useState } from "react";
 import { callContract, newRequestId } from "../api/client";
@@ -8,35 +9,44 @@ type Props = {
   ru: boolean;
   faq?: React.ReactNode;
   projectEntry?: React.ReactNode;
-  staff?: boolean;
-  projectId?: string;
 };
 type State = "open" | "working" | "answered" | "closed";
-type Item = { id: string; title: string; state: State; updated: string };
+type Item = {
+  id: string;
+  title: string;
+  state: State;
+  updated: string;
+  project_id?: string | null;
+  project_name?: string | null;
+};
 type Page = {
   items: Item[];
   more: boolean;
   projects: string[];
-  can_staff: boolean;
+  project_names?: Record<string, string>;
 };
 type Ticket = Item & {
   category: string;
-  project_id: string | null;
   version: number;
   events: { staff: boolean; body: string | null; state: State; sent: string }[];
 };
 type Action = "list" | "get" | "create" | "reply" | "status";
 
 export function PlatformHelp(props: Props) {
-  return (
-    <Inbox
-      key={JSON.stringify([props.subjectId, props.staff, props.projectId])}
-      {...props}
-    />
-  );
+  return <Inbox key={props.subjectId} {...props} />;
 }
 
-function Inbox({ ru, staff = false, projectId, faq, projectEntry }: Props) {
+function displayName(value: unknown) {
+  const name = typeof value === "string" ? value.trim() : "";
+  return /^ft-project-/i.test(name) ? "" : name;
+}
+
+function projectChoices(page: Page) {
+  return page.projects.map(id => ({ id, name: displayName(page.project_names?.[id]) }))
+    .filter(p => p.name);
+}
+
+function Inbox({ ru, faq, projectEntry }: Props) {
   const tr = (a: string, b: string) => (ru ? a : b);
   const states = {
     open: tr("Открыто", "Open"),
@@ -52,13 +62,12 @@ function Inbox({ ru, staff = false, projectId, faq, projectEntry }: Props) {
   };
   const date = (s: string) =>
     new Date(s).toLocaleString(ru ? "ru-RU" : "en-GB");
-  const [queue, setQueue] = useState(staff);
   const [page, setPage] = useState<Page>();
   const [offset, setOffset] = useState(0);
   const [ticket, setTicket] = useState<Ticket>();
   const [compose, setCompose] = useState(false);
   const [category, setCategory] = useState("account");
-  const [project, setProject] = useState(projectId ?? "");
+  const [project, setProject] = useState("");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -72,21 +81,31 @@ function Inbox({ ru, staff = false, projectId, faq, projectEntry }: Props) {
     "GENEZIS platform support",
   );
   const related = tr("Связанный проект", "Related project");
+  const choices = page ? projectChoices(page) : [];
+  const selected = choices.find(p => p.id === project);
+  function projectLabel(item: Item) {
+    // History may outlive access. Never reuse names from the picker.
+    if (!item.project_id && !item.project_name) return null;
+    return <span className="r84-help-project">
+      <small>{related}</small>
+      <bdi>{displayName(item.project_name) || tr("Проект недоступен", "Project unavailable")}</bdi>
+    </span>;
+  }
   const working = tr("Выполняется…", "Working…");
   const refresh = tr("Обновить", "Refresh");
   const send = tr("Отправить", "Send");
   const reply = ticket ? (drafts[ticket.id] ?? "") : "";
+
   async function run(
     action: Action,
     fields: Record<string, unknown> = {},
-    target = queue,
   ) {
     if (pending.current) return;
     pending.current = true;
     setBusy(true);
     setError("");
     setNotice("");
-    const input = { action, staff: target, ...fields };
+    const input = { action, ...fields, staff: false };
     const key = JSON.stringify(input);
     const write = action !== "list" && action !== "get";
     try {
@@ -113,14 +132,15 @@ function Inbox({ ru, staff = false, projectId, faq, projectEntry }: Props) {
           setDrafts((d) => ({ ...d, [result.ticket.id]: "" }));
       } else {
         setPage(result);
-        setQueue(target);
+        setProject(previous => projectChoices(result).some(p => p.id === previous) ? previous : "");
         setOffset(Number(fields.offset ?? 0));
         setTicket(undefined);
       }
       retries.current.delete(key);
     } catch (e) {
       const status = (e as { httpStatus?: number })?.httpStatus;
-      if (status === 403 && action !== "create") {
+      if (status === 403) {
+        setProject("");
         setPage(undefined);
         setTicket(undefined);
       }
@@ -150,11 +170,11 @@ function Inbox({ ru, staff = false, projectId, faq, projectEntry }: Props) {
       setBusy(false);
     }
   }
+
   useEffect(() => {
     void run("list");
   }, []);
-  const list = (start: number, target = queue) =>
-    run("list", { offset: start }, target);
+  const list = (start: number) => run("list", { offset: start });
   const feedback = (
     <>
       {busy && <p role="status">{working}</p>}
@@ -172,9 +192,9 @@ function Inbox({ ru, staff = false, projectId, faq, projectEntry }: Props) {
           {ticket && <button type="button" className="r4-back r7-back r82-route-back" data-r4-back
             aria-label={tr("К истории", "Back to history")} disabled={busy}
             onClick={() => list(offset)}>‹</button>}
-          {queue ? tr("Очередь GENEZIS", "GENEZIS queue") : tr("Поддержка","Support")}
+          {tr("Поддержка", "Support")}
         </h1>
-        {!queue && !ticket && faq && <R7FAQLink en={!ru} compact />}
+        {!ticket && faq && <R7FAQLink en={!ru} compact />}
         <button className="r7-icon-action" type="button" disabled={busy} aria-label={refresh}
           onClick={() => ticket ? run("get",{id:ticket.id}) : list(offset)}>↻</button>
         <R7Hint ru={ru} title={recipient} detail={tr("Обращения получает команда GENEZIS. Выбор проекта добавляет его к вопросу, но не меняет получателя.",
@@ -184,7 +204,6 @@ function Inbox({ ru, staff = false, projectId, faq, projectEntry }: Props) {
       {!compose && feedback}
       {!ticket ? (
         <>
-          {!queue && (
             <button
               type="button"
               className="r4-primary"
@@ -196,8 +215,6 @@ function Inbox({ ru, staff = false, projectId, faq, projectEntry }: Props) {
             >
               {create}
             </button>
-          )}
-
           {page?.items.length === 0 && (
             <p>{tr("Обращений пока нет", "No tickets yet")}</p>
           )}
@@ -205,12 +222,15 @@ function Inbox({ ru, staff = false, projectId, faq, projectEntry }: Props) {
             {page?.items.map((row) => (
               <button
                 type="button"
-                className="r51-row r6-row"
+                className="r51-row r6-row r84-help-row"
                 key={row.id}
                 disabled={busy}
                 onClick={() => run("get", { id: row.id })}
               >
-                <strong>{row.title}</strong>
+                <span className="r84-help-summary">
+                  <strong>{row.title}</strong>
+                  {projectLabel(row)}
+                </span>
                 <small>
                   {states[row.state]} · {date(row.updated)}
                 </small>
@@ -242,20 +262,12 @@ function Inbox({ ru, staff = false, projectId, faq, projectEntry }: Props) {
           <p>
             {categories[ticket.category]} · {states[ticket.state]}
           </p>
-          {ticket.project_id && (
-            <p>
-              {related} · {ticket.project_id}
-            </p>
-          )}
+          {projectLabel(ticket)}
           <div className="r6-list s6-list">
             {ticket.events.map((event, index) => (
               <article key={index}>
                 <strong>
-                  {event.staff
-                    ? "GENEZIS"
-                    : queue
-                      ? tr("Пользователь", "User")
-                      : tr("Вы", "You")}
+                  {event.staff ? "GENEZIS" : tr("Вы", "You")}
                 </strong>
                 <small>
                   {" "}
@@ -273,15 +285,6 @@ function Inbox({ ru, staff = false, projectId, faq, projectEntry }: Props) {
           </div>
           {ticket.state !== "closed" && (
             <>
-              {queue && ticket.state === "open" && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => change("working")}
-                >
-                  {tr("Взять в работу", "Start work")}
-                </button>
-              )}
               <form
                 className="r4-form"
                 onSubmit={(e) => {
@@ -323,20 +326,8 @@ function Inbox({ ru, staff = false, projectId, faq, projectEntry }: Props) {
         </>
       )}
       </section>
-      {!ticket && !queue && faq}
-      {!ticket && !queue && projectEntry}
-          {!ticket && !staff && (page?.can_staff || queue) && (
-            <button
-              type="button"
-              className="r4-secondary"
-              disabled={busy}
-              onClick={() => list(0, !queue)}
-            >
-              {queue
-                ? tr("Мои обращения", "My tickets")
-                : tr("Очередь сотрудников", "Staff queue")}
-            </button>
-          )}
+      {!ticket && faq}
+      {!ticket && projectEntry}
       <SafeDialog
         open={compose}
         title={create}
@@ -348,7 +339,7 @@ function Inbox({ ru, staff = false, projectId, faq, projectEntry }: Props) {
         }}
       >
         <form
-          className="r4-form r6-stack"
+          className="r4-form r6-stack r84-help-compose"
           onSubmit={(e) => {
             e.preventDefault();
             if (title.trim() && body.trim())
@@ -356,7 +347,7 @@ function Inbox({ ru, staff = false, projectId, faq, projectEntry }: Props) {
                 title: title.trim(),
                 category,
                 body: body.trim(),
-                project_id: page?.projects.includes(project) ? project : null,
+                project_id: selected?.id ?? null,
               });
           }}
         >
@@ -377,19 +368,20 @@ function Inbox({ ru, staff = false, projectId, faq, projectEntry }: Props) {
               ))}
             </select>
           </label>
-          {!!page?.projects.length && (
+          {choices.length > 0 && (
             <label>
               {related}
               <select
                 disabled={busy}
-                value={page.projects.includes(project) ? project : ""}
+                value={selected?.id ?? ""}
                 onChange={(e) => setProject(e.target.value)}
               >
                 <option value="">{tr("Без проекта", "No project")}</option>
-                {page.projects.map((id) => (
-                  <option key={id}>{id}</option>
+                {choices.map(({ id, name }) => (
+                  <option key={id} value={id}>{name}</option>
                 ))}
               </select>
+              {selected && <bdi className="r84-help-project">{selected.name}</bdi>}
             </label>
           )}
           <label>
