@@ -1,0 +1,47 @@
+name: R84 release assembly
+on:
+  push:
+    branches: [r84-final/release]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assemble:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: |
+          set -eu
+          git switch --detach HEAD^
+          mkdir output
+          git log -1 --format='%H %T' > output/SOURCE
+          gh run download 52482953539 -R Burn2288/Genezis-Platform -n r84-linux -D "$RUNNER_TEMP/r84"
+          cut -d' ' -f1,2 "$RUNNER_TEMP/r84/SOURCE" | cmp - output/SOURCE
+          cp "$RUNNER_TEMP/r84/genezis-core" output/
+          cd output
+          echo 'c9971ef3fa69a469def5ec7ce5eb7e581092d4d4e65eb79b246f021f053f27e9  genezis-core' > SHA256SUMS
+          sha256sum -c SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - working-directory: apps/mini-app
+        run: |
+          export NVM_DIR="$HOME/.nvm"
+          source "$NVM_DIR/nvm.sh"
+          nvm install 22.14.0
+          test "$(npm --version)" = 10.9.2
+          npm ci --ignore-scripts
+          ./node_modules/.bin/vite build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ft-transform-core-${{ github.run_id }}
+          path: output/
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ft-transform-web-${{ github.run_id }}
+          path: apps/mini-app/dist/
+          retention-days: 14
