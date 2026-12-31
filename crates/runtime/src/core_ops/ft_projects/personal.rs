@@ -358,6 +358,11 @@ fn owner_capabilities(state: &mut MfaState, id: &str, owner: &str, previous: Opt
         SpaceCapability::CommunityInitialSpacesPublish,
     ]);
     use crate::core_ops::rule_editor::model::RuleEditorCapability as Rule;
+    // Safety is issued only by device consent. Transfer only the remaining set.
+    if previous.is_some() {
+        move_caps!(moderation, MOD_TOOLS);
+        move_caps!(detectors, PROTECTION_TOOLS);
+    }
     move_caps!(rule_editor, [
         Rule::RuleRead, Rule::RuleDraft, Rule::RulePreview,
         Rule::RulePublish, Rule::RuleRollback, Rule::RuleDisable,
@@ -1017,6 +1022,9 @@ mod tests {
         assert!(s.moderation.has_capability(&id, OWNER, ModTool::ModerationRead));
         assert!(s.detectors.has_capability(&id, OWNER, DetectorTool::DetectorsPolicyManage));
         s.moderation.revoke_capability(&id, OWNER, ModTool::ModerationRead);
+        s.detectors.revoke_capability(&id, OWNER, DetectorTool::DetectorsPolicyManage);
+        activate_personal(&mut s, OWNER, &id, 2, 13).unwrap();
+        assert!(!s.detectors.has_capability(&id, OWNER, DetectorTool::DetectorsPolicyManage));
         assert!(enable_safety(&mut s, &id, OWNER, 13, version).is_err());
         assert!(!s.moderation.has_capability(&id, OWNER, ModTool::ModerationRead));
     }

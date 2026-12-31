@@ -491,7 +491,7 @@ export function RuleSimpleEditorPanel({
               <option value="language">{ru ? "Антимат — свой список" : "Profanity filter — custom phrases"}</option>
               <option value="expression">{ru ? "Проверка выражений" : "Expression filter — review"}</option>
               <option value="link">{ru ? "Проверка HTTPS-ссылок" : "HTTPS link — review"}</option>
-              <option value="newcomer">{ru ? "Проверка новичков" : "Newcomer protection — review join"}</option>
+              <option value="newcomer">{ru ? "Противодействие ботам" : "Bot protection — review joins"}</option>
               <option value="join">{ru ? "Всплеск входов — проверить всех" : "Join surge — review each join"}</option>
               <option value="joinWarn">{ru ? "Предупредить при входе" : "Warn on join"}</option>
               <option value="burst">{ru ? "Всплеск сообщений в группе" : "Group message burst"}</option>

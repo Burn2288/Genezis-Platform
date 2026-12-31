@@ -116,6 +116,7 @@ async fn prepare(
     (mut uow, actor): Auth,
     previous: Option<&IngressCoordinates>,
     consent: Option<PrivateMessage>,
+    observation: Option<&Value>,
 ) -> Result<CommittedLiveMembershipPoll> {
     if ctx.environment != "pilot" || (!ctx.external_effects_enabled && !matches!(&ctx.source, PollSource::Once(..))) {
         return Err(DENIED);
@@ -197,6 +198,11 @@ async fn prepare(
         if uid != grant.owner_uid()? {
             return Err(DENIED);
         }
+    }
+    if let (Some(_), Some(row)) = (previous, observation) {
+        crate::core_ops::detectors::shields::observe(
+            &mut locked.state, &pin.project_id, &pin.resource_id, chat, pin.binding_epoch, row, now,
+        );
     }
     // Only the pre-ACK transaction sees consent. Its verified primary GROUP
     // must still match the poll that received this private message.
@@ -510,10 +516,10 @@ where
     C: FnOnce(LiveMembershipBatch) -> B,
     B: Future<Output = std::result::Result<T, E>>,
 {
-    let ticket = match prepare(&ctx, begin().await.map_err(|_| DENIED)?, None, None).await {
+    let ticket = match prepare(&ctx, begin().await.map_err(|_| DENIED)?, None, None, None).await {
         Err(EXPIRED) => {
             renew(&ctx, &mut begin).await?;
-            prepare(&ctx, begin().await.map_err(|_| DENIED)?, None, None).await?
+            prepare(&ctx, begin().await.map_err(|_| DENIED)?, None, None, None).await?
         }
         result => result?,
     };
@@ -621,7 +627,7 @@ where
                 // Even a credential change after reservation consumes the
                 // attempt. Never retry an ambiguous sendMessage.
                 let delivery = match begin().await {
-                    Ok(auth) => match prepare(&ctx, auth, Some(&pin), None).await {
+                    Ok(auth) => match prepare(&ctx, auth, Some(&pin), None, None).await {
                         Ok(current) => {
                             if t.invocation.is_some() && ft_commands::still_allowed(begin().await.map_err(|_|DENIED)?.0,&t).await.is_err() {
                                 None
@@ -669,7 +675,7 @@ where
             .await?;
             if let Some(ticket) = job {
                 let fresh =
-                    prepare(&ctx, begin().await.map_err(|_| DENIED)?, Some(&pin), None).await?;
+                    prepare(&ctx, begin().await.map_err(|_| DENIED)?, Some(&pin), None, None).await?;
                 if notice::claim(begin().await.map_err(|_| DENIED)?, &ticket).await? {
                     // The durable claim consumes this attempt even if the response is lost.
                     let delivery = fresh
@@ -706,6 +712,7 @@ where
         begin().await.map_err(|_| DENIED)?,
         Some(&pin),
         consent,
+        Some(row),
     )
     .await?;
     lease(&mut db, bot).await?;

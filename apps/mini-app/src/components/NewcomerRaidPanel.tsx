@@ -146,7 +146,7 @@ interface ProtectionPanelCopy {
 
 const COPY: Record<"ru" | "en", ProtectionPanelCopy> = {
   ru: {
-    heading: "Защита от рейда и проверка новичков",
+    heading: "Защита от рейдов и противодействие ботам",
     subtitle:
       "Ограниченный по времени режим защиты с подтверждением Step-Up, автоистечением и очередью ручной проверки (без автобанов).",
     boundsLabel: "Ограничения режима",
@@ -162,7 +162,7 @@ const COPY: Record<"ru" | "en", ProtectionPanelCopy> = {
     durationLabel: "Длительность (60–3600 сек.)",
     reasonLabel: "Причина активации",
     reasonManualRaid: "Ручной режим антирейда (MANUAL_RAID)",
-    reasonNewcomerReview: "Проверка новичков (NEWCOMER_REVIEW)",
+    reasonNewcomerReview: "Противодействие ботам (NEWCOMER_REVIEW)",
     timeMsLabel: "Время операции (UTC ms)",
     stepUpStatusReady: "Step-Up подтверждение готово",
     stepUpStatusMissing: "Сначала получите одноразовое Step-Up подтверждение",
@@ -191,7 +191,7 @@ const COPY: Record<"ru" | "en", ProtectionPanelCopy> = {
     auditEmpty: "Записей аудита пока нет.",
   },
   en: {
-    heading: "Newcomer & Raid Protection Mode",
+    heading: "Bot and raid protection",
     subtitle:
       "Time-bounded protection mode gated by Step-Up, automatic expiry, and review-only newcomer checks (never auto-ban).",
     boundsLabel: "Mode limits",
@@ -207,7 +207,7 @@ const COPY: Record<"ru" | "en", ProtectionPanelCopy> = {
     durationLabel: "Duration (60–3600 seconds)",
     reasonLabel: "Activation reason",
     reasonManualRaid: "Manual raid protection (MANUAL_RAID)",
-    reasonNewcomerReview: "Newcomer review (NEWCOMER_REVIEW)",
+    reasonNewcomerReview: "Bot protection (NEWCOMER_REVIEW)",
     timeMsLabel: "Operation timestamp (UTC ms)",
     stepUpStatusReady: "Step-Up proof ready",
     stepUpStatusMissing: "Mint a single-use Step-Up proof first",

@@ -17,6 +17,7 @@ pub mod model;
 pub mod projection;
 pub mod protection;
 pub mod spam_profanity;
+pub(crate) mod shields;
 
 pub use model::DetectorsError;
 
@@ -411,6 +412,9 @@ pub(crate) fn dispatch_detectors_contract(
     req_val: &Value,
 ) -> Result<DetectorsOutcome, DetectorsError> {
     ensure_not_bootstrap(ctx)?;
+    if req_val.pointer("/input/shields") == Some(&Value::Bool(true)) {
+        return shields::dispatch(child_id,state,ctx,req_val);
+    }
 
     match child_id {
         "CR-18.detectors.projection.v1" => projection::handle_detectors_projection(

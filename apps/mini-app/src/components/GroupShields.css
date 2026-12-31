@@ -1,0 +1,125 @@
+.g85 {
+  --gap85: 10px;
+  display: grid;
+  gap: var(--gap85);
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.g85 header,
+.g85-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.g85 h2 {
+  flex: 1;
+  font-size: 1.08rem;
+  margin: 0;
+}
+.g85 h3,
+.g85 p {
+  margin: 5px 0;
+}
+.g85 .g85-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap85);
+}
+.g85-card {
+  position: relative;
+  padding: 12px;
+  border: 1px solid #ffffff14;
+  background: var(--panel, #1b1b26);
+  border-radius: 16px;
+}
+.g85 .g85-open {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  line-height: 1.3;
+}
+.g85 .g85-open strong {
+  font-size: 0.89rem;
+}
+.g85 .g85-switch {
+  flex: none;
+  width: 38px;
+  height: 23px;
+  min-height: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 14px;
+  background: #575765;
+}
+.g85-switch:before {
+  content: "";
+  display: block;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #fff;
+}
+.g85 .g85-switch[aria-checked="true"] {
+  background: var(--acc, #966ee9);
+}
+.g85-switch[aria-checked="true"]:before {
+  margin-left: auto;
+}
+.g85-grid .g85-switch {
+  position: absolute;
+  right: 10px;
+  top: 12px;
+}
+.g85 fieldset {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: none;
+  display: grid;
+  gap: var(--gap85);
+}
+.g85 label {
+  display: block;
+  font-size: 0.9rem;
+}
+.g85 :is(select, textarea, input:not([type="checkbox"])) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  display: block;
+  margin-top: 4px;
+}
+.g85 button {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.g85 input[type="checkbox"] {
+  width: auto;
+  display: inline-block;
+}
+.g85 .g85-info {
+  opacity: 0.78;
+}
+.g85 [role="alert"] {
+  color: #ffa890;
+}
+[data-r85-view="compact"] .g85 {
+  --gap85: 6px;
+}
+[data-r85-view="compact"] .g85 .g85-info {
+  display: none;
+}
+[data-r85-view="compact"] .g85 .g85-card {
+  padding: 10px;
+}
+@media (min-width: 680px) {
+  .g85 .g85-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

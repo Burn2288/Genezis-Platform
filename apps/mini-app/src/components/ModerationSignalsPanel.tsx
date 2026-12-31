@@ -156,20 +156,21 @@ export function ModerationSignalsPanel({
   const sharedCopy = MODERATION_COPY[locale];
 
   const [filterKind, setFilterKind] = useState<SignalFilterValue>("ALL");
-  const [subjectId, setSubjectId] = useState<string>("subj-dev33-check");
+  const [subjectId, setSubjectId] = useState<string>("");
   const [kind, setKind] = useState<ModerationSignalKind>("SUSPICION");
   const [evidenceBasis, setEvidenceBasis] =
     useState<SignalEvidenceBasis>("HEURISTIC_PATTERN");
   const [summary, setSummary] = useState<string>(
-    "Moderator recorded observable signal for review",
+    "",
   );
 
+  const scoped = useMemo(() => signals.filter(s => s.resource_id === resourceId), [signals, resourceId]);
   const filteredSignals = useMemo(
     () =>
       filterKind === "ALL"
-        ? signals
-        : signals.filter((s) => s.kind === filterKind),
-    [filterKind, signals],
+        ? scoped
+        : scoped.filter((s) => s.kind === filterKind),
+    [filterKind, scoped],
   );
 
   const handleSubmit = async (ev: FormEvent<HTMLFormElement>) => {
@@ -217,6 +218,13 @@ export function ModerationSignalsPanel({
         </p>
       </div>
 
+      <details>
+        <summary>{locale === "ru" ? "Противодействие ботам" : "Bot protection"} · {scoped.length}</summary>
+        <p>{locale === "ru" ? "Сигналы группы. Отсутствие фото или сообщений не доказывает нарушение." : "Group signals. Missing photos or messages do not prove a violation."}</p>
+        <p>{locale === "ru" ? "Подозрения" : "Suspicions"} · {new Set(scoped.filter(s => s.kind === "SUSPICION").map(s => s.subject_id)).size}</p>
+        <p>{locale === "ru" ? "Подтверждённые нарушения" : "Confirmed violations"} · {scoped.filter(s => s.violation_proved).length}</p>
+        <p>{locale === "ru" ? "Недостаточно данных" : "Insufficient data"} · {scoped.filter(s => s.kind === "UNKNOWN_OBSERVATION").length}</p>
+      </details>
       <details>
         <summary>{copy.filterLabel} · {filterKind === "ALL" ? 0 : 1}</summary>
       <label className="field-group stack-xs" htmlFor="signals-filter-field">
