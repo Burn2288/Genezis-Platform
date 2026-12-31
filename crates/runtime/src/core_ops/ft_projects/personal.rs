@@ -1015,6 +1015,8 @@ mod tests {
     fn safety_is_owner_only_once_and_never_reinstates_revoked_access() {
         let (mut s, id) = draft();
         activate_personal(&mut s, OWNER, &id, 1, 11).unwrap();
+        assert!(!s.detectors.has_capability(&id, OWNER, DetectorTool::DetectorsPolicyManage));
+        assert!(!s.moderation.has_capability(&id, OWNER, ModTool::ModerationRead));
         let version = safety_version(&s, &id, OWNER, 12).unwrap();
         assert_eq!(safety_version(&s, &id, "foreign", 12), None);
         assert!(enable_safety(&mut s, &id, OWNER, 12, version + 1).is_err());
