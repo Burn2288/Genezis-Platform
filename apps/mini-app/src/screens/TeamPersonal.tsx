@@ -283,7 +283,8 @@ export function TeamInvitationEntry({ onAuthorityRefresh }: { onAuthorityRefresh
   );
 }
 
-export function TeamPersonal(props: TeamViewProps) {
+type RosterOptions = { moderationStart?: "members" | "invites" | "history" | "invite" };
+export function TeamPersonal(props: TeamViewProps & RosterOptions) {
   const { locale } = useI18n();
   const copy = messages[locale];
   const home = useHome();
@@ -333,8 +334,9 @@ function Roster({
   communityId,
   subject,
   name,
+  moderationStart,
   onAuthorityRefresh,
-}: TeamViewProps & { subject: string; name: string }) {
+}: TeamViewProps & RosterOptions & { subject: string; name: string }) {
   const { locale } = useI18n();
   const copy = messages[locale];
   const role = (key: string) => roles[key]?.[locale] ?? roles.MEMBER[locale];
@@ -343,7 +345,7 @@ function Roster({
   const [team, setTeam] = useState<TeamListResult & { team_activity?: TeamActivity[] }>();
   const [resources, setResources] = useState<ManagedResourceItem[]>([]);
   const [resourceStatus, setResourceStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [view, navigate] = useState<"members" | "invites" | "history" | "invite">("members");
+  const [view, navigate] = useState<"members" | "invites" | "history" | "invite">(moderationStart ?? "members");
   const [replacement, replace] = useState<Replacement>();
   const [revoked, setRevoked] = useState<"work" | "revoked">();
   const [cancelled, setCancelled] = useState(false);
@@ -527,7 +529,7 @@ function Roster({
     <section className="r4-section s3-scope" data-r4-level="invite">
       <h1>{ru ? "Приглашение в проект" : "Project invitation"}</h1>
       <strong>{name}</strong>
-      <TeamInvite cancelWork={() => { replace(undefined); navigate("members"); }}
+      <TeamInvite moderator={!!moderationStart} cancelWork={() => { replace(undefined); navigate("members"); }}
         key={replacement?.recipient ?? "new"} replacement={replacement} team={team} resources={resources}
         resourceStatus={resourceStatus} subject={subject} lock={value => { writing.current = value; }}
         sent={async () => { navigate("invites"); await refresh("created"); }} />
@@ -745,7 +747,8 @@ function inviteTask(capability: string, ru: boolean) {
   }
 }
 
-function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, replacement, cancelWork }: {
+function TeamInvite({ moderator, team, resources, resourceStatus, subject, lock, sent, replacement, cancelWork }: {
+  moderator: boolean;
   cancelWork: () => void;
   replacement?: Replacement;
   resources: ManagedResourceItem[];
@@ -758,7 +761,7 @@ function TeamInvite({ team, resources, resourceStatus, subject, lock, sent, repl
   const { locale } = useI18n();
   const ru = locale === "ru";
   const [number, change] = useState(replacement?.recipient.slice(8) ?? "");
-  const [role, choose] = useState(replacement?.role ?? "MEMBER");
+  const [role, choose] = useState(replacement?.role ?? (moderator ? "MODERATOR" : "MEMBER"));
   const [resource, pick] = useState(replacement?.scope ?? "");
   const [selected, select] = useState<string[]>(replacement?.capabilities ?? []);
   const [message, report] = useState("");

@@ -14,6 +14,7 @@ pub mod effective;
 pub mod measures;
 pub mod model;
 pub mod projection;
+pub(crate) mod ranks;
 pub mod signals;
 
 pub use model::ModerationError;
@@ -268,11 +269,11 @@ pub fn record_commit_receipt(
 // DEV-33 Contract Routing Table & Dispatcher
 // ============================================================================
 
-/// Returns `true` for all 5 new DEV-33 Moderation contracts.
+/// Returns `true` for moderation contracts.
 pub fn is_dev33_moderation_contract(child_id: &str) -> bool {
     matches!(
         child_id,
-        "CR-08.moderation.projection.v1"
+        ranks::READ | ranks::SET | "CR-08.moderation.projection.v1"
             | "CR-08.moderation.signals.read.v1"
             | "CR-08.moderation.effective.read.v1"
             | "CR-08.moderation.signal.record.v1"
@@ -284,20 +285,21 @@ pub fn is_dev33_moderation_contract(child_id: &str) -> bool {
 pub fn is_dev33_mutation_contract(child_id: &str) -> bool {
     matches!(
         child_id,
-        "CR-08.moderation.signal.record.v1" | "CR-08.moderation.external.set.v1"
+        ranks::SET | "CR-08.moderation.signal.record.v1" | "CR-08.moderation.external.set.v1"
     )
 }
 
 /// Static audit operation name passed into `mfa_store::write_op` on durable commits.
 pub fn dev33_audit_operation_name(child_id: &str) -> &'static str {
     match child_id {
+        ranks::SET => "moderation.ranks.set.v1",
         "CR-08.moderation.signal.record.v1" => "dev33.moderation.signal.record.v1",
         "CR-08.moderation.external.set.v1" => "dev33.moderation.external.set.v1",
         _ => "dev33.moderation.op.v1",
     }
 }
 
-/// Dispatches all 5 DEV-33 moderation contracts inside a single PostgreSQL UOW.
+/// Dispatches moderation contracts inside a single PostgreSQL UOW.
 pub(crate) fn dispatch_moderation_contract(
     child_id: &str,
     state: &mut crate::mfa::MfaState,
@@ -307,6 +309,16 @@ pub(crate) fn dispatch_moderation_contract(
     ensure_not_bootstrap(ctx)?;
 
     match child_id {
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        ranks::READ | ranks::SET => ranks::handle(child_id, state, ctx, req_val),
+        #[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+        "CR-08.moderation.projection.v1" if req_val.pointer("/scope/tenant_id")
+            .and_then(Value::as_str).is_some_and(|p| {
+                crate::core_ops::ft_projects::is_personal_project(state, p)
+                    && !state.moderation.has_capability(
+                        p, ctx.subject_id, model::ModerationCapability::ModerationRead,
+                    )
+            }) => projection::personal_group(state, ctx, req_val),
         "CR-08.moderation.projection.v1" => projection::handle_moderation_projection(
             &state.authority,
             &state.management_ops,

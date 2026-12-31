@@ -422,6 +422,8 @@ pub struct EffectiveSubjectEvaluation {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ModerationState {
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) ranks: BTreeMap<String, super::ranks::Policy>,
     /// Aggregate CAS version (1 after initial seed; bumped on signal/external mutations).
     pub version: u64,
     /// Keyed by `ModerationSignalRecord::id`.

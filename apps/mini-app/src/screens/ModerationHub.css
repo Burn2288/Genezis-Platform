@@ -1,0 +1,91 @@
+.mod85 {
+  --gap: 10px;
+  --pad: 14px;
+  overflow-wrap: anywhere;
+}
+[data-r85-view="compact"] .mod85 {
+  --gap: 6px;
+  --pad: 10px;
+}
+.mod85,
+.mod85-grid,
+.mod85 > article,
+.mod85 > form,
+.mod85 > form fieldset,
+.mod85 > article form {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+}
+.mod85-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.mod85-grid button,
+.mod85 > article,
+.mod85 > form {
+  padding: var(--pad);
+  border: 1px solid #8883;
+  border-radius: 16px;
+  background: var(--panel, #1b1b26);
+  color: inherit;
+  text-align: start;
+}
+.mod85-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap);
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+}
+.mod85-grid button:last-child {
+  grid-column: 1/-1;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.mod85-grid svg,
+.mod85 button[aria-pressed="true"] {
+  color: var(--acc, #b59aff);
+}
+.mod85-grid button:hover,
+.mod85 button[aria-pressed="true"] {
+  border-color: var(--acc, #b59aff);
+}
+.mod85-grid small {
+  opacity: 0.78;
+}
+[data-r85-view="compact"] .mod85-grid small {
+  display: none;
+}
+.mod85 > form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.mod85 > form input:not([type="checkbox"]),
+.mod85 > label select,
+.mod85 > article select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  box-sizing: border-box;
+  background: var(--panel, #1b1b26);
+  color: inherit;
+  border: 1px solid #8888;
+  border-radius: 9px;
+  font: inherit;
+}
+.mod85 > form label {
+  padding: 5px 0;
+}
+.mod85 > form input[type="checkbox"] {
+  accent-color: var(--acc, #b59aff);
+}
+@media (min-width: 760px) {
+  .mod85-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
