@@ -64,7 +64,11 @@ try {
  publicModes(signed);publicModes(out+'/runtime');
  // Deterministic file manifest authenticated by the EXTERNALLY pinned operator key.
  const inventory=walk(out).map(f=>hash(f.bytes)+'  '+f.path+'\n').join('');fs.writeFileSync(out+'/KIT_SHA256SUMS',inventory);fs.writeFileSync(out+'/KIT_SIGNATURE',crypto.sign(null,Buffer.from(inventory),key));
- execFileSync('tar',['--sort=name','--owner=0','--group=0','--numeric-owner','--mtime=@'+epoch,'-czf',out+'.tar.gz','-C',out,'.'],{stdio:'pipe'});
+ // The installer owns the FT release directory. Archiving '.' would overwrite
+ // its traversal mode with the packer's private 0700 staging mode (CHDIR).
+ // Keep every child, including hidden entries, with its original permissions.
+ const archiveEntries=debug ? fs.readdirSync(out).sort().map(name=>'./'+name) : ['.'];
+ execFileSync('tar',['--sort=name','--owner=0','--group=0','--numeric-owner','--mtime=@'+epoch,'-czf',out+'.tar.gz','-C',out,...archiveEntries],{stdio:'pipe'});
  fs.writeFileSync(out+'.tar.gz.sha256',hash(read(out+'.tar.gz'))+'  '+path.basename(out)+'.tar.gz\n');
  console.log('FT_OPERATOR_KIT_CREATED');
 }catch{console.error('FT_OPERATOR_PACKAGE_FAILED');process.exitCode=1;}
