@@ -62,6 +62,8 @@ struct PersonalActivation {
     access_issued: bool,
     #[serde(default)]
     support_issued: bool,
+    #[serde(default)]
+    shields_issued: bool,
 }
 
 fn telegram(owner: &str) -> bool {
@@ -356,6 +358,7 @@ fn owner_capabilities(state: &mut MfaState, id: &str, owner: &str, previous: Opt
         SpaceCapability::CommunityInitialSpacesPublish,
     ]);
     use crate::core_ops::rule_editor::model::RuleEditorCapability as Rule;
+    move_caps!(detectors, crate::core_ops::detectors::model::DetectorCapability::ALL);
     move_caps!(rule_editor, [
         Rule::RuleRead, Rule::RuleDraft, Rule::RulePreview,
         Rule::RulePublish, Rule::RuleRollback, Rule::RuleDisable,
@@ -440,6 +443,7 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
     if origin.activation.is_some()
         || state.migration.capabilities.keys().any(|key| key.starts_with(&scoped_prefix))
         || state.spaces.capabilities.keys().any(|key| key.starts_with(&scoped_prefix))
+        || state.detectors.capabilities.keys().any(|key| key.starts_with(&scoped_prefix))
         || state.rule_editor.capabilities.keys().any(|key| key.starts_with(&scoped_prefix))
         || state.access_queue.subject_capabilities.keys().any(|key| key.starts_with(&prefix))
         || state.portal.capabilities.keys().any(|key| key.starts_with(&prefix))
@@ -594,6 +598,7 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
         spaces_issued: true,
         access_issued: true,
         support_issued: true,
+        shields_issued: true,
     });
     let ws = state.ft_projects.owners.get_mut(owner).ok_or(DENIED)?;
     ws.version = ws.version.checked_add(1).ok_or(CONFLICT)?;
@@ -923,6 +928,20 @@ pub(crate) fn activate_personal(
         verify_active(state, id, now)?;
         issue_legacy_plan_read(state, id, owner)?;
         issue_legacy_owner_capabilities(state, id, owner)?;
+        // Only a verified pre-R8.5 original activation with no detector history.
+        // Never recreate removed permissions on subsequent opens or transfers.
+        let origin = state.ft_projects.personal.get_mut(id).ok_or(DENIED)?;
+        let act = origin.activation.as_mut().ok_or(DENIED)?;
+        let d = &mut state.detectors;
+        if !act.shields_issued && origin.successor.is_none() && origin.owner == owner
+            && (1..1_798_731_073).contains(&act.activated_at)
+            && !d.capabilities.keys().any(|k| k.starts_with(&format!("{id}|")))
+            && !d.audit_log.iter().any(|r| r.tenant_id == id)
+            && !d.commit_receipts.iter().any(|r| r.tenant_id == id)
+        {
+            d.grant_capabilities(id, owner, &crate::core_ops::detectors::model::DetectorCapability::ALL);
+            act.shields_issued = true;
+        }
     }
     let mut result = view(state, owner, now);
     result["project_id"] = json!(id);
@@ -962,6 +981,16 @@ mod tests {
         let before = serde_json::to_vec(s).unwrap();
         assert_eq!(activate_personal(s, owner, id, v, 15), Err(code));
         assert_eq!(serde_json::to_vec(s).unwrap(), before);
+    }
+    #[test]
+    fn shields_owner_activation_does_not_restore_revocation() {
+        use crate::core_ops::detectors::model::DetectorCapability::DetectorsPolicyManage;
+        let (mut state, id) = draft();
+        activate_personal(&mut state, OWNER, &id, 1, 11).unwrap();
+        assert!(state.detectors.has_capability(&id, OWNER, DetectorsPolicyManage));
+        state.detectors.revoke_capability(&id, OWNER, DetectorsPolicyManage);
+        activate_personal(&mut state, OWNER, &id, 2, 12).unwrap();
+        assert!(!state.detectors.has_capability(&id, OWNER, DetectorsPolicyManage));
     }
     #[test]
     fn legacy_support_requires_access_history_and_cannot_restore_revocations() {
