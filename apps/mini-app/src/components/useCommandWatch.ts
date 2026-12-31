@@ -124,7 +124,7 @@ export function useCommandWatch(
           readingList = false;
           setView(next);
           lastRead = Date.now();
-          if (once || next.commands.some((r) => r.enabled)) return true;
+          if (once || next.catalog?.items.some(x=>x.enabled) || next.commands.some((r) => r.enabled)) return true;
           report("Наблюдение остановлено. Нет включённых команд.");
           return false;
         }
@@ -198,7 +198,7 @@ export function useCommandWatch(
                 ? "Изменение состава группы учтено. Для следующего события снова нажмите «Обработать одно обновление»."
                 : "Group membership change recorded. Select “Process one update” again for the next event.");
             } else if (status === "FT_COMMAND_SENT") {
-              report(ru ? "Ответ на команду отправлен." : "Command reply sent.");
+              report(ru ? "Выполнение команды подтверждено." : "Command execution confirmed.");
               await read();
             } else if (status !== "FT_NOTICE_SENT") {
               report(ru ? "Обновление обработано без подтверждённой отправки." : "Update processed without a confirmed send.");

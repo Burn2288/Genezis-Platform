@@ -88,6 +88,7 @@ export interface AnalyticsProjectionPayload {
     }[];
   } | null;
   readonly admissions?: {
+    readonly submitted?: number | null;
     readonly new_members: number | null;
     readonly approved: number | null;
     readonly declined: number | null;

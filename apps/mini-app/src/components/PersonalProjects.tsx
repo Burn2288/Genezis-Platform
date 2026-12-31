@@ -197,7 +197,7 @@ export function PersonalProjects({
   resumeWizard?: { id: string; community: string } | null;
   onActivated?: (projectId: string, communityId: string) => void;
   resumeProfile?: { project: string; community: string; destination?: "support" };
-  setup?: { resources?: () => void; ownership?: boolean; onBackOwnership?: () => void; links?: boolean; project: string; community: string; heading: string; advanced: string; resume: boolean };
+  setup?: { section?: "bots"|"groups"|"commands"|"journal"; resources?: () => void; ownership?: boolean; onBackOwnership?: () => void; links?: boolean; project: string; community: string; heading: string; advanced: string; resume: boolean };
   home?: (workspace: Workspace, invitations: ReactNode) => ReactNode;
   initial?: ProjectEntry | null;
   create: boolean;
@@ -428,6 +428,16 @@ export function PersonalProjects({
       context.activeProject?.project_id === target.project_id &&
       context.activeProject.community_id === target.community_id && context.activeProject.state === "ACTIVE";
     const ownerLabel = locale === "ru" ? "Владение" : "Ownership";
+    if (canOwn && (setup.section==="commands" || setup.section==="journal"))
+      return <section className="r4-section s3-scope" data-r4-level="commands">
+        <h1>{setup.section==="journal" ? (locale==="ru"?"Журнал команд":"Command history") : (locale==="ru"?"Команды бота":"Bot commands")}</h1>
+        <strong><bdi>{target.name}</bdi></strong>
+        <CommandGroups key={target.project_id+setup.section} project={target} history={setup.section==="journal"}
+          onCheckRights={setup.resources} />
+      </section>;
+    if (canOwn && setup.section==="bots" && target.connection_assurance==="DEVICE_ED25519_V1")
+      return <section className="r4-section s3-scope"><h1>{locale==="ru"?"Боты":"Bots"} · <bdi>{target.name}</bdi></h1>
+        <ProjectConnection key={target.project_id} project={target} /></section>;
     if (setup.ownership || ownership === target.project_id) return <section data-r4-level="ownership" className="r4-section">
       <div className="r71-heading">
         <button type="button" data-r4-back className="r4-back r7-back"

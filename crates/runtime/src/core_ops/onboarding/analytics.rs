@@ -1071,6 +1071,7 @@ fn compute_cohort_analytics(
             && !small(raw_answered_count.saturating_sub(approved + declined));
         json!({
             "new_members": (observed && !small(members)).then_some(members),
+            "submitted": (visible && !small(raw_answered_count.saturating_sub(linked))).then_some(linked),
             "approved": visible.then_some(approved),
             "declined": visible.then_some(declined),
         })
@@ -2258,7 +2259,7 @@ mod tests {
                 &state.privacy, &ctx, &req).unwrap();
             out.envelope["result"]["analytics"]["admissions"].clone()
         };
-        assert_eq!(read(&mfa, T0), json!({"approved":null,"declined":null,"new_members":null}));
+        assert_eq!(read(&mfa, T0), json!({"submitted":null,"approved":null,"declined":null,"new_members":null}));
         for i in 1..=6 {
             let sid = format!("sub-c{i}");
             let sub = &mfa.onboarding.submissions[&sid];
@@ -2274,7 +2275,7 @@ mod tests {
                 AccessRequestState::Declined
             };
         }
-        assert_eq!(read(&mfa, T0), json!({"approved":3,"declined":3,"new_members":null}));
+        assert_eq!(read(&mfa, T0), json!({"submitted":6,"approved":3,"declined":3,"new_members":null}));
         assert!(read(&mfa, T0 + 361)["approved"].is_null());
     }
 

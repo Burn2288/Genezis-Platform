@@ -1,0 +1,16 @@
+.r85-directions h3{font-size:15px;margin:10px 0}
+.atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;min-width:0}
+.atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-row{border:1px solid #ffffff12;border-radius:15px;background:var(--panel,#1b1b26);color:var(--text,#f0eefb);padding:12px;min-width:0;display:flex;align-items:center;gap:9px;text-align:left;min-height:48px}
+.atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-row>svg:first-child{box-sizing:content-box;width:21px;height:21px;padding:8px;border-radius:12px;color:var(--tone,#b59aff);background:color-mix(in srgb,currentColor 13%,transparent);flex:none}
+.atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-row:nth-child(3n+2){--tone:#68dccd}
+.atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-row:nth-child(3n){--tone:#ffb478}
+.atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-title{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-meta{display:block;font-size:11px;line-height:1.25;margin-top:4px}
+.atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-row-copy{flex:1;min-width:0}
+.atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-row:nth-child(n+7){grid-column:1/-1;padding:8px 12px}
+.atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-row:nth-child(n+7)>svg:first-child{width:18px;height:18px;padding:5px}
+.atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-row:nth-child(-n+6),html[data-r85-view=compact] .atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-row{flex-direction:column;text-align:center;padding:13px 3px;gap:7px;grid-column:auto}
+.atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-row:nth-child(-n+6)>svg:last-child,html[data-r85-view=compact] .atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-row>svg:last-child,html[data-r85-view=compact] .atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-meta{display:none}
+html[data-r85-view=compact] .atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-row>svg:first-child{padding:3px;background:none}
+.atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-row:focus-visible{outline:2px solid var(--acc,#b59aff);outline-offset:2px}
+@media(max-width:350px){.atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

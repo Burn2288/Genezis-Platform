@@ -1,3 +1,6 @@
+import {callContract,newRequestId} from "../api/client";
+import {CommandCatalog,type CommandRank} from "./CommandCatalog";
+import {toggleBuiltin, type CatalogChange} from "../api/ftCommands";
 import { R3Title } from "./R3";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { PersonalMigrationView } from "../screens/PersonalMigrationView";
@@ -72,7 +75,8 @@ async function loadGroups(project_id: string, community_id: string, sessionKey: 
   });
 }
 
-export function CommandGroups({ project, resumeContext, onCheckRights }: {
+export function CommandGroups({ project, resumeContext, onCheckRights, history }: {
+  history?: boolean;
   project: PersonalProject;
   resumeContext?: string;
   onCheckRights?: (context: string, resource: string) => void;
@@ -98,6 +102,7 @@ export function CommandGroups({ project, resumeContext, onCheckRights }: {
         set(options);
         const previous = options.find(g => g.context === resume.current);
         if (previous) pick(previous.target.binding_id);
+        else if (options.length===1) pick(options[0].target.binding_id);
         resume.current = undefined;
         report(
           options.length
@@ -157,6 +162,7 @@ export function CommandGroups({ project, resumeContext, onCheckRights }: {
       {group && sessionKey && authenticated && operatorUI && (panel === "commands" || !connected) && (
         <Editor
           key={group.context}
+          history={history}
           context={group.context}
           checkRights={onCheckRights && (() => onCheckRights(group.context, group.target.resource_id))}
           target={group.target}
@@ -193,6 +199,7 @@ export function useQueueAccess(project: string) {
 }
 
 function Editor({
+  history,
   context,
   checkRights,
   groupLabel,
@@ -202,6 +209,7 @@ function Editor({
   observable,
 }: {
   target: Target;
+  history?: boolean;
   context: string;
   checkRights?: () => void;
   groupLabel: string;
@@ -210,6 +218,20 @@ function Editor({
   observable: boolean;
 }) {
   const [data, set] = useState<View>();
+  const [ranks, setRanks] = useState<CommandRank[]>();
+  useEffect(()=>{
+    const controller=new AbortController();
+    const {signal}=controller;
+    setRanks(undefined);
+    void callContract<{templates:CommandRank[];groups:{id:string}[]}>("CR-08.moderation.ranks.read.v1",
+      {request_id:newRequestId(),scope:{kind:"TENANT",tenant_id:target.project_id},input:{}},
+      {mutation:false,signal}).then(({result})=>{
+        if (!signal.aborted && result.groups.some(g=>g.id===target.resource_id) &&
+          result.templates.length===3 && result.templates.every(r=>typeof r.name==="string" && Array.isArray(r.commands)
+            && Number.isSafeInteger(r.mute_seconds) && Number.isSafeInteger(r.ban_seconds))) setRanks(result.templates);
+      }).catch(()=>{ /* Keep unavailable rank metadata separate from the command list. */ });
+    return ()=>controller.abort();
+  },[target.project_id,target.resource_id,scope]);
   const [busy, wait] = useState(true);
   const [error, fail] = useState("");
   const [notice, notify] = useState("");
@@ -222,7 +244,7 @@ function Editor({
   }: { name: string; reply: string; version: number; buttons?: string[] } = draft
     ? JSON.parse(draft)
     : { name: "", reply: "", version: 0 };
-  const [screen, navigate] = useState<"list" | "form" | "history" | "diagnostics">("list");
+  const [screen, navigate] = useState<"list" | "form" | "history" | "diagnostics">(history?"history":"list");
   const diagnostic = useQueueAccess(target.project_id) && observable;
   const replyField = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
@@ -241,12 +263,12 @@ function Editor({
   const watch = useCommandWatch(target, bot, scope, set);
   const ru = useI18n().locale === "ru";
   const locked = busy || watch.running;
-  const enabled = data?.commands.some((r) => r.enabled);
+  const enabled = data?.commands.some((r) => r.enabled) || data?.catalog?.items.some(x=>x.enabled);
   useEffect(() => {
     if (!diagnostic) watch.stop();
   }, [diagnostic]);
   const flight = useRef<AbortController | null>(null);
-  async function run(q: Change, prior?: Revision, initial = false) {
+  async function run(q: Change | CatalogChange, prior?: Revision, initial = false) {
     if (flight.current || watch.active.current) return;
     const controller = new AbortController();
     flight.current = controller;
@@ -256,6 +278,14 @@ function Editor({
     setDeniedOp(undefined);
     notify("");
     try {
+      if(q.op==="toggle"){
+        const updated=await toggleBuiltin(target,q,controller.signal);
+        if(!controller.signal.aborted){
+          set(updated);
+          notify("/"+q.item.name+(q.item.enabled?" отключена":" включена"));
+        }
+        return;
+      }
       const view = await commands(target, q, prior, controller.signal);
       if (controller.signal.aborted) return;
       set(view);
@@ -341,7 +371,7 @@ function Editor({
       {screen === "diagnostics" && !diagnostic && <p role="alert">Доступ к диагностике не подтверждён.</p>}
       {screen === "diagnostics" && diagnostic && <section className="r4-card ft-command stack-sm">
         <h2>Диагностика очереди</h2>
-        <strong>Обработка может отправить сообщение в Telegram.</strong>
+        <strong>Обработка может отправить сообщение или выполнить включённое действие модерации в группе.</strong>
         {watch.message && (
           <p role="alert">
             {ru ? "Последняя проверка Telegram · " : "Last Telegram check · "}
@@ -396,7 +426,9 @@ function Editor({
         )}
       </section>}
       {screen === "list" && data && <section className="stack-sm ft-command">
-        <h2>Команды и ответы</h2>
+        {data.catalog ? <CommandCatalog ranks={ranks} {...data.catalog} group={groupLabel} locked={locked}
+          toggle={q=>void run(q)} /> : <p>Встроенный каталог недоступен.</p>}
+        <h2>Пользовательские команды</h2>
         {data && <small role="status">
           Включено · {data.commands.filter(r => r.enabled).length} из {data.commands.length}
           {watch.running && " · Идёт проверка"}
@@ -405,14 +437,21 @@ function Editor({
           onClick={() => navigate("form")}>{draft ? "Продолжить черновик" : "Создать команду"}</button>
         <button type="button" className="r4-secondary btn btn-secondary" onClick={() => navigate("history")}>История доставки и изменений</button>
         {data && !data.commands.length && (
-          <p>Команд пока нет. Новую команду нужно включить после сохранения.</p>
+          <p>Пользовательских команд пока нет. Новую команду нужно включить после сохранения.</p>
         )}
-        {data?.commands.map((r) => (
+        {[false,true].map(auto=><section className="stack-sm" key={String(auto)}>
+          {auto && <h3>Автоматические ответы</h3>}
+          {!data.commands.some(r=>r.name.startsWith("/")!==auto) && auto && <p>Нет приветствий или ответов по ключевым словам.</p>}
+          {data.commands.filter(r=>r.name.startsWith("/")!==auto).map((r) => (
           <article className="r4-card stack-xs" key={triggerLabel(r.name)}>
             <div><strong>{triggerLabel(r.name)}</strong> · {r.name.startsWith(keywordPrefix)
               ? (r.enabled ? "Автоответ включён" : "Автоответ отключён")
               : (r.enabled ? "Включена" : "Отключена")}</div>
             <p className="ft-reply">{r.reply}</p>
+            <small>{groupLabel} · Все участники · Бот с правами администратора</small>
+            <small>Пример · {r.name===welcome?"Вступление участника":r.name.startsWith(keywordPrefix)?r.name.slice(keywordPrefix.length):r.name}</small>
+            {data.operations.filter(e=>e.op==="reply"&&e.name===r.name).slice(0,1).map(e=>
+              <small key={e.operation_id}>Последний вызов · {e.status==="SUCCESS"?"Отправлено":e.status==="PENDING"?"Ожидание":e.status==="REFUSED_DISABLED"?"Отключено":"Не подтверждено"}</small>)}
             {!!r.buttons?.length && <p>Кнопки · {r.buttons.map(key =>
               options.includes(key) ? key : key + " (недоступна)").join(" · ")}</p>}
             <button
@@ -434,7 +473,7 @@ function Editor({
             <details onToggle={e => { if (!e.currentTarget.open && deleting === r.operation_id) confirmDelete(""); }}>
               <summary>Управление · версия {r.version}</summary>
               <div className="stack-sm">
-            <button
+            <button role="switch" aria-checked={r.enabled} aria-label={triggerLabel(r.name)}
               className="btn btn-secondary" disabled={locked || name === r.name}
               onClick={() =>
                 void run(
@@ -467,7 +506,7 @@ function Editor({
               </div>
             </details>
           </article>
-        ))}
+        ))}</section>)}
         <button className="btn btn-secondary" disabled={locked} onClick={() => void run({ op: "list" })}>
           Обновить команды и историю
         </button>
@@ -617,6 +656,7 @@ function Editor({
       {screen === "history" && data && (
         <section className="r4-card ft-command stack-sm">
           <h2>История обработки команд</h2>
+          {data?.catalog?.items.filter(i=>i.last).map(i=><p key={i.name}>/{i.name} · {i.last?.status==="SUCCESS"?"Выполнено":i.last?.status==="PENDING"?"Ожидание":"Не подтверждено"} · {new Date(i.last!.at*1000).toLocaleString()}</p>)}
           <p>{groupLabel}</p>
           <p>Проверка читает журнал группы и не отправляет сообщения.</p>
           <button type="button" disabled={locked} onClick={() => void run({ op: "list" })}>
@@ -634,7 +674,7 @@ function Editor({
               </small>
             </>
           )}
-          {!deliveries.length && (
+          {!deliveries.length && !data.catalog?.items.some(i=>i.last) && (
             <p>
               Для выбранной группы пока нет записей об обработке команд.
             </p>
