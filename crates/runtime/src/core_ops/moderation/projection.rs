@@ -291,6 +291,94 @@ pub fn handle_moderation_projection(
         .map(|p| p.version)
         .unwrap_or(1);
 
+    let permitted_actions = authz::permitted_actions_for_subject(
+        authority,
+        moderation,
+        &tenant_id,
+        ctx.subject_id,
+        ctx.now_secs,
+    );
+
+    render(
+        entry,
+        moderation,
+        ctx,
+        req,
+        tenant_id,
+        community_id,
+        resource_id,
+        resource_policy_version,
+        resources_json,
+        permitted_actions,
+        false,
+    )
+}
+
+// Personal projects use a current, group-scoped Authority grant. Never infer
+// provider rights from the local resource catalog or expose a sibling group's log.
+#[cfg(all(feature = "ft-provisioning", target_os = "linux"))]
+pub(super) fn personal_group(
+    s: &crate::mfa::MfaState,
+    ctx: &ModerationContext<'_>,
+    value: &Value,
+) -> Result<ModerationOutcome, ModerationError> {
+    use super::ranks;
+    let req: ModerationProjectionRequest = serde_json::from_value(value.clone())
+        .map_err(|_| ModerationError::invalid_request("INVALID_MODERATION_PROJECTION_REQUEST"))?;
+    let (p, scope) = req.scope.require_tenant_scope()?;
+    let denied = || ModerationError::forbidden("GROUP_ACCESS_DENIED");
+    let r = scope.ok_or_else(denied)?;
+    if !is_valid_opaque_id(&req.request_id)
+        || req.input.resource_id.as_ref() != Some(&r)
+        || req.input.subject_id.is_some()
+        || !ranks::verify_scope(s, &p, ctx)
+        || !ranks::active_group(s, &p, &r)
+        || !crate::core_ops::management_ops::subject_has_capability(
+            &s.authority,
+            &s.management_ops,
+            ctx.subject_id,
+            &p,
+            Some(&r),
+            "moderation.restrict",
+            ctx.now_secs,
+        )
+    {
+        return Err(denied());
+    }
+    let group = s.management_ops.resources.get(&r).ok_or_else(denied)?;
+    let version = s.entry.policies.get(&r).map_or(1, |x| x.version);
+    let resources = vec![
+        json!({"resource_id":r,"name":group.name,"resource_type":group.resource_type,
+        "bot_is_admin":null,"can_restrict_members":null,"policy_version":version}),
+    ];
+    render(
+        &s.entry,
+        &s.moderation,
+        ctx,
+        req,
+        p,
+        group.community_id.clone(),
+        r,
+        version,
+        resources,
+        vec!["moderation.read", "moderation.signals.read"],
+        true,
+    )
+}
+
+fn render(
+    entry: &EntryControlState,
+    moderation: &ModerationState,
+    ctx: &ModerationContext<'_>,
+    req: ModerationProjectionRequest,
+    tenant_id: String,
+    community_id: String,
+    resource_id: String,
+    resource_policy_version: u64,
+    resources_json: Vec<Value>,
+    permitted_actions: Vec<&'static str>,
+    group_only: bool,
+) -> Result<ModerationOutcome, ModerationError> {
     // Filter signals by `(tenant_id, resource_id)`, ordered deterministically by `id`.
     let mut matching_signals: Vec<&ModerationSignalRecord> = moderation
         .signals
@@ -362,17 +450,9 @@ pub fn handle_moderation_projection(
     let audit_log_json: Vec<Value> = moderation
         .audit_log
         .iter()
-        .filter(|a| a.tenant_id == tenant_id)
+        .filter(|a| a.tenant_id == tenant_id && (!group_only || a.resource_id == resource_id))
         .map(audit_to_wire)
         .collect();
-
-    let permitted_actions = authz::permitted_actions_for_subject(
-        authority,
-        moderation,
-        &tenant_id,
-        ctx.subject_id,
-        ctx.now_secs,
-    );
 
     let result = json!({
         "tenant_id": tenant_id,

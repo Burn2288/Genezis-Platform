@@ -750,6 +750,7 @@ export function ModerationView(props: ModerationViewProps) {
 export default ModerationView;
 
 interface PersonalModerationProps {
+  section?: "violations" | "restrictions" | "history";
   locale: "ru" | "en";
   subjectId: string;
   projectId: string;
@@ -860,7 +861,7 @@ function localDeadline(date: Date) {
     .toISOString().slice(0, 19);
 }
 
-function GroupViolations({ projectId, communityId, resourceId, locale, subjectId }: PersonalModerationProps) {
+function GroupViolations({ section, projectId, communityId, resourceId, locale, subjectId }: PersonalModerationProps) {
   const ru = locale === "ru";
   const copy = MODERATION_COPY[locale];
   const [revision, reload] = useState(0);
@@ -1080,6 +1081,9 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
 
   const [inspecting, inspect] = useState(false);
   const detail = inspecting && !!(card || record || receipt);
+  const rows = section === "restrictions" ? data?.restrictions.filter(item =>
+    item.state === "IN_FORCE" && data.effective.some(row => row.subject_id === item.subject_id &&
+      row.active_restriction_ids.includes(item.id))) ?? [] : data?.restrictions ?? [];
   const localTime = (iso: string) => new Date(iso).toLocaleString(ru ? "ru-RU" : "en");
   return <section className="card stack-md" style={{ minWidth: 0, overflowWrap: "anywhere" }}
     data-r4-level={detail ? confirming ? "confirm" : "violation" : undefined} data-testid="group-violations">
@@ -1089,7 +1093,9 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
       } }}>{confirming ? (ru ? "← Изменить" : "← Edit") : (ru ? "← К нарушениям" : "← Violations")}</button>}
     {!detail && <>
     <div className="row-wrap">
-      <h2>{ru ? "Подтверждённые нарушения" : "Confirmed violations"}</h2>
+      <h2>{section === "restrictions" ? (ru ? "Действующие ограничения" : "Active restrictions")
+        : section === "history" ? (ru ? "Журнал группы" : "Group history")
+        : ru ? "Подтверждённые нарушения" : "Confirmed violations"}</h2>
       <button type="button" className="btn touch-target" disabled={busy || (!data && !failed)}
         data-testid="violations-refresh" onClick={() => {
           resetForm(); select(""); choose(""); setFailed(null); setData(null); reload(n => n + 1);
@@ -1109,7 +1115,10 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
         : (ru ? "Не удалось проверить данные о нарушениях этой группы. Обновите список."
           : "Could not verify this group’s violation data. Refresh the list.")}</p>
       : !data ? <p role="status">{ru ? "Загрузка…" : "Loading…"}</p> : <>
-        {!detail && <>
+        {!detail && data.group.bot_is_admin === null && <p role="status">{ru
+          ? "Доступен только просмотр. Права бота для применения мер не подтверждены."
+          : "Read only. Bot permissions for enforcement are unverified."}</p>}
+        {!detail && (!section || section === "violations") && <>
         <strong>{data.group.name} · {data.violations.length}</strong>
         {!data.violations.length && <p role="status">{ru ? "Нет подтверждённых нарушений."
           : "No confirmed violations."}</p>}
@@ -1210,10 +1219,10 @@ function GroupViolations({ projectId, communityId, resourceId, locale, subjectId
               tenantId={projectId} resourceId={resourceId} operationId={receipt.operation_id} ru={ru} />
           </>}
         </div>}
-        {!detail && <>
-        <h3>{ru ? "История ограничений группы" : "Group restriction history"}</h3>
-        {!data.restrictions.length && <p>{ru ? "Записей пока нет." : "No records yet."}</p>}
-        {[...data.restrictions].reverse().map(item =>
+        {!detail && section !== "violations" && <>
+        {section !== "restrictions" && <h3>{ru ? "История ограничений группы" : "Group restriction history"}</h3>}
+        {!rows.length && <p>{ru ? "Записей пока нет." : "No records yet."}</p>}
+        {[...rows].reverse().map(item =>
           <button key={item.id} type="button" className="btn btn-secondary touch-target" data-testid="restriction-row"
             style={{ whiteSpace: "normal", textAlign: "start" }}
             aria-pressed={reviewId === item.id} disabled={busy || !!issue}
