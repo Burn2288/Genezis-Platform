@@ -113,7 +113,8 @@ function Signals({ tenant, community, subject, support, queue }: Scope & {
   const applications = row(queue, pending, true);
   const ticketsRow = row(support, fresh, false);
   if (!applications && !ticketsRow) return null;
-  return <div className="r61-attention" role="group" aria-label={t("Требуют внимания", "Needs attention")}>
+  return <div className="r61-attention" role="group" aria-label={t("На контроле", "Needs attention")}>
+    <h3>{t("На контроле", "Needs attention")}</h3>
     {applications}
     {ticketsRow}
   </div>;
@@ -186,8 +187,8 @@ export function R5Home({ workspace, actions, children }: R5HomeProps) {
   const events = project?.recent_events;
   return <section className="r51 r5-home s5-home">
     <R3Title title={t("Главная страница", "Home")} help={source ? t(
-      "В настройках сводки можно выбрать сообщество и показатели. Быстрые действия относятся к выбранному сообществу.",
-      "Choose your community and metrics in summary settings. Quick actions apply to that community.") :
+      "Откройте настройки сводки рядом с названием проекта. Выберите сообщество и показатели, чтобы увидеть его статистику. Нажмите на заявку или обращение в блоке «На контроле», чтобы перейти к рассмотрению.",
+      "Open summary settings beside the project name. Choose a community and metrics to see its statistics. Select a request or ticket under Needs attention to review it.") :
       t("Выберите сообщество или откройте приглашение.", "Choose a community or open an invitation.")} />
     {source && subjectId ? <>
       <section className="r51-list r5-summary" key={key}>

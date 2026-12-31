@@ -1,0 +1,131 @@
+:root[data-r85-view] .atlas[data-mode=admin] {
+  --r3-accent:#79dfd0;
+  --r3-soft:#16312f;
+}
+.r85-appearance summary {
+  cursor:pointer;
+  padding-block:12px;
+  font-weight:550;
+}
+.r85-appearance .r3-segment .r85-choice {
+  display:grid;
+  justify-items:center;
+  align-content:center;
+  gap:5px;
+  overflow-wrap:anywhere;
+}
+.r85-appearance .r6-meta {display:block;margin-block:6px 12px}
+.atlas[data-mode] main h1:has(> .r82-route-back) {
+  display:flex;
+  align-items:center;
+  min-width:0;
+  margin-block:0;
+  gap:6px;
+  overflow-wrap:anywhere;
+}
+.atlas[data-mode] .r61-attention > h3 {
+  margin:0 0 2px;
+  font-size:13px;
+  font-weight:600;
+  color:var(--r6-accent);
+}
+
+/* The filtered action order also determines the first six hybrid tiles. */
+:root[data-r85-view] .atlas[data-mode] :is(.admin51-home .admin51-menu.r6-list,.s5-home .r5-quick),
+:root[data-r85-view=compact] .atlas[data-mode] .r51-workspace .r52-group > .r51-list:has(> [data-r85-link]) {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  background:transparent;
+  padding:0;
+  border:0;
+  border-radius:0;
+  overflow:visible;
+}
+:root[data-r85-view] .atlas[data-mode] :is(.admin51-home .admin51-menu.r6-list,.s5-home .r5-quick) > button,
+:root[data-r85-view=compact] .atlas[data-mode] .r51-workspace .r52-group button[data-r85-link] {
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  min-width:0;
+  width:100%;
+  min-height:48px;
+  height:auto;
+  padding:9px 10px;
+  gap:8px;
+  text-align:start;
+  border:1px solid var(--r6-line);
+  border-radius:13px;
+  background:linear-gradient(138deg,var(--r6-soft),transparent 74%),var(--r6-surface);
+  box-sizing:border-box;
+  transition:border-color 150ms ease,background-color 150ms ease,transform 150ms ease;
+}
+:root[data-r85-view] .atlas[data-mode] .s5-home .r5-quick > button[data-shortcut]:has([data-r7-hint]),
+:root[data-r85-view] .atlas[data-mode] .admin51-home .admin51-menu > button:nth-child(-n+6),
+:root[data-r85-view=compact] .atlas[data-mode] .admin51-home .admin51-menu > button[data-section],
+:root[data-r85-view=compact] .atlas[data-mode] .r51-workspace .r52-group button[data-r85-link] {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-column:auto;
+  align-content:start;
+  justify-items:start;
+  gap:5px;
+}
+:root[data-r85-view] .atlas[data-mode] .s5-home .r5-quick > button[data-shortcut] > span,
+:root[data-r85-view] .atlas[data-mode] .admin51-home .admin51-menu > button .admin51-copy,
+:root[data-r85-view=compact] .atlas[data-mode] .r51-workspace [data-r85-link] .r51-row-copy {
+  grid-column:1/-1;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+:root[data-r85-view] .atlas[data-mode] :is(.admin51-home .admin51-menu,.r5-quick) :is(.r51-title,[data-shortcut] > span) {
+  font-size:14px;
+  line-height:1.25;
+  font-weight:550;
+  white-space:normal;
+}
+:root[data-r85-view] .atlas[data-mode] :is(.admin51-menu .s6-icon,.r5-quick i) {
+  display:grid;
+  place-items:center;
+  width:28px;
+  height:28px;
+  border-radius:9px;
+  color:var(--r6-accent);
+  background:color-mix(in srgb,var(--r6-accent) 11%,transparent);
+}
+:root[data-r85-view] .atlas .admin51-menu .s6-count {grid-area:1/2}
+:root[data-r85-view] .atlas .admin51-menu > button:nth-child(-n+6) > svg:last-child,
+:root[data-r85-view=compact] .atlas .admin51-menu > button > svg:last-child,
+:root[data-r85-view=compact] .atlas [data-r85-link] > svg:last-child {display:none}
+:root[data-r85-view=informative] .atlas .admin51-menu > button:nth-child(n+7),
+:root[data-r85-view=compact] .atlas .r52-group .r51-list > :not([data-r85-link]),
+:root[data-r85-view=compact] .atlas .r52-group .r51-list > [data-r85-link]:only-of-type {grid-column:1/-1}
+:root[data-r85-view] .atlas[data-mode] :is(.admin51-menu,.r5-quick,.r52-group) > button:enabled:is(:hover,:focus-visible) {
+  border-color:var(--r6-accent);
+}
+:root[data-r85-view] .atlas :is(.admin51-menu,.r5-quick) > button:enabled:active {transform:scale(.98)}
+:root[data-reduced-motion=true] .atlas :is(.admin51-menu,.r5-quick,.r52-group,header) button {
+  transition:none!important;
+  transform:none!important;
+}
+@media (prefers-reduced-motion:reduce) {
+  :root[data-r85-view] .atlas :is(.admin51-menu,.r5-quick,.r52-group) button {
+    transition:none!important;
+    transform:none!important;
+  }
+}
+
+
+/* Compact shortcuts use a single line of controls above the wrapping label. */
+:root[data-r85-view=compact] .atlas[data-mode] :is(.admin51-menu,.r5-quick) > button:is([data-shortcut],[data-section]) {
+  gap:4px;
+  padding:8px;
+  align-content:center;
+}
+:root[data-r85-view=compact] .atlas[data-mode] :is(.admin51-menu .s6-icon,.r5-quick i) {
+  width:24px;
+  height:24px;
+}
+:root[data-r85-view=compact] .atlas[data-mode] :is(.admin51-menu .r51-title,.r5-quick [data-shortcut] > span) {
+  font-size:13px;
+}

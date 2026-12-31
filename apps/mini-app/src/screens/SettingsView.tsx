@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { Appearance, AppearanceContext } from "../components/R85Appearance";
+import { useContext, useEffect, useState, type FormEvent } from "react";
 import { useI18n, type Locale } from "../i18n";
 import { useSession } from "../state/sessionContext";
 import { CurrentSessionSettings } from "../components/CurrentSessionSettings";
@@ -110,6 +111,7 @@ export function SettingsView({ onBack, embedded = false }: SettingsViewProps) {
     if (accepted) setReceipt(Date.now());
   };
 
+  const appearance = useContext(AppearanceContext);
   const motion = embedded ? "personal-motion" : "reduced-motion";
   const preferences = <>
       <div className="stack-sm">
@@ -208,11 +210,17 @@ export function SettingsView({ onBack, embedded = false }: SettingsViewProps) {
       {operatorUI && !embedded && <div className="r4-tabs" role="group" aria-label={t.settings.title}>
         {(["appearance","language","security"] as const).map((id,i) =>
           <button type="button" key={id} aria-pressed={panel === id} onClick={() => choose(id)}>
-            {(locale === "ru" ? ["Внешний вид","Язык","Безопасность и сеансы"] :
+            {(locale === "ru" ? ["Оформление","Язык","Безопасность и сеансы"] :
               ["Appearance","Language","Security and sessions"])[i]}
           </button>)}
       </div>}
-      {operatorUI && !embedded && panel === "appearance" && <AtlasTheme ru={locale === "ru"} />}
+      {operatorUI && !embedded && panel === "appearance" && <>
+        <AtlasTheme ru={ru} />
+        {appearance && <div className="r85-appearance">
+          <Appearance ru={ru} prefs={appearance} />
+          {appearance.temporary && <p role="status">{ru ? "Настройки действуют до закрытия приложения." : "Changes last until you close the app."}</p>}
+        </div>}
+      </>}
       <form className="stack-md" hidden={security} onSubmit={(ev) => void handleSubmit(ev)} noValidate>
         <fieldset hidden={!embedded && operatorUI && panel !== "language"}
           className="card stack-sm"
@@ -353,7 +361,10 @@ export function SettingsView({ onBack, embedded = false }: SettingsViewProps) {
     </>;
   const account = operatorUI && authenticated && <section className="r4-section" hidden={!embedded && !security}>
         <CurrentSessionSettings key={sessionKey} ru={locale === "ru"} saving={status === "saving"} />
-        <PersonalFactors ru={locale === "ru"} />
+        <details>
+          <summary>{ru ? "Способы подтверждения действий" : "Action verification methods"}</summary>
+          <PersonalFactors ru={ru} />
+        </details>
         <ProfilePrivacySettings locale={locale} />
       </section>;
   if (embedded) return <div className="r5-options">

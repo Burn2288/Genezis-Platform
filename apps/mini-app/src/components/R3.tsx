@@ -3,6 +3,9 @@ import { useI18n } from "../i18n";
 import { SafeDialog } from "./SafeDialog";
 
 const paths: Record<string, string> = {
+  up: 'M5 11l7-7 7 7M12 4v16',
+  grid: 'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',
+  hybrid: 'M3 3h7v7H3ZM14 3h7v7h-7ZM3 15h18M3 20h18',
   handle: 'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 8v6a3 3 0 0 0 6 0v-2a10 10 0 1 0-5 8.66',
   download: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
   team: 'M16 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M9 3a4 4 0 1 0 .01 8A4 4 0 0 0 9 3M16 4q6 3 0 6M18 14q5 1 4 7',
@@ -10,7 +13,7 @@ const paths: Record<string, string> = {
   box: 'M3 6l9-4 9 4v12l-9 4-9-4ZM3 6l9 5 9-5M12 11v11',
   bot: 'M12 3v4M10 3h4M2 12v4M22 12v4M5 7h14v13H5ZM9 12v2M15 12v2M10 17h4',
   chat: 'M3 4h18v13H9l-6 5ZM7 9h10M7 13h6',
-  log: 'M4 5h16M4 12h16M4 19h16',
+  log: 'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1',
   bell: 'M4 18h16l-2-4V9a6 6 0 0 0-12 0v5ZM10 21h4',
   set: 'M3 6h5m4 0h9M3 18h10m4 0h4M8 4h4v4H8ZM13 16h4v4h-4Z',
   graph: 'M3 20V4M3 20h18M6 15l5-6 4 3 6-8',
