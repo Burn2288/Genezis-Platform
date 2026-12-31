@@ -1,7 +1,9 @@
 import "./R5Shell.css";
 import "./R7Shell.css";
+import { Appearance } from "./R85Appearance";
+export { Appearance, AppearanceContext } from "./R85Appearance";
 import { SettingsView } from "../screens/SettingsView";
-import { createContext, useEffect, useState } from "react";
+import { createContext, useEffect, useLayoutEffect, useState } from "react";
 import { R3Icon } from "./R3";
 import { SafeDialog } from "./SafeDialog";
 
@@ -36,6 +38,10 @@ export function useSpacePreferences(subject: string | null) {
   }
   const [savedView, set] = useState(() => ({ key, view: read() }));
   const view = savedView.key === key ? savedView.view : read();
+  useLayoutEffect(() => {
+    document.documentElement.dataset.r85View = view.lite ? "compact" : "informative";
+    return () => { document.documentElement.dataset.r85View = "informative"; };
+  }, [view.lite]);
   const [temporary, warn] = useState(false);
   const [notice, notify] = useState<{field:"lite" | "start"} | null>(null);
   useEffect(() => {
@@ -105,7 +111,10 @@ export function PersonalOptions({ ru, prefs, admin, switchSpace }: {
     </button>
     <SafeDialog open={open} title={title} onClose={() => show(false)}>
       <div className="r6-preferences">
-      {admin && <Appearance ru={ru} prefs={prefs} />}
+      <details className="r85-appearance">
+        <summary>{ru ? "Оформление" : "Appearance"}</summary>
+        <Appearance ru={ru} prefs={prefs} />
+      </details>
       {switchSpace && <>
         <div className="r3-cap r7-caption">
           <span style={{textTransform:"none",letterSpacing:0,fontSize:14,
@@ -237,25 +246,5 @@ export function NoticeBell({ subject, admin, ru, onProject, related }: {
         : feed.tickets || feed.failures ? <PlatformNotifications ru={ru} related={related} {...feed} />
         : <p>{ru ? "Нет включённых источников" : "No sources enabled"}</p>)}
     </SafeDialog>
-  </>;
-}
-
-export const AppearanceContext = createContext<ReturnType<typeof useSpacePreferences> | null>(null);
-export function Appearance({ru, prefs}: {ru:boolean; prefs:ReturnType<typeof useSpacePreferences>}) {
-  const {view,update} = prefs;
-  return <>
-      <div className="r3-cap r7-caption">
-        {ru ? "Вид интерфейса" : "Appearance"}
-        <small role="status">{prefs.notice?.field === "lite" &&
-          (ru ? "Сохранено" : "Saved")}</small>
-      </div>
-      <div className="r3-segment" role="group" aria-label={ru ? "Вид интерфейса" : "Appearance"}>
-        {["Lite", "Pro"].map((mode, i) => <button type="button" key={mode}
-          aria-pressed={view.lite === (i === 0)}
-          onClick={() => update({ ...view, lite: i === 0 })}>{mode}</button>)}
-      </div>
-      <small className="r6-meta">{view.lite
-        ? (ru ? "Только названия разделов" : "Section names only")
-        : (ru ? "Названия и короткие пояснения" : "Names and short descriptions")}</small>
   </>;
 }

@@ -5,6 +5,8 @@ import { R7Trail } from "./R3Space";
 import { ComposeTarget } from "../screens/SupportView";
 import "./R51.css";
 import "./R82Shell.css";
+import "./R85Shell.css";
+import { scrollBehavior, useRouteScroll } from "./R85Scroll";
 import { ProfileLevels } from "./ProfileLevels";
 import { SafeDialog } from "./SafeDialog";
 import { observeSession } from "../api/sessionBoundary";
@@ -125,7 +127,7 @@ function R82ScrollTop({ ru }: { ru: boolean }) {
     const area = active.current;
     const options: ScrollToOptions = {
       top: 0,
-      behavior: "instant",
+      behavior: scrollBehavior(),
     };
 
     if (area && main.contains(area) && area.getClientRects().length) {
@@ -141,7 +143,7 @@ function R82ScrollTop({ ru }: { ru: boolean }) {
         aria-label={ru ? "Наверх" : "Back to top"}
         title={ru ? "Наверх" : "Back to top"}
         onClick={goUp}>
-        <span aria-hidden="true">↑</span>
+        <R3Icon name="up" />
       </button>
   </>;
 }
@@ -159,7 +161,7 @@ function R82RouteBack({ label, onBack }: {
 
     const sync = () => {
       const candidates = main.querySelectorAll<HTMLElement>(
-        ".r3-title > h1, [data-r7-help] > h1, :scope > h1"
+        "h1"
       );
 
       const target = Array.from(candidates).find(node =>
@@ -189,9 +191,11 @@ function R82RouteBack({ label, onBack }: {
     </button>
   );
 
+  const hasLocalBack = heading?.closest("[data-r4-level]")?.querySelector("[data-r4-back]:not([hidden])")
+    ?? heading?.querySelector("[data-r4-back]");
   return <>
     <span ref={anchor} hidden />
-    {heading ? (!heading.querySelector("[data-r4-back]") && createPortal(button, heading)) : button}
+    {heading ? (!hasLocalBack && createPortal(button, heading)) : button}
   </>;
 }
 
@@ -607,10 +611,7 @@ function AtlasContent({
   useLayoutEffect(() => {
     if (kind !== "profile" || profile || home.lastError) setResumeTarget(null);
   }, [kind, profile, home.lastError]);
-  useLayoutEffect(() => {
-    // A new screen should not inherit the scroll offset of a long form.
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, [kind]);
+  useRouteScroll(kind);
   // Atlas is keyed by subject and session. Consume a snapshot only on the
   // immediate navigation, never when returning via browser history.
   const [entry, setEntry] = useState<ProjectEntry | null>(null);
@@ -780,7 +781,7 @@ function AtlasContent({
     const icon = icons[to] ?? "log";
     if (kind !== "workspace" || !active)
       return <R3Row key={to} icon={icon} title={label} detail={detail} onClick={onClick} />;
-    return <button key={to} type="button" className="r51-row" onClick={onClick}>
+    return <button key={to} type="button" className="r51-row" data-r85-link={to} onClick={onClick}>
       {workspacePaths[to] ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={workspacePaths[to]} />
@@ -1268,7 +1269,7 @@ function AtlasContent({
     />;
   return (
     <div className="atlas" data-mode={kind === "platform" ? "admin" : "user"}
-      data-lite={kind === "platform" && prefs.view.lite}>
+      data-lite={prefs.view.lite}>
       <header>
         <button type="button" className="r3-brand" aria-label={kind === "platform" ? copy.refreshAccess : "GENEZIS · " + copy.home}
           onClick={() => {
@@ -1310,14 +1311,12 @@ function AtlasContent({
       </header>
       <main id="main-content" key={kind} data-r82-page={kind}>
         {!main && !["platform", "profile", "projects", "create", "support"].includes(kind) && !(kind === "workspace" && active) && (
-          <button type="button" className="at-back r7-back" aria-label={copy.back} onClick={back}>
-            ‹
-          </button>
+          <R82RouteBack label={copy.back} onBack={back} />
         )}
         {r7Trail && kind === "support" && !requested.current && (
           <R82RouteBack label={copy.back} onBack={back} />
         )}
-        <AppearanceContext.Provider value={kind === "platform" ? prefs : null}>
+        <AppearanceContext.Provider value={prefs}>
           <ComposeTarget.Provider value={route.kind === "support" && route.project && requested.current ? {...requested.current, onCancel:back} : undefined}>
             {content}
           </ComposeTarget.Provider>
