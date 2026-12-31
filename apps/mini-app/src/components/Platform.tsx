@@ -1,3 +1,4 @@
+import "./R85Admin.css";
 import { AdminHelp } from "./AdminHelp";
 import { R81Help } from "./R81Help";
 import "./R81Header.css";
@@ -373,6 +374,7 @@ const actions = {
 } as const;
 type Operation = keyof typeof actions;
 type Admin = {
+  display_name?: string;
   subject_id: string;
   rights: string[];
   status: keyof typeof states;
@@ -412,7 +414,7 @@ const validRights = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((x) => typeof x === "string");
 const validAdmin = (a: Admin) =>
   a &&
-  typeof a.subject_id === "string" &&
+  typeof a.subject_id === "string" && (a.display_name === undefined || typeof a.display_name === "string") &&
   Object.hasOwn(states, a.status) &&
   Number.isSafeInteger(a.version) &&
   a.version > 0 &&
@@ -534,6 +536,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
     if (next === "log") void load(true);
     if (next === "staff") void load(false);
   }
+  const [planPanel, setPlanPanel] = useState<"catalog"|"limits">();
   const [activePlan, viewActivePlan] = useState(false);
   const [plansOpen, showPlans] = useState(false);
   const [directory, showDirectory] = useState(false);
@@ -551,7 +554,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
   const staffQuery = adminSearch.trim().toLowerCase();
   const visibleAdmins = admins.filter(a =>
     (!adminStatus || a.status === adminStatus) &&
-    (!staffQuery || a.subject_id.toLowerCase().includes(staffQuery)));
+    (!staffQuery || a.subject_id.toLowerCase().includes(staffQuery) || a.display_name?.toLowerCase().includes(staffQuery)));
   function clearAdminFilters() {
     searchAdmins("");
     filterAdmins("");
@@ -783,6 +786,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
       ["bot", ru ? "Боты и группы" : "Bots and groups", ru ? "Подключения и права ботов" : "Connections and bot permissions", () => openSection("connections"), registry],
       ["shield", ru ? "Администраторы" : "Administrators", ru ? "Сотрудники платформы и их права" : "Platform staff and permissions", () => openSection("staff"), registry],
       ["chat", ru ? "Поддержка" : "Support", !canHandle ? (ru ? "Обращения проектов" : "Project tickets") : (ru ? "Обращения пользователей" : "User tickets"), () => { setWaitingOnly(false); openSection(!canHandle ? "projectSupport" : "support"); }, registry && (canHandle || context.support_available === true)],
+      ["graph", ru ? "Тарифы" : "Plans", ru ? "Каталог, лимиты и квоты" : "Catalog, limits and quotas", () => showPlans(true), registry],
       ["log", ru ? "Журнал действий" : "Activity log", ru ? "История изменений" : "Change history", () => openSection("log"), audit],
       ["set", ru ? "Настройки платформы" : "Platform settings", ru ? "Доступ, тарифы и уведомления" : "Access, plans and notifications", () => openSection("settings"), registry],
     ];
@@ -790,7 +794,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
     const matches = links.filter(([icon,title,detail,,allowed]) => {
       const extra = icon === "bot" ? (ru ? "каналы" : "channels") + (audit ? (ru ? " операции" : " operations") : "")
         : icon === "set" ? (ru ? "регистрация лимиты модули" : "registration limits modules") : "";
-      return allowed && (icon !== "team" || !!term) && [title, detail, extra].join(" ").toLocaleLowerCase().includes(term);
+      return allowed && [title, detail, extra].join(" ").toLocaleLowerCase().includes(term);
     });
     const placeholder = ru ? "Поиск по разделам" : "Search sections";
     return <div ref={top} className={totals ? undefined : "r51 admin51-home"} style={totals ? { display: "contents" } : undefined}>
@@ -807,7 +811,7 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
         staff={status => { searchAdmins(""); filterAdmins(status); openSection("staff"); }} operations={() => showOperations(true)}
         support={context.support_available === true ? () => openSection("projectSupport") : undefined} />}
       {!totals && <>
-        {matches.length ? <div className="r51-list admin51-menu r6-list">
+        {matches.length ? <div className="admin51-menu r85-admin-menu">
           {matches.map(([icon,title,detail,onClick]) =>
             <button key={icon} type="button" className="r51-row r6-row" data-section={icon} disabled={busy || older}
               onClick={event => {
@@ -856,8 +860,10 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
           return <Related audit={audit} target={{ kind: "ticket", project, id }} />;
         return kind === "failed_operations" && audit
           ? <Related audit target={{ kind: "operation", project, id }} /> : null;
-      }} subject={context.subject_id} owner={owner} locale={locale} plans={owner ? () => showPlans(true) : undefined} />;
-  if (owner && plansOpen && !edit) {
+      }} subject={context.subject_id} owner={owner} locale={locale} plans={() => showPlans(true)} />;
+  if (registry && plansOpen && !edit) {
+    if (planPanel) return <PlatformSettings initialPanel={planPanel} subject={context.subject_id}
+      owner={owner} locale={locale} back={() => setPlanPanel(undefined)} />;
     if (directory) return <Directory plansFirst audit={audit}
       support={context.support_available === true}
       back={() => { showDirectory(false); }} />;
@@ -872,12 +878,11 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
       <R3Title title={t("Тарифы и ограничения")} help={ru
         ? "Тарифы проекта доступны по его правам. Для клиента выберите владельца проекта."
         : "Project permissions govern plan access. Choose the project owner for customer usage."} /></div>
-      <div className="at-box stack-sm">
-        <h2>{locale === "ru" ? "Ограничения по умолчанию" : "Default limits"}</h2>
-        <p>{locale === "ru"
-          ? "В настройках платформы выберите «Лимиты». Действует меньший из лимитов платформы и тарифа."
-          : "Choose Limits in Platform settings. The lower of the platform and plan limits applies."}</p>
-
+      <div className="r6-list">
+        <R3Row icon="graph" title={ru ? "Каталог тарифов" : "Plan catalog"}
+          detail={ru ? "Условия и лимиты тарифов" : "Plan terms and limits"} onClick={() => setPlanPanel("catalog")} />
+        <R3Row icon="set" title={ru ? "Глобальные ограничения" : "Global limits"}
+          detail={ru ? "Для всей платформы" : "Across all projects"} onClick={() => setPlanPanel("limits")} />
       </div>
       <div className="at-box stack-sm">
         <h2>{locale === "ru" ? "Проекты клиента" : "Customer projects"}</h2>
@@ -1108,8 +1113,8 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
             <section className="at-box stack-sm">
               <div className="s2-line">
                 <input type="search" value={adminSearch} maxLength={128} autoComplete="off"
-                  aria-label={ru ? "Поиск администратора по ID" : "Find administrator by ID"}
-                  placeholder={ru ? "ID администратора" : "Administrator ID"} onChange={e => searchAdmins(e.target.value)} />
+                  aria-label={ru ? "Поиск администратора по имени или ID" : "Find administrator by name or ID"}
+                  placeholder={ru ? "Имя или ID" : "Name or ID"} onChange={e => searchAdmins(e.target.value)} />
                 <R7Filter values={[adminStatus]} apply={v=>filterAdmins(v[0])}
                   fields={[[ru?"Статус администратора":"Administrator status",
                     Object.entries(states).map(([k,v])=>[k,t(v)])]]} />
@@ -1123,7 +1128,8 @@ function PlatformWorkspace({ context, refresh }: PlatformProps) {
           {!!admins.length && !visibleAdmins.length && <p role="status">{ru ? "Нет совпадений. Измените фильтры." : "No matches. Adjust filters."}</p>}
           <div className="r6-list s6-list">{visibleAdmins.map((a) => (
             <details key={a.subject_id} className="s6-record">
-              <summary><R3Icon name="shield" size={17} /><span><strong>{readableSubject(a.subject_id)}</strong>
+              <summary><R3Icon name="shield" size={17} /><span><strong><bdi>{a.display_name || readableSubject(a.subject_id)}</bdi></strong>
+                {a.display_name && <small>{readableSubject(a.subject_id)}</small>}
                 <small>{ru ? "Полномочия" : "Permissions"} · {a.rights.length}</small></span>
                 <span className="s2-badge" data-state={a.status}>{t(states[a.status])}</span>
               </summary>
@@ -1673,7 +1679,7 @@ function validOperation(row: OperationRow) {
 function personLabel(user: VerifiedUser) {
   const name = typeof user.display_name === "string" && user.display_name.trim();
   const tag = typeof user.telegram_username === "string" && user.telegram_username ? "@" + user.telegram_username.replace(/^@/, "") : "";
-  return Array.from(new Set([name, tag || readableSubject(user.subject_id)].filter(Boolean))).join(" · ");
+  return Array.from(new Set([name, tag, readableSubject(user.subject_id)].filter(Boolean))).join(" · ");
 }
 
 function readableSubject(value: string) {
@@ -2234,7 +2240,7 @@ function Browse({
       offset:0,limit:10
     });
     if(!Array.isArray(data.items)||data.items.length>10||!data.items.every(validUser))throw Error();
-    return data.items.map(x=>[x.subject_id,personLabel(x)+" · "+readableSubject(x.subject_id)]);
+    return data.items.map(x=>[x.subject_id,personLabel(x)]);
   }
   const [ownerFilter, setOwnerFilter] = useState("");
   const positions = useRef(
@@ -2679,6 +2685,8 @@ function ActiveProjectPlans({ actor, enter }: { actor: string; enter?: () => voi
       project.project_id !== home.activeProjectId || project.project_id !== home.homeContext.active_project_id)
     return <p>{ru ? "Для сравнения тарифов выберите доступный проект в личном пространстве."
       : "Select an available project in your personal workspace to compare plans."}</p>;
+  if (!["portal.plan.read","portal.read","portal.plan.manage","CR-19.portal.projection.v1","CR-03.entitlements.read.v1"].some(id => home.hasPermittedAction(id)))
+    return <p>{ru ? "Для просмотра квот выберите проект с правом чтения тарифа." : "Select a project with plan read access to see quotas."}</p>;
   if (enter) return <R3Row icon="graph" title={ru ? "Сравнение тарифов и квоты" : "Compare plans and quotas"}
     detail={project.name || project.project_id} onClick={enter} />;
   return <AdminPlanScope.Provider value={{ project: project.name || project.project_id, change:false }}>
@@ -3227,7 +3235,7 @@ function Directory({
   }
   if (selected && verified && area === "plans") return (
     <section className="r4-section" data-r4-level="plans">
-      <UserPlans editable={!plansFirst} subject={selected.subject_id} audit={audit} autoLoad
+      <UserPlans editable subject={selected.subject_id} audit={audit} autoLoad
         directory={{ identity: personLabel(selected), back: () => visit(undefined) }} />
     </section>
   );
@@ -3395,7 +3403,7 @@ function Directory({
                   const name = typeof u.display_name === "string" ? u.display_name.trim() : "";
                   const tag = typeof u.telegram_username === "string" && u.telegram_username
                     ? "@" + u.telegram_username.replace(/^@/, "") : "";
-                  const id = tag || readableSubject(u.subject_id);
+                  const id = [tag || u.public_handle, readableSubject(u.subject_id)].filter(Boolean).join(" · ");
                   const platformRole = u.global_owner ? "owner"
                     : u.admin_status === "active" || u.admin_status === "suspended" ? "admin" : "user";
                   const exception = u.admin_status === "revoked" || u.admin_status === "suspended";

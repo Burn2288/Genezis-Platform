@@ -29,3 +29,15 @@
   gap: 6px;
   text-align: start;
 }
+
+.atlas[data-mode] .r84-help-compose {gap:8px}
+.atlas[data-mode] .r84-help-compose > p {margin:0}
+.atlas[data-mode] .r85-help-send {
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr);
+  align-items:center;
+  gap:8px;
+}
+.r85-help-send > :not(label,button) {grid-column:1/-1}
+.r85-help-send > label:focus-within {outline:2px solid currentColor}
+.r85-help-send > button {grid-area:1/2}

@@ -41,6 +41,7 @@ export function R81Chart({ buckets, data, ru }: Props) {
   const descriptionId = `r81-active-description-${uid}`;
 
   const [metric, select] = useState<Metric>("active_users");
+  const [stamp, inspect] = useState<number>();
   const next = metric === "active_users" ? "new_users" :
     metric === "new_users" ? "known_members" : "active_users";
   const labels = {
@@ -112,6 +113,10 @@ export function R81Chart({ buckets, data, ru }: Props) {
   }
   if (current.length) segments.push(current);
 
+  const picked = buckets.findIndex(b => b.from_secs === stamp);
+  const index = picked < 0 ? buckets.length - 1 : picked;
+  const bucket = buckets[index];
+  const at = (i: number) => inspect(buckets[Math.max(0, Math.min(i, buckets.length-1))].from_secs);
   const description = values.map((value, index) => {
     const day = utc(buckets[index].from_secs)+" – "+utc(buckets[index].until_secs)+" UTC";
     return `${day} — ${value === null ? unavailable : format.format(value)}`;
@@ -125,6 +130,10 @@ export function R81Chart({ buckets, data, ru }: Props) {
       </figcaption>
       <svg
         className="r81-chart__plot"
+        onClick={e=>{
+          const rect = e.currentTarget.getBoundingClientRect();
+          if (rect.width) at(Math.round(((e.clientX-rect.left)*WIDTH/rect.width-PAD)*(values.length-1)/(WIDTH-2*PAD)));
+        }}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         preserveAspectRatio="none"
         role="img"
@@ -201,11 +210,22 @@ export function R81Chart({ buckets, data, ru }: Props) {
             </g>
           );
         })}
+        <line x1={values.length===1?WIDTH/2:PAD+index*(WIDTH-2*PAD)/(values.length-1)}
+          x2={values.length===1?WIDTH/2:PAD+index*(WIDTH-2*PAD)/(values.length-1)}
+          y1={TOP} y2={BASE} stroke="currentColor" strokeDasharray="2 3" />
       </svg>
+      <div className="r85-point">
+        <button type="button" disabled={!index} aria-label={ru?"Предыдущий интервал":"Previous interval"} onClick={()=>at(index-1)}>‹</button>
+        <output aria-live="polite">{utc(bucket.from_secs).replace("T"," ")} – {utc(bucket.until_secs).replace("T"," ")} UTC
+          <strong>{values[index] === null ? unavailable : format.format(values[index]!)}</strong></output>
+        <button type="button" disabled={index===values.length-1} aria-label={ru?"Следующий интервал":"Next interval"} onClick={()=>at(index+1)}>›</button>
+      </div>
+      {(note || metric==="active_users") && <details><summary>{ru ? "О данных" : "About this data"}</summary>
       {metric==="active_users" && <small className="r6-meta">{ru
         ? "По началу и последней активности сохранённых сеансов."
         : "From retained session starts and latest activity."}</small>}
       {note}
+      </details>}
     </figure>
   );
 }

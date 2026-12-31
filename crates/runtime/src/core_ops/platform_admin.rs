@@ -1057,18 +1057,31 @@ fn user_plans(
         let result = crate::core_ops::portal::plans::handle_entitlements_read(
             &state.authority, &state.portal, viewer,
             &json!({"request_id":request_id,"scope":{"kind":"TENANT","tenant_id":id},"input":{}}),
-        ).ok()?;
-        let plan = &result.envelope["result"];
-        if result.mutated || plan["tenant_id"].as_str() != Some(id.as_str()) { return None; }
+        ).ok();
+        let authorized = result.as_ref().filter(|r| !r.mutated &&
+            r.envelope["result"]["tenant_id"].as_str() == Some(id.as_str()));
         #[cfg(target_os = "linux")]
         let effective;
         #[cfg(target_os = "linux")]
         let plan = if crate::core_ops::ft_projects::is_personal_project(state, id) {
+            // Match portal/personal.rs for older personal projects only. A stored
+            // capabilities row (even empty) disallows implicit owner access.
+            if authorized.is_none() {
+                let key = crate::core_ops::portal::model::PortalState::cap_key(id, viewer.subject_id);
+                if target != viewer.subject_id || viewer.session_purpose != "STANDARD"
+                    || viewer.session_expires_at_secs <= viewer.now_secs
+                    || state.portal.capabilities.contains_key(&key) { return None; }
+                crate::core_ops::ft_projects::verify_personal(
+                    state, target, id, viewer.audience_bot_id, viewer.now_secs,
+                ).ok()?;
+            }
             effective = crate::core_ops::portal::plans::ft::snapshot(state, id, viewer.now_secs).ok()?;
             &effective
         } else {
-            plan
+            &authorized?.envelope["result"]
         };
+        #[cfg(not(target_os = "linux"))]
+        let plan = &authorized?.envelope["result"];
         let limits = &plan["limits"];
         Some(json!({
             "project_id":id,"name":record.name,"tier":plan["plan_tier"],
@@ -1422,6 +1435,18 @@ impl BrowserSessionService {
                 }
                 let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
                 value = locked.state.platform_restrictions.apply(&req, &session.subject_id, now)?;
+            }
+            if matches!(req.operation.as_str(), "list" | "users") {
+                // Enrich only server-authorized rows. Telegram usernames remain
+                // exact-match only; do not reverse the signed-login index.
+                let now = uow.db_utc().await.map_err(unavailable)?.value().timestamp();
+                let visible = published_names(&locked.state, &session.subject_id, "", now);
+                let key = if req.operation == "list" { "admins" } else { "items" };
+                for row in value[key].as_array_mut().into_iter().flatten() {
+                    if let Some(label) = row["subject_id"].as_str().and_then(|id| visible.get(id)) {
+                        row["display_name"] = json!(label);
+                    }
+                }
             }
             if req.operation == "users" {
                 let queue_context = value.as_object_mut().and_then(|map| map.remove("queue_context"));

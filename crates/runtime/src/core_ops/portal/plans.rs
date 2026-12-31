@@ -245,7 +245,7 @@ impl FtProjectQuota {
     pub(crate) fn with_defaults(
         mut self, defaults: &crate::core_ops::browser_session::platform_settings::PlatformDefaults,
     ) -> Self {
-        self.limits = defaults.restrict(self.limits);
+        self.limits = defaults.effective_tier(self.plan_tier);
         self
     }
 

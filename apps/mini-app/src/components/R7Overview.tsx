@@ -1,3 +1,4 @@
+import { useR7Return } from "./R7Registry";
 import { SafeDialog } from "./SafeDialog";
 import "./R82Stats.css";
 import { R81Chart } from "./R81Chart";
@@ -71,7 +72,12 @@ function MetricList({kind,title,close}:{kind:Detail;title:string;close:()=>void}
     if (next === offset) retry(n=>n+1);
     else move(next);
   }
-  return <SafeDialog open title={title} onClose={close}>
+  useEffect(() => { window.scrollTo({top:0,behavior:"instant"}); }, [offset]);
+  return <section className="r4-section" data-r4-level="metric-list">
+    <div className="s2-head">
+      <button type="button" className="r4-back r7-back" data-r4-back aria-label={t("Назад")} onClick={close}>‹</button>
+      <h1>{title}</h1>
+    </div>
     {failed ? <p role="alert">{ru ? "Список недоступен. Проверьте права и обновите данные."
       : "List unavailable. Check your access and refresh."}</p>
       : !page ? <p role="status">{t("Загружаем…")}</p> : <>
@@ -97,7 +103,7 @@ function MetricList({kind,title,close}:{kind:Detail;title:string;close:()=>void}
         {page.next_offset !== null && <button type="button" onClick={()=>go(offset+25)}>{t("Следующая страница")}</button>}
       </>}
     {(page || failed) && <button type="button" className="r4-secondary" onClick={()=>go(offset)}>{t("Обновить")}</button>}
-  </SafeDialog>;
+  </section>;
 }
 
 return function Overview({ searching, audit, days, setDays, totals, showTotals, openBots, openResources, users, projects, staff, operations }: {
@@ -150,7 +156,12 @@ return function Overview({ searching, audit, days, setDays, totals, showTotals, 
   const [selected, select] = useState<"new" | "members">("new");
   const ru = locale === "ru";
   const missing = t("нет данных");
-  const [detail, openList] = useState<Detail>();
+  const [detail, setDetail] = useState<Detail>();
+  const rememberMetric = useR7Return(!!detail, !detail);
+  function openList(kind?: Detail) {
+    if (kind) rememberMetric();
+    setDetail(kind);
+  }
   const list = detail && <MetricList kind={detail} close={()=>openList(undefined)}
     title={detail === "known_members" ? (ru ? "Участники проектов" : "Project members") :
       detail === "active_rules" ? t("Активные правила") : t("Проблемные подключения")} />;
@@ -175,6 +186,7 @@ return function Overview({ searching, audit, days, setDays, totals, showTotals, 
         </div>;
   }
   const period = periodLabel(days,ru);
+  if (list) return list;
   if (searching && !totals) return null;
   const stats = overviewPeriod(snapshot?.counts, days);
   const chart = snapshot && <R81Chart buckets={stats.buckets} data={snapshot.counts} ru={ru} />;
@@ -240,7 +252,6 @@ return function Overview({ searching, audit, days, setDays, totals, showTotals, 
                 onClick={() => isNew ? users("new") : openList("known_members")}>{selectedContent}</button>
             : <div className="r81-value r81-selected">{selectedContent}</div>}
         </div>
-        {list}
         {chart}
         <div className="r81-bottom">
           <button type="button" className="r81-period"
@@ -309,7 +320,6 @@ return function Overview({ searching, audit, days, setDays, totals, showTotals, 
         <span>{ru ? "Итоги за период" : "Period totals"}</span>
         <small>{period}</small>
       </div>
-      {list}
       {chart}
         <div className="r6-list">
           {metric(t("Активные пользователи"),active,() => users("active"))}

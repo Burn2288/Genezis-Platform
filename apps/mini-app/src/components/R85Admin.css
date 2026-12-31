@@ -1,0 +1,41 @@
+.atlas[data-mode=admin] .s2-admin .r51 .r85-admin-menu {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  background:none;
+  border:0;
+}
+.atlas[data-mode=admin] .s2-admin .r51 .r85-admin-menu button.r51-row {
+  min-width:0;
+  background:var(--r6-surface,#1b1b26);
+  border:1px solid #ffffff14;
+  padding:12px;
+  border-radius:14px;
+  overflow-wrap:anywhere;
+}
+.atlas[data-mode=admin] .r85-admin-menu button:nth-child(-n+6) {
+  flex-direction:column;
+  align-items:flex-start;
+  position:relative;
+}
+.atlas[data-mode=admin] .r85-admin-menu button:nth-child(-n+6) > svg:last-child {display:none}
+.atlas[data-mode=admin] .r85-admin-menu button:nth-child(n+7) {grid-column:1/-1}
+.atlas[data-mode=admin] .r85-admin-menu .s6-count {position:absolute;inset:8px 8px auto auto}
+.atlas[data-mode=admin] .r85-admin-menu .admin51-copy {width:100%;min-width:0}
+.atlas[data-mode=admin] .r85-admin-menu .admin51-copy > span {
+  white-space:normal;
+  overflow-wrap:anywhere;
+  -webkit-line-clamp:unset;
+}
+html[data-r85-view=compact] .atlas[data-mode=admin] .s2-admin .r51 .r85-admin-menu {gap:6px}
+html[data-r85-view=compact] .atlas[data-mode=admin] .s2-admin .r51 .r85-admin-menu button.r51-row {padding:8px}
+html[data-r85-view=compact] .r85-admin-menu .r51-meta {display:none}
+.r85-point {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;align-items:center}
+.r85-point output {text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+.r85-point strong {display:block;font-size:16px}
+.r85-point button {min-height:44px}
+.r81-chart__plot {cursor:crosshair}
+
+.admin51-home:has(> [data-r4-level="metric-list"]) > :not([data-r4-level="metric-list"]) {
+  display:none;
+}
