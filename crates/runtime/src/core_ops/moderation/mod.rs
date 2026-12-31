@@ -315,9 +315,10 @@ pub(crate) fn dispatch_moderation_contract(
         "CR-08.moderation.projection.v1" if req_val.pointer("/scope/tenant_id")
             .and_then(Value::as_str).is_some_and(|p| {
                 crate::core_ops::ft_projects::is_personal_project(state, p)
-                    && !state.moderation.has_capability(
+                    && (!state.moderation.has_capability(
                         p, ctx.subject_id, model::ModerationCapability::ModerationRead,
-                    )
+                    ) || req_val.pointer("/scope/resource_id").and_then(Value::as_str)
+                        .is_some_and(|id| !state.entry.resource_meta.contains_key(id)))
             }) => projection::personal_group(state, ctx, req_val),
         "CR-08.moderation.projection.v1" => projection::handle_moderation_projection(
             &state.authority,
