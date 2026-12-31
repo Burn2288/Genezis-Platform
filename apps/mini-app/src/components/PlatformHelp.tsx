@@ -1,3 +1,4 @@
+import { useHelpPosition } from "./useHelpPosition";
 import { HelpImages, useHelpFiles, type HelpFile } from "./HelpFiles";
 import "./PlatformHelp.css";
 import { R7FAQLink, R7Hint } from "./R7Support";
@@ -66,6 +67,7 @@ function Inbox({ ru, faq, projectEntry }: Props) {
   const [page, setPage] = useState<Page>();
   const [offset, setOffset] = useState(0);
   const [ticket, setTicket] = useState<Ticket>();
+  const rememberPosition = useHelpPosition(ticket?.id, !!page);
   const attachments = useHelpFiles(ru, false, ticket?.id);
   const initialFiles = useHelpFiles(ru, false);
   const [compose, setCompose] = useState(false);
@@ -206,6 +208,7 @@ function Inbox({ ru, faq, projectEntry }: Props) {
           "GENEZIS receives these tickets. Selecting a project adds context without changing the recipient.")}/>
       </div>
       <section className="at-box r7-history">
+      {!ticket && <strong>{recipient}</strong>}
       {!compose && feedback}
       {!ticket ? (
         <>
@@ -215,6 +218,7 @@ function Inbox({ ru, faq, projectEntry }: Props) {
               disabled={busy}
               onClick={() => {
                 setError("");
+                rememberPosition();
                 setCompose(true);
               }}
             >
@@ -230,7 +234,7 @@ function Inbox({ ru, faq, projectEntry }: Props) {
                 className="r51-row r6-row r84-help-row"
                 key={row.id}
                 disabled={busy}
-                onClick={() => run("get", { id: row.id })}
+                onClick={() => { rememberPosition(); void run("get", { id: row.id }); }}
               >
                 <span className="r84-help-summary">
                   <strong>{row.title}</strong>
@@ -263,6 +267,7 @@ function Inbox({ ru, faq, projectEntry }: Props) {
         </>
       ) : (
         <>
+          <small>{recipient}</small>
           <h3>{ticket.title}</h3>
           <p>
             {categories[ticket.category]} · {states[ticket.state]}
@@ -315,10 +320,10 @@ function Inbox({ ru, faq, projectEntry }: Props) {
                     }
                   />
                 </label>
-          {attachments.picker(busy)}
+          <div className="r85-help-send">{attachments.picker(busy)}
                 <button className="r4-primary" disabled={attachments.busy || busy || !reply.trim()}>
                   {send}
-                </button>
+                </button></div>
               </form>
               <button
                 type="button"
@@ -404,7 +409,7 @@ function Inbox({ ru, faq, projectEntry }: Props) {
           <label>
             {tr("Сообщение", "Message")}
             <textarea
-              rows={4}
+              rows={3}
               required
               maxLength={4000}
               disabled={busy}
@@ -412,14 +417,14 @@ function Inbox({ ru, faq, projectEntry }: Props) {
               onChange={(e) => setBody(e.target.value)}
             />
           </label>
-          {initialFiles.picker(busy)}
+          <div className="r85-help-send">{initialFiles.picker(busy)}
           {feedback}
           <button
             className="r4-primary"
             disabled={initialFiles.busy || busy || !title.trim() || !body.trim()}
           >
             {busy ? working : send}
-          </button>
+          </button></div>
         </form>
       </SafeDialog>
     </section>

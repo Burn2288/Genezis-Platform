@@ -45,6 +45,14 @@ impl Default for Settings {
     }
 }
 
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct TierCaps {
+    max_rules: Option<u32>,
+    max_resources: Option<u32>,
+    max_exports_per_day: Option<u32>,
+}
+
 // Product defaults only. No role grants, provider actions or changes to running services.
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -58,6 +66,12 @@ pub(crate) struct PlatformDefaults {
     pub(crate) notify_tickets: bool,
     pub(crate) notify_failures: bool,
     #[serde(default)]
+    tier_caps: std::collections::BTreeMap<PlanTier, TierCaps>,
+    #[serde(default)]
+    telegram_group: String,
+    #[serde(default)]
+    telegram_topic: String,
+    #[serde(default)]
     pub(crate) max_projects: Option<u32>,
     pub(crate) max_rules: Option<u32>,
     pub(crate) max_resources: Option<u32>,
@@ -70,6 +84,7 @@ impl Default for PlatformDefaults {
             timezone_minutes: 0, support_email: String::new(), support_handle: String::new(),
             rules_enabled: true, spaces_enabled: true, exports_enabled: true,
             notify_tickets: false, notify_failures: false,
+            tier_caps: Default::default(), telegram_group: String::new(), telegram_topic: String::new(),
             max_projects: None, max_rules: None, max_resources: None, max_exports_per_day: None,
         }
     }
@@ -90,7 +105,17 @@ impl PlatformDefaults {
             (5..=32).contains(&id.len()) && id.as_bytes()[0].is_ascii_alphabetic()
                 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'));
         let ceiling = PlanTier::Enterprise.limits();
-        valid_email && valid_handle && (-720..=840).contains(&self.timezone_minutes)
+        let group = &self.telegram_group;
+        let topic = &self.telegram_topic;
+        let destination_valid = (group.is_empty() && topic.is_empty()) ||
+            (group.parse::<i64>().is_ok_and(|id| (-(1_i64 << 52) + 1..0).contains(&id) && id.to_string() == *group)
+             && (topic.is_empty() || topic.parse::<i32>().is_ok_and(|id| id > 0 && id.to_string() == *topic)));
+        destination_valid && self.tier_caps.iter().all(|(tier, caps)| {
+            let base = tier.limits();
+            [(caps.max_rules, base.max_rules), (caps.max_resources, base.max_resources),
+                (caps.max_exports_per_day, base.max_exports_per_day)]
+                .into_iter().all(|(n, max)| n.is_none_or(|v| (1..=max).contains(&v)))
+        }) && valid_email && valid_handle && (-720..=840).contains(&self.timezone_minutes)
             && self.max_projects != Some(0)
             && self.timezone_minutes % 15 == 0
             && [(self.max_rules, ceiling.max_rules), (self.max_resources, ceiling.max_resources),
@@ -105,6 +130,16 @@ impl PlatformDefaults {
     }
 
     // Consumers must still enforce capability, plan, and operational checks.
+    pub(crate) fn effective_tier(&self, tier: PlanTier) -> PlanQuotaLimits {
+        let mut limits = tier.limits();
+        if let Some(cap) = self.tier_caps.get(&tier) {
+            if let Some(n) = cap.max_rules { limits.max_rules = limits.max_rules.min(n); }
+            if let Some(n) = cap.max_resources { limits.max_resources = limits.max_resources.min(n); }
+            if let Some(n) = cap.max_exports_per_day { limits.max_exports_per_day = limits.max_exports_per_day.min(n); }
+        }
+        self.restrict(limits)
+    }
+
     pub(crate) fn restrict(&self, mut limits: PlanQuotaLimits) -> PlanQuotaLimits {
         if let Some(n) = self.max_resources { limits.max_resources = limits.max_resources.min(n); }
         if let Some(n) = self.max_rules { limits.max_rules = limits.max_rules.min(n); }
@@ -321,6 +356,14 @@ impl BrowserSessionService {
                 "settings":{"version":saved.version,"presentation":saved.presentation,
                     "defaults":saved.defaults,"ceiling":PlanTier::Enterprise.limits()}});
             value["settings"]["ceiling"]["max_projects"] = json!(u32::MAX);
+            value["settings"]["catalog"] = json!([PlanTier::Free, PlanTier::Pro, PlanTier::Enterprise]
+                .map(|tier| json!({"tier":tier, "base":tier.limits(), "effective":saved.defaults.effective_tier(tier)})));
+            if !can_edit {
+                if let Some(d) = value["settings"]["defaults"].as_object_mut() {
+                    d.remove("telegram_group");
+                    d.remove("telegram_topic");
+                }
+            }
             if can_edit { value["settings"]["access"] = json!(&saved.access); }
             // Optional in-app summaries only. History endpoints retain independent ACLs.
             let mut sources = Vec::new();
@@ -362,6 +405,23 @@ impl BrowserSessionService {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn r85_caps_and_destination() {
+        let mut d = PlatformDefaults::default();
+        d.tier_caps.insert(PlanTier::Pro, TierCaps { max_rules: Some(8), ..Default::default() });
+        assert!(d.valid());
+        assert_eq!(d.effective_tier(PlanTier::Pro).max_rules, 8);
+        assert_eq!(d.effective_tier(PlanTier::Free), PlanTier::Free.limits());
+        d.max_rules = Some(4);
+        assert_eq!(d.effective_tier(PlanTier::Pro).max_rules, 4);
+        d.telegram_topic = "17".into();
+        assert!(!d.valid());
+        d.telegram_group = "-100123".into();
+        assert!(d.valid());
+        d.tier_caps.get_mut(&PlanTier::Pro).unwrap().max_rules = Some(21);
+        assert!(!d.valid());
+    }
 
     #[test]
     fn defaults_never_expand_plan_limits() {

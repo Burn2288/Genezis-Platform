@@ -23,7 +23,7 @@ fn scoped_plan(
     if plan.tenant_id != tenant || !super::is_valid_opaque_id(tenant) {
         return Err(PortalError::forbidden("PLAN_SCOPE_MISMATCH"));
     }
-    let limits = defaults.restrict(plan.tier.limits());
+    let limits = defaults.effective_tier(plan.tier);
     Ok((plan, limits))
 }
 

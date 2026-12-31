@@ -12,7 +12,7 @@ type Access = {
 };
 type Snapshot = {
   notification_sources?: string[];
-  subject_id: string; can_edit: boolean; settings: { version: number; presentation: Presentation; access?: Access; defaults?: Defaults; ceiling?: Ceiling };
+  subject_id: string; can_edit: boolean; settings: { version: number; presentation: Presentation; access?: Access; defaults?: Defaults; catalog?: Tier[]; ceiling?: Ceiling };
 };
 const fields = [
   ["name", "Название платформы", "Platform name", 64],
@@ -61,7 +61,12 @@ const quotas = [
   ["max_exports_per_day", "Экспорты за день", "Exports per day"],
 ] as const;
 type Ceiling = Record<typeof quotas[number][0], number>;
+const tiers = ["FREE","PRO","ENTERPRISE"] as const;
+type Tier = {tier: typeof tiers[number]; base: Omit<Ceiling,"max_projects">; effective: Omit<Ceiling,"max_projects">};
+type Caps = Partial<Record<keyof Tier["base"], number | null>>;
 type Defaults = Record<typeof flags[number][0], boolean> & Record<keyof Ceiling, number | null> & {
+  tier_caps?: Partial<Record<Tier["tier"], Caps>>;
+  telegram_group?: string; telegram_topic?: string;
   timezone_minutes: number; support_email: string; support_handle: string;
 };
 const offsets = Array.from({length: 105}, (_, i) => i * 15 - 720);
@@ -78,7 +83,11 @@ function emailValid(value: string) {
       /^[A-Za-z0-9-]{1,63}$/.test(label) && !label.startsWith("-") && !label.endsWith("-"));
 }
 function validDefaults(d: Defaults, cap?: Ceiling) {
-  return !!d && !!cap && offsets.includes(d.timezone_minutes) &&
+  const group = d?.telegram_group ?? "";
+  const topic = d?.telegram_topic ?? "";
+  return (!group ? !topic : /^-[1-9][0-9]{0,15}$/.test(group) && Number(group) > -(2**52) &&
+    (!topic || (/^[1-9][0-9]{0,9}$/.test(topic) && Number(topic) <= 2147483647))) &&
+    !!d && !!cap && offsets.includes(d.timezone_minutes) &&
     typeof d.support_email === "string" && emailValid(d.support_email) &&
     typeof d.support_handle === "string" && (!d.support_handle || /^@[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(d.support_handle)) &&
     flags.every(([key]) => typeof d[key] === "boolean") &&
@@ -89,10 +98,13 @@ function validDefaults(d: Defaults, cap?: Ceiling) {
     });
 }
 function sameDefaults(a: Defaults, b: Defaults) {
-  return a.timezone_minutes === b.timezone_minutes && a.support_email === b.support_email &&
+  return a.telegram_group === b.telegram_group && a.telegram_topic === b.telegram_topic &&
+    tiers.every(tier => quotas.every(([key]) => key === "max_projects" ||
+      (a.tier_caps?.[tier]?.[key] ?? null) === (b.tier_caps?.[tier]?.[key] ?? null))) &&
+    a.timezone_minutes === b.timezone_minutes && a.support_email === b.support_email &&
     a.support_handle === b.support_handle && [...flags, ...quotas].every(([key]) => a[key] === b[key]);
 }
-type Panel = "access" | "notifications" | "info" | "modules" | "limits";
+type Panel = "catalog" | "access" | "notifications" | "info" | "modules" | "limits";
 function DefaultFields({ d, cap, ru, disabled, change, panel }: {
   panel: Panel;
   d: Defaults; cap: Ceiling; ru: boolean; disabled: boolean; change: (next: Defaults) => void;
@@ -145,6 +157,17 @@ function DefaultFields({ d, cap, ru, disabled, change, panel }: {
     {toggles(0,3)}</>}
     {panel === "notifications" && <>
     {toggles(3,5)}
+    {d.telegram_group !== undefined && <>
+      <h3>{ru ? "Копии в Telegram" : "Telegram copies"}</h3>
+      <label>{ru ? "ID группы" : "Group ID"}
+        <input style={style} value={d.telegram_group} maxLength={17}
+          onChange={e=>change({...d,telegram_group:e.target.value})} /></label>
+      <label>{ru ? "ID темы (необязательно)" : "Topic ID (optional)"}
+        <input style={style} inputMode="numeric" value={d.telegram_topic ?? ""} maxLength={10}
+          onChange={e=>change({...d,telegram_topic:e.target.value})} /></label>
+      <small>{ru ? "Укажите отрицательный ID группы и положительный номер темы. Очистите оба поля для удаления адресата. В тестовом режиме сохраняется только адрес, отправка отключена."
+        : "Use a negative group ID and a positive topic number. Clear both to remove. Test mode stores the destination only, delivery is off."}</small>
+    </>}
     </>}
     {panel === "limits" && <>
     <h3>{ru ? "Ограничения по умолчанию" : "Default limits"}</h3>
@@ -162,14 +185,15 @@ function DefaultFields({ d, cap, ru, disabled, change, panel }: {
   </fieldset>;
 }
 
-export function PlatformSettings({ subject, owner, locale, plans, related, back }: {
+export function PlatformSettings({ initialPanel, subject, owner, locale, plans, related, back }: {
+  initialPanel?: "limits" | "catalog";
   back?: () => void;
   related?: NoticeLink;
   plans?: () => void;
   subject: string; owner: boolean; locale: "ru" | "en";
 }) {
   const ru = locale === "ru";
-  const [panel, pick] = useState<Panel>();
+  const [panel, pick] = useState<Panel | undefined>(initialPanel);
   const [snapshot, set] = useState<Snapshot>();
   const [draft, edit] = useState<Presentation>();
   const [defaults, setDefaults] = useState<Defaults>();
@@ -228,7 +252,19 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
         return updated;
       }
       const fresh = result.settings;
-      setDefaults(fresh.defaults && merge(fresh.defaults, snapshot?.settings.defaults, defaults));
+      const nextDefaults = fresh.defaults && merge(fresh.defaults, snapshot?.settings.defaults, defaults);
+      if (nextDefaults && !save && result.can_edit && snapshot?.settings.defaults && defaults) {
+        const prior = snapshot.settings.defaults;
+        const caps = {...fresh.defaults?.tier_caps};
+        for (const tier of tiers) for (const [key] of quotas) {
+          if (key === "max_projects") continue;
+          const local = defaults.tier_caps?.[tier]?.[key] ?? null;
+          if (local !== (prior.tier_caps?.[tier]?.[key] ?? null))
+            caps[tier] = {...caps[tier], [key]:local};
+        }
+        nextDefaults.tier_caps = caps;
+      }
+      setDefaults(nextDefaults);
       setAccess(fresh.access && merge(fresh.access, snapshot?.settings.access, access));
       confirm(false);
       set(result);
@@ -260,9 +296,10 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
     ["info", "home", ru ? "Основная информация" : "Basic information", ru ? "Запуск, язык, время и контакты" : "Launch, language, time and contacts"],
     ["modules", "box", ru ? "Модули" : "Modules", ru ? "Доступные функции" : "Feature availability"],
     ["limits", "graph", ru ? "Лимиты" : "Limits", ru ? "Ограничения по умолчанию" : "Platform defaults"],
+    ["catalog", "graph", ru ? "Каталог тарифов" : "Plan catalog", ru ? "Лимиты тарифов тестовых проектов" : "Test project plan limits"],
   ];
   const menu = options.map(([id, icon, title, detail]) => {
-    if (!snapshot) return null;
+    if (!snapshot || (id === "catalog" && !snapshot.settings.catalog?.length)) return null;
     if (id === "access" ? !editable || !access : id !== "info" && (!defaults || !snapshot?.settings.ceiling)) return null;
     return <R3Row key={id} icon={icon} title={title} detail={detail} disabled={busy || dirty}
       onClick={() => { pick(panel === id ? undefined : id); notify(false); }} />;
@@ -290,6 +327,10 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
     diff(ru ? "Часовой пояс" : "Time zone",zone(prior.timezone_minutes),zone(defaults.timezone_minutes));
     diff("Email",prior.support_email,defaults.support_email);
     diff("Telegram",prior.support_handle,defaults.support_handle);
+    diff(ru?"Группа":"Group", prior.telegram_group || "—", defaults.telegram_group || "—");
+    diff(ru?"Тема":"Topic", prior.telegram_topic || "—", defaults.telegram_topic || "—");
+    for (const tier of tiers) for (const [key,label,en] of quotas) if (key !== "max_projects")
+      diff(tier+" · "+(ru?label:en),String(prior.tier_caps?.[tier]?.[key] ?? inherited),String(defaults.tier_caps?.[tier]?.[key] ?? inherited));
   }
   if (draft && snapshot) {
     for (const [key,label,en] of fields) diff(ru ? label : en,snapshot.settings.presentation[key],draft[key]);
@@ -299,7 +340,7 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
   return <section className="r4-section" data-r4-level={panel ?? "settings"} data-testid="platform-settings">
       <div className="s2-head">
       {(panel || back) && <button data-r4-back className="r4-back r7-back" aria-label={ru ? "Назад" : "Back"} type="button" disabled={busy || dirty}
-        onClick={() => { if (panel) { pick(undefined); notify(false); markFresh(false); } else back?.(); }}>
+        onClick={() => { if (panel && !initialPanel) { pick(undefined); notify(false); markFresh(false); } else back?.(); }}>
         ‹
       </button>}
       <R3Title title={current?.[2] ?? (ru ? "Настройки платформы" : "Platform settings")}
@@ -315,7 +356,8 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
         {(plans || menu[3] || menu[4]) && <>
           <h2>{ru ? "Возможности и ограничения" : "Features and limits"}</h2>
           <div className="s2-links r6-list">
-            {plans && <R3Row icon="graph" title={ru ? "Тарифы" : "Plans"}
+            {menu[5]}
+            {plans && <R3Row icon="graph" title={ru ? "Тарифы проектов" : "Project plans"}
               detail={ru ? "Сравнение и расход по проектам" : "Compare plans and project usage"}
               disabled={busy || dirty} onClick={plans} />}
             {menu[3]}{menu[4]}
@@ -385,7 +427,26 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
           {(panel === "modules" ? flags.slice(0,3) : flags.slice(3,5)).map(([key,label,en]) => <div key={key}>
             <dt>{ru ? label : en}</dt><dd>{yes(defaults[key])}</dd></div>)}
         </dl>}
-        {panel !== "access" && editable &&
+        {panel === "catalog" && !snapshot.settings.catalog?.length && <p role="alert">{ru?"Каталог недоступен":"Catalog unavailable"}</p>}
+        {panel === "catalog" && defaults && <>
+          <p>{ru ? "Для тестовых проектов можно уменьшить лимиты. Очистите поле, чтобы вернуть базовое значение. Указан действующий предел с учётом общих ограничений."
+            : "Lower limits for test projects or clear a field to inherit. Effective limits include global restrictions."}</p>
+          {snapshot.settings.catalog?.map(({tier,base,effective}) =>
+            <fieldset key={tier} disabled={!editable || busy} style={{minWidth:0}}>
+              <legend>{tier}</legend>
+              {quotas.map(([key,label,en]) => key === "max_projects" ? null :
+                <label key={key}>{ru?label:en} · {ru?"действует":"effective"} {effective[key]} / {base[key]}
+                  <input type="number" min={1} max={base[key]} step={1} placeholder={String(base[key])}
+                    value={defaults.tier_caps?.[tier]?.[key] ?? ""}
+                    onChange={e=>{
+                      const cap={...defaults.tier_caps?.[tier],[key]:e.target.value===""?null:Number(e.target.value)};
+                      setDefaults({...defaults,tier_caps:{...defaults.tier_caps,[tier]:cap}});
+                      notify(false);
+                    }}/>
+                </label>)}
+            </fieldset>)}
+        </>}
+        {panel !== "access" && panel !== "catalog" && editable &&
           defaults && snapshot.settings.ceiling && <DefaultFields panel={panel} d={defaults} cap={snapshot.settings.ceiling}
           ru={ru} disabled={busy || !editable} change={next => { setDefaults(next); notify(false); }} />}
         {panel === "access" && editable && access && <fieldset className="ft-command" disabled={busy} style={{ minWidth: 0 }}>
@@ -500,9 +561,6 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
         <p>{ru
           ? "Обращения и ошибки операций видны в приложении администраторам с доступом к соответствующим событиям."
           : "Tickets and operation failures appear in the app for administrators with access to those events."}</p>
-        <small>{ru
-          ? "Настройка группы и темы Telegram недоступна."
-          : "Telegram group and topic settings are unavailable."}</small>
       </section>}
       {panel === "notifications" && !busy && snapshot?.settings.defaults &&
         (!Array.isArray(snapshot.notification_sources) || !(
@@ -511,6 +569,8 @@ export function PlatformSettings({ subject, owner, locale, plans, related, back 
         )) && <p role="status">{ru ? "Нет доступных включённых источников ленты." : "No enabled feed sources are available."}</p>}
       {panel === "notifications" && !busy && snapshot?.settings.defaults && Array.isArray(snapshot.notification_sources) &&
         <PlatformNotifications related={related} ru={ru}
+          group={editable ? snapshot.settings.defaults.telegram_group : undefined}
+          topic={editable ? snapshot.settings.defaults.telegram_topic : undefined}
           tickets={snapshot.settings.defaults.notify_tickets && snapshot.notification_sources.includes("ticket_history")}
           failures={snapshot.settings.defaults.notify_failures && snapshot.notification_sources.includes("failed_operations")} />}
     </section>;

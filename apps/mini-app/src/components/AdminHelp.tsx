@@ -1,3 +1,6 @@
+import { R7Filter } from "./R7Registry";
+import { useHelpPosition } from "./useHelpPosition";
+import "./PlatformHelp.css";
 import { HelpImages, useHelpFiles, type HelpFile } from "./HelpFiles";
 import { useEffect, useRef, useState } from "react";
 import { callContract, newRequestId } from "../api/client";
@@ -46,6 +49,7 @@ export function AdminHelp({ru, back, waiting}: {ru:boolean; back:()=>void; waiti
   const [search, setSearch] = useState("");
   const [page, setPage] = useState<Page>();
   const [ticket, setTicket] = useState<Ticket>();
+  const rememberPosition = useHelpPosition(ticket?.id, !!page);
   const attachments = useHelpFiles(ru, true, ticket?.id);
   const [drafts, setDrafts] = useState<Record<string,string>>({});
   const [busy, setBusy] = useState(false);
@@ -160,10 +164,9 @@ export function AdminHelp({ru, back, waiting}: {ru:boolean; back:()=>void; waiti
             onChange={e=>setSearch(e.target.value)}/>
           <button type="submit" className="r4-primary" disabled={busy}>{tr("Найти","Find")}</button>
         </div>
-        <select aria-label={tr("Статус","Status")} value={query.state} disabled={busy}
-          onChange={e=>list({state:e.target.value as Filter,q:search.trim(),offset:0})}>
-          {Object.entries(filters).map(([v,label])=><option key={v} value={v}>{label}</option>)}
-        </select>
+        <R7Filter disabled={busy} values={[query.state==="all"?"":query.state]}
+          fields={[[tr("Статус","Status"),Object.entries(filters).filter(([id])=>id!=="all")]]}
+          apply={([state])=>list({state:(state || "all") as Filter,q:search.trim(),offset:0})}/>
         {(query.q || query.state!=="all") && <button type="button" className="r4-secondary"
           disabled={busy} onClick={()=>{setSearch("");list({state:"all",q:"",offset:0});}}>
           {tr("Сбросить фильтры","Clear filters")}</button>}
@@ -172,7 +175,7 @@ export function AdminHelp({ru, back, waiting}: {ru:boolean; back:()=>void; waiti
         {!page.items.length && <p role="status">{tr("Обращений нет.","No tickets.")}</p>}
         <div className="r51-list r6-list">{page.items.map(row=>
           <button type="button" className="r51-row r6-row" key={row.id} disabled={busy}
-            onClick={()=>void run({action:"get",id:row.id})}>
+            onClick={()=>{rememberPosition(); void run({action:"get",id:row.id});}}>
             <span style={{minWidth:0,flex:1,textAlign:"start",display:"grid",gap:3,overflowWrap:"anywhere"}}>
               <strong><bdi>{row.title}</bdi></strong>
               <small><bdi>{author(row)}</bdi> · {categories[row.category]}</small>
@@ -214,9 +217,9 @@ export function AdminHelp({ru, back, waiting}: {ru:boolean; back:()=>void; waiti
             <textarea required rows={3} maxLength={4000} disabled={busy} value={reply}
               onChange={e=>{const text=e.target.value;setDrafts(d=>({...d,[ticket.id]:text}));}}/>
           </label>
-          {attachments.picker(busy)}
+          <div className="r85-help-send">{attachments.picker(busy)}
           <button type="submit" className="r4-primary" disabled={attachments.busy || busy || conflict || !reply.trim()}>
-            {tr("Отправить","Send")}</button>
+            {tr("Отправить","Send")}</button></div>
         </form>
         <div className="r6-actions">
           {ticket.state==="open" && <button type="button" disabled={busy || conflict}

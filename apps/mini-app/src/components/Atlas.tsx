@@ -776,6 +776,7 @@ function AtlasContent({
         const groups = { kind: "setup", links: true } as const;
         go(groups);
       } else if (to === "support" && kind === "workspace") go({kind:"support", project:true});
+      else if (to === "profile" && kind === "workspace") go({kind:"profile", project:true});
       else go({ kind: to } as AppRoute);
     };
     const icon = icons[to] ?? "log";
@@ -1099,12 +1100,13 @@ function AtlasContent({
             spaces && link("spaces", copy.spaces),
           ]} />
           <WorkspaceGroup title={ru ? "Информация" : "Information"} rows={[
+            active.state === "ACTIVE" && !draftSelected && link("profile", ru ? "Данные и лимиты проекта" : "Project data and limits"),
             tool("analytics"),
             (staffSupport || ownerSupport) && link("support", ru ? "Поддержка проекта" : "Project support"),
-            !staffSupport && (support || ownerSupport) && active && <button type="button" className="r4-secondary" onClick={() => {
+            !staffSupport && support && active?.state === "ACTIVE" && !draftSelected && <button type="button" className="r4-secondary" onClick={() => {
               requested.current = {projectId:active.project_id, communityId:active.community_id};
               go({kind:"support", project:true});
-            }}>{ru ? "Обратиться в поддержку" : "Contact support"}</button>,
+            }}>{ownerSupport ? (ru ? "Новое обращение" : "New ticket") : (ru ? "Поддержка проекта" : "Project support")}</button>,
             manage && diagnostics && link("diagnostics", copy.diagnostics),
           ]}>
             {ownerSupport && session.subjectId && <LegacyAccess variant="support"
@@ -1163,14 +1165,40 @@ function AtlasContent({
           {link("projects", copy.goToProjects)}
         </>
       );
-  else if (kind === "profile")
+  else if (route.kind === "profile" && route.project &&
+    (!active || active.state !== "ACTIVE" || draftSelected || home.lastError)) content = unavailable;
+  else if (route.kind === "profile" && !route.project)
     content = (
-      <ProfileLevels key={JSON.stringify([active?.project_id,active?.community_id,profile])}
+      <ProfileLevels key={session.sessionKey}
         identity={session.authenticated && session.sessionKey && session.subjectId && /^subj-tg-[1-9][0-9]{0,17}$/.test(session.subjectId)
           ? {subjectId:session.subjectId,sessionKey:session.sessionKey,telegramId:session.subjectId.slice(8)} : undefined}
+        resume={false} menu={null}
+        projectEntry={link("settings", ru ? "Личные настройки" : "Personal settings")}
+        footer={<>
+        <div className="r82-profile-actions">
+        <button type="button" className="r7-profile-exit r82-exit"
+          onClick={() => askExit(true)}>
+          <span aria-hidden="true">×</span>
+          <span>{copy.logout}</span>
+        </button>
+        <R7Hint ru={ru} title={copy.profile} detail={ru ? "В карточке аккаунта — ваши личные сведения. Данные и лимиты доступны внутри проекта. Язык и сеансы доступны в личных настройках в шапке." : "Open your account card for personal information. Project data and limits are in the workspace. Language and sessions are in Preferences above."} />
+        </div>
+        <SafeDialog open={confirmExit} title={ru ? "Выйти на этом устройстве?" : "Sign out on this device?"}
+          onClose={() => askExit(false)} testId="profile-exit">
+          <p>{ru ? "Текущий сеанс GENEZIS завершится. Несохранённые изменения будут потеряны. На других устройствах вход сохранится." :
+            "This GENEZIS session will end. Unsaved changes will be lost. Other sessions will stay signed in."}</p>
+          <button type="button" className="r4-danger" onClick={() => {
+            askExit(false); discardDrafts(); logout();
+          }}>{copy.logout}</button>
+        </SafeDialog>
+        </>}>{null}</ProfileLevels>
+    );
+  else if (kind === "profile")
+    content = (
+      <ProfileLevels projectOnly key={JSON.stringify([active?.project_id,active?.community_id,profile])}
         project={profile && active?.state === "ACTIVE" ? active.name : undefined}
         resume={!!profile && !!active && resumeTarget === JSON.stringify([active.project_id, active.community_id])}
-        menu={null}
+        menu={<button type="button" data-r4-back className="r4-back r7-back" aria-label={copy.back} onClick={back}>‹</button>}
         projectEntry={!profile && active?.state === "ACTIVE" && active.presentation_role === "OWNER" &&
           active.project_id.startsWith("ft-project-") && (
             <PersonalProjects key={active.project_id} create={false} shared={null}
@@ -1183,34 +1211,13 @@ function AtlasContent({
               open={() => go({kind:"create"})} list={() => go({kind:"projects"})} />
         )}
         comparePlans={plans ? link("plans", ru ? "Сравнить тарифы" : "Compare plans") : undefined}
-        footer={<>
-        <div className="r82-profile-actions">
-        <button type="button" className="r7-profile-exit r82-exit"
-          onClick={() => askExit(true)}>
-          <span aria-hidden="true">×</span>
-          <span>{copy.logout}</span>
-        </button>
-        <R7Hint ru={ru} title={copy.profile} detail={ru ? "В карточке аккаунта — ваши личные сведения. Ниже — данные и лимиты выбранного проекта. Язык и сеансы доступны в личных настройках в шапке." : "Open your account card for personal information. The selected project’s details and limits are below. Language and sessions are in Preferences above."} />
-        </div>
-        <SafeDialog open={confirmExit} title={ru ? "Выйти на этом устройстве?" : "Sign out on this device?"}
-          onClose={() => askExit(false)} testId="profile-exit">
-          <p>{ru ? "Текущий сеанс GENEZIS завершится. Несохранённые изменения будут потеряны. На других устройствах вход сохранится." :
-            "This GENEZIS session will end. Unsaved changes will be lost. Other sessions will stay signed in."}</p>
-          <button type="button" className="r4-danger" onClick={() => {
-            askExit(false); discardDrafts(); logout();
-          }}>{copy.logout}</button>
-        </SafeDialog>
-        </>}>
+        footer={null}>
         {children}
       </ProfileLevels>
     );
   else if (route.kind === "support" && !route.project && session.subjectId) {
     const platformInfo = platform.context?.subject_id === session.subjectId ? platform.context : undefined;
     content = <PlatformHelp key={session.sessionKey} subjectId={session.subjectId} ru={ru}
-      projectEntry={active?.state === "ACTIVE" && !draftSelected && (staffSupport || ownerSupport || support) ?
-        <button className="r4-secondary" type="button" onClick={() => go({kind:"support",project:true})}>
-          {ru ? "Поддержка проекта" : "Project support"} · {active.name}
-        </button> : null}
       faq={<ProjectFAQ contacts={platformInfo?.support_contacts}
         zone={supportZone(undefined, platformInfo?.support_default_timezone)} />} />;
   }

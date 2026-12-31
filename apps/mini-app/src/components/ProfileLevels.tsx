@@ -34,8 +34,9 @@ export function ProfileLevels(props: Parameters<typeof ScopedProfileLevels>[0]) 
   />;
 }
 
-function ScopedProfileLevels({ children, menu, footer, project, resume, identity, privacyPolicyUrl, projectEntry, comparePlans }: {
+function ScopedProfileLevels({ projectOnly, children, menu, footer, project, resume, identity, privacyPolicyUrl, projectEntry, comparePlans }: {
   children: ReactNode; menu: ReactNode; footer: ReactNode; project?: string; resume: boolean;
+  projectOnly?: boolean;
   identity?: R7Identity;
   privacyPolicyUrl?: string;
   projectEntry?: ReactNode;
@@ -81,12 +82,14 @@ function ScopedProfileLevels({ children, menu, footer, project, resume, identity
   return <ProfileLevel.Provider value={{page,open,title,reportOwn}}>
     <div hidden={page !== "menu"} className="r4-section">
       {menu}
+      {!projectOnly && <>
       <R7ProfileIdentity {...card} onOpen={() => showAccount(true)} />
       <SafeDialog open={accountOpen && page === "menu"}
         title={ru ? "Мой аккаунт" : "My account"}
         onClose={() => showAccount(false)} testId="r71-account">
         <R7ProfileIdentity {...card} />
       </SafeDialog>
+      </>}
       {projectEntry && <div className="r71-project-entry">{projectEntry}</div>}
       {project ? <section className="r6-stack r71-profile-project"
         aria-label={ru ? "Выбранный проект" : "Selected project"}>

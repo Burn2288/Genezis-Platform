@@ -28,7 +28,9 @@ async function recent(source: Source): Promise<Notice[]> {
   });
 }
 
-export function PlatformNotifications({ ru, tickets, failures, related }: {
+export function PlatformNotifications({ ru, tickets, failures, related, group, topic }: {
+  group?: string;
+  topic?: string;
   related?: NoticeLink;
   ru: boolean; tickets: boolean; failures: boolean;
 }) {
@@ -68,6 +70,13 @@ export function PlatformNotifications({ ru, tickets, failures, related }: {
             {new Date(row.at * 1000).toLocaleString(ru ? "ru-RU" : "en-GB", { dateStyle: "short", timeStyle: "short" })}
           </time>
         </div>
+        {group && <details>
+          <summary>{ru ? "Копия в Telegram · предпросмотр" : "Telegram copy · preview"}</summary>
+          <p>{ru ? "Группа" : "Group"} <bdi>{group}</bdi>
+            {topic && <> · {ru ? "Тема" : "Topic"} <bdi>{topic}</bdi></>}</p>
+          <p>GENEZIS · {label(row.source)} · {new Date(row.at * 1000).toISOString()}</p>
+          <small>{ru ? "Без отправки" : "Not sent"}</small>
+        </details>}
         {related?.(row.source, row.project, row.id)}
       </article>)}
     </div>}
