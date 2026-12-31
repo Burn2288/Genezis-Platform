@@ -48,6 +48,26 @@ fn count(state: &DetectorsState, tenant: &str, community: &str, resource: &str,
     Some(total)
 }
 
+// Shared F-21 publication and scope gate for both ingress paths.
+pub(super) fn published(rules: &RuleEditorState, tenant: &str, community: &str,
+    resource: &str, n: u64) -> Vec<(String, u64)> {
+    let mut result = Vec::new();
+    for (id, rule) in &rules.rules {
+        if rule.tenant_id != tenant || rule.resource_id != resource || rule.community_id != community
+            || rule.rule_id != *id || rule.latest_state == RuleLifecycleState::Disabled { continue; }
+        let Some(version) = rule.published_version else { continue };
+        let Some(v) = rule.versions.get(&version) else { continue };
+        let spec = &v.spec_json;
+        if v.state != RuleLifecycleState::Published || v.version != version || v.rule_id != *id
+            || v.tenant_id != tenant || v.resource_id != resource || v.community_id != community
+            || spec["enabled"] != true || spec["tenantId"] != tenant || spec["resourceId"] != resource
+            || spec["ruleId"] != id.as_str() || spec["version"] != version || minimum(spec) != Some(n)
+        { continue; }
+        result.push((id.clone(), version));
+    }
+    result
+}
+
 pub(super) fn observe(state: &mut DetectorsState, rules: &RuleEditorState,
     ctx: &DetectorsContext<'_>, request: &Value, result: &Value) {
     let Some(tenant) = request["scope"]["tenant_id"].as_str() else { return };
@@ -69,17 +89,7 @@ pub(super) fn observe(state: &mut DetectorsState, rules: &RuleEditorState,
     if n < 6 { return; }
     // One new message increments the surviving count by exactly one. Equality
     // is the rising edge of gte, not another review on every later message.
-    for (id, rule) in &rules.rules {
-        if rule.tenant_id != tenant || rule.resource_id != resource || rule.community_id != community
-            || rule.rule_id != *id || rule.latest_state == RuleLifecycleState::Disabled { continue; }
-        let Some(version) = rule.published_version else { continue };
-        let Some(v) = rule.versions.get(&version) else { continue };
-        let spec = &v.spec_json;
-        if v.state != RuleLifecycleState::Published || v.version != version || v.rule_id != *id
-            || v.tenant_id != tenant || v.resource_id != resource || v.community_id != community
-            || spec["enabled"] != true || spec["tenantId"] != tenant || spec["resourceId"] != resource
-            || spec["ruleId"] != id.as_str() || spec["version"] != version || minimum(spec) != Some(n)
-        { continue; }
+    for (id, version) in published(rules, tenant, &community, resource, n) {
         let review = fresh_id(state, "rev-group");
         state.review_items.insert(review.clone(), DetectorReviewItemRecord {
             review_item_id: review.clone(), version: 1, tenant_id: tenant.into(),

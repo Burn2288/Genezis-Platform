@@ -1127,7 +1127,7 @@ pub fn handle_review_decide(
         ));
     }
 
-    if add_subject_exception && existing.source_kind == super::group_burst::KIND {
+    if add_subject_exception && (existing.source_kind == super::group_burst::KIND || existing.source_kind.starts_with("SHIELD_")) {
         return Err(DetectorsError::invalid_request("GROUP_REVIEW_HAS_NO_SUBJECT"));
     }
     let item_resource_id = existing.resource_id.clone();

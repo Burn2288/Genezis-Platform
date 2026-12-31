@@ -676,6 +676,8 @@ pub struct DetectorIdempotencyRecord {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct DetectorsState {
+    #[serde(default, skip_serializing_if="BTreeMap::is_empty")]
+    pub(crate) shields: BTreeMap<String, super::shields::Group>,
     /// Aggregate CAS version (1 after initial seed; incremented on every durable mutation).
     pub version: u64,
     /// Keyed by `resource_id`.

@@ -1,3 +1,4 @@
+import { GroupShields } from "../components/GroupShields";
 /**
  * DEV-35 S3 Detectors & Newcomer/Raid Protection Workspace (`/app/protection`).
  *
@@ -59,10 +60,6 @@ export interface ProtectionViewProps {
 
 type LoadPhase = "LOADING" | "READY" | "FORBIDDEN" | "OFFLINE_LIMITED" | "ERROR";
 
-const DEFAULT_SYNTH_FLOOD_TS_MS = 1_797_200_000_000;
-const DEFAULT_SYNTH_PROT_TS_MS = 1_797_201_000_000;
-const DEFAULT_SYNTH_JOIN_TS_MS = 1_797_201_060_000;
-const DEFAULT_SYNTH_NOW_TS_MS = 1_797_201_120_000;
 
 function parseTimeMsInput(raw: string, fallbackMs: number): number {
   const trimmed = raw.trim();
@@ -83,6 +80,10 @@ function parseTimeMsInput(raw: string, fallbackMs: number): number {
 }
 
 export function ProtectionView(props: ProtectionViewProps) {
+  return <GroupShields key={JSON.stringify([props.activeTenantId,props.subjectId])} {...props} advanced={<DetectorTools {...props} />} />;
+}
+
+function DetectorTools(props: ProtectionViewProps) {
   const {
     locale,
     activeTenantId,
@@ -102,10 +103,10 @@ export function ProtectionView(props: ProtectionViewProps) {
   // Panel 1: Anti-Spam & Anti-Profanity state (policyLocale stays independent of UI locale!)
   const [policyKind, setPolicyKind] = useState<DetectorPolicyKind>("ANTI_SPAM");
   const [policyLocale, setPolicyLocale] = useState<DetectorPolicyLocale>("RU");
-  const [subjectInput, setSubjectInput] = useState<string>("subj-dev35-sender");
-  const [eventIdInput, setEventIdInput] = useState<string>("evt-dev35-1");
+  const [subjectInput, setSubjectInput] = useState<string>("");
+  const [eventIdInput, setEventIdInput] = useState<string>("");
   const [messageInput, setMessageInput] = useState<string>(
-    "Check promo-spam.invalid offer now",
+    "",
   );
   const [contextExempt, setContextExempt] = useState<boolean>(false);
   const [allowlistSubjectInput, setAllowlistSubjectInput] = useState<string>("");
@@ -115,11 +116,11 @@ export function ProtectionView(props: ProtectionViewProps) {
   );
 
   // Panel 2: Anti-Flood state
-  const [floodSubjectInput, setFloodSubjectInput] = useState<string>("subj-dev35-flood");
-  const [floodMsgKeyInput, setFloodMsgKeyInput] = useState<string>("msg-flood-1");
-  const [floodTextInput, setFloodTextInput] = useState<string>("hello flood check");
+  const [floodSubjectInput, setFloodSubjectInput] = useState<string>("");
+  const [floodMsgKeyInput, setFloodMsgKeyInput] = useState<string>("");
+  const [floodTextInput, setFloodTextInput] = useState<string>("");
   const [floodTimestampMsInput, setFloodTimestampMsInput] = useState<string>(
-    String(DEFAULT_SYNTH_FLOOD_TS_MS),
+    String(Date.now()),
   );
   const [floodIsEdit, setFloodIsEdit] = useState<boolean>(false);
   const [lastFloodResult, setLastFloodResult] = useState<FloodObserveResult | null>(null);
@@ -128,17 +129,17 @@ export function ProtectionView(props: ProtectionViewProps) {
   const [durationInput, setDurationInput] = useState<string>("900");
   const [reasonCode, setReasonCode] = useState<ProtectionReasonCode>("MANUAL_RAID");
   const [timeMsInput, setTimeMsInput] = useState<string>(
-    String(DEFAULT_SYNTH_PROT_TS_MS),
+    String(Date.now()),
   );
   const [stepUpProofId, setStepUpProofId] = useState<string>("");
-  const [joinSubjectInput, setJoinSubjectInput] = useState<string>("subj-dev35-newcomer");
-  const [joinKeyInput, setJoinKeyInput] = useState<string>("join-evt-1");
-  const [historyKnown, setHistoryKnown] = useState<boolean>(true);
+  const [joinSubjectInput, setJoinSubjectInput] = useState<string>("");
+  const [joinKeyInput, setJoinKeyInput] = useState<string>("");
+  const [historyKnown, setHistoryKnown] = useState<boolean>(false);
   const [joinTimeMsInput, setJoinTimeMsInput] = useState<string>(
-    String(DEFAULT_SYNTH_JOIN_TS_MS),
+    String(Date.now()),
   );
   const [observeNowMsInput, setObserveNowMsInput] = useState<string>(
-    String(DEFAULT_SYNTH_NOW_TS_MS),
+    String(Date.now()),
   );
   const [lastJoinResult, setLastJoinResult] =
     useState<ProtectionObserveJoinResult | null>(null);
@@ -286,7 +287,7 @@ export function ProtectionView(props: ProtectionViewProps) {
   const isOffline = phase === "OFFLINE_LIMITED";
 
   const activeResourceId =
-    selectedResourceId || projection?.resource_id || "res-alpha-1";
+    selectedResourceId || projection?.resource_id || "";
 
   const handleSelectResource = (nextResourceId: string) => {
     selectedResourceRef.current = nextResourceId;
@@ -318,7 +319,7 @@ export function ProtectionView(props: ProtectionViewProps) {
         policyKind,
         policyLocale: policyKind === "ANTI_PROFANITY" ? policyLocale : undefined,
         resourceId: activeResourceId,
-        subjectId: subjectInput.trim() || "subj-dev35-sender",
+        subjectId: subjectInput.trim(),
         eventId: eventIdInput.trim() || newRequestId("evt-det"),
         messageText: messageInput,
         hasLink,
@@ -424,11 +425,11 @@ export function ProtectionView(props: ProtectionViewProps) {
       const expectedVersion = Math.max(1, projection?.state_version ?? 1);
       const observedAtMs = parseTimeMsInput(
         floodTimestampMsInput,
-        DEFAULT_SYNTH_FLOOD_TS_MS,
+        Date.now(),
       );
       const res = await observeFloodMessage(activeTenantId, {
         resourceId: activeResourceId,
-        subjectId: floodSubjectInput.trim() || "subj-dev35-flood",
+        subjectId: floodSubjectInput.trim(),
         providerMessageKey: floodMsgKeyInput.trim() || newRequestId("msg-flood"),
         messageText: floodTextInput,
         isEdit: floodIsEdit,
@@ -495,7 +496,7 @@ export function ProtectionView(props: ProtectionViewProps) {
 
     try {
       const expectedVersion = Math.max(1, projection?.state_version ?? 1);
-      const activatedAtMs = parseTimeMsInput(timeMsInput, DEFAULT_SYNTH_PROT_TS_MS);
+      const activatedAtMs = parseTimeMsInput(timeMsInput, Date.now());
       const res = await startProtectionMode(activeTenantId, {
         resourceId: activeResourceId,
         durationSeconds: parsedDuration,
@@ -540,7 +541,7 @@ export function ProtectionView(props: ProtectionViewProps) {
 
     try {
       const expectedVersion = Math.max(1, projection?.state_version ?? 1);
-      const stoppedAtMs = parseTimeMsInput(timeMsInput, DEFAULT_SYNTH_PROT_TS_MS + 60_000);
+      const stoppedAtMs = parseTimeMsInput(timeMsInput, Date.now());
       await stopProtectionMode(activeTenantId, {
         resourceId: activeResourceId,
         modeId,
@@ -576,13 +577,13 @@ export function ProtectionView(props: ProtectionViewProps) {
 
     try {
       const expectedVersion = Math.max(1, projection?.state_version ?? 1);
-      const nowMs = parseTimeMsInput(observeNowMsInput, DEFAULT_SYNTH_NOW_TS_MS);
+      const nowMs = parseTimeMsInput(observeNowMsInput, Date.now());
       const observedJoinAtMs = historyKnown
-        ? parseTimeMsInput(joinTimeMsInput, DEFAULT_SYNTH_JOIN_TS_MS)
+        ? parseTimeMsInput(joinTimeMsInput, Date.now())
         : null;
       const res = await observeProtectionJoin(activeTenantId, {
         resourceId: activeResourceId,
-        subjectId: joinSubjectInput.trim() || "subj-dev35-newcomer",
+        subjectId: joinSubjectInput.trim(),
         providerJoinEventKey: joinKeyInput.trim() || undefined,
         historyKnown,
         observedJoinAtMs,
