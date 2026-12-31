@@ -89,3 +89,5 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.mod85 > h1 { display:flex; align-items:center; gap:10px; margin:0; font-size:18px; }

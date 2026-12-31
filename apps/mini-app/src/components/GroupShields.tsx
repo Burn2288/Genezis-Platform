@@ -357,7 +357,11 @@ export function GroupShields({
     );
     return () => clearTimeout(timer);
   }, [data?.until]);
+  const savedScroll = useRef(0);
   function go(k?: typeof page) {
+    if (!page) savedScroll.current = window.scrollY;
+    const y = k ? 0 : savedScroll.current;
+    requestAnimationFrame(() => window.scrollTo({top:y, behavior:"instant"}));
     askDiscard(false);
     open(k);
     result("");
@@ -694,8 +698,7 @@ export function GroupShields({
   return (
     <section className="g85 r6-stack" aria-busy={busy}>
       <header>
-        {page && back}
-        <h2>{title}</h2>
+        <h1>{page && back}{title}</h1>
         <button
           disabled={busy || dirty}
           onClick={() => void run(() => refresh(id))}

@@ -228,10 +228,8 @@ export function ModerationHub(props: Props) {
   const pageTitle = pages[page][ru ? 1 : 2];
   return (
     <section className="mod85">
-      <button className="btn btn-secondary" onClick={() => navigate()}>
-        ← {title}
-      </button>
-      <h1>{pageTitle}</h1>
+      <h1><button type="button" data-r4-back className="r4-back r7-back"
+        aria-label={title} onClick={() => navigate()}>‹</button>{pageTitle}</h1>
       {notice === "saved" && <p role="status">{t("Сохранено.", "Saved.")}</p>}
       {notice === "unknown" && (
         <p role="alert">

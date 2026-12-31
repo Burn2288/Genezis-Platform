@@ -1061,7 +1061,7 @@ function AtlasContent({
                   {link("setup",ru?"Команды бота":"Bot commands",false,summary?.commands ? (ru?"Включено · ":"Enabled · ")+summary.commands : missing,"commands")}
                   {item("queue",ru?"Заявки":"Applications")}
                   {item("protection",ru?"Защита":"Protection")}
-                  {automation && link("rules",ru?"Автоматизация":"Automation")}
+                  {automation && link("rules",ru?"Правила":"Rules")}
                   {(staffSupport || ownerSupport || support) && link("support",ru?"Поддержка проекта":"Project support")}
                   {item("analytics",ru?"Аналитика":"Analytics")}
                   {link("setup",ru?"Журнал":"History",false,ru?"Команды группы":"Group commands","journal")}

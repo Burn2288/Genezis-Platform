@@ -56,7 +56,8 @@ INSERT INTO dev10_identity.provider_binding
  SELECT 'binding-'||n,1,now(),now(),'subj-tg-'||n,'TELEGRAM','bot',n::text,now(),'VERIFIED'
  FROM generate_series(1,2) n;
 INSERT INTO dev10_identity.session
- SELECT 's'||n,1,now(),now(),NULL,'subj-tg-'||n,'bot',1,now()+interval '1 hour','ACTIVE',
+ -- browse() excludes the current partial second. Seed completed activity even on fast runners.
+ SELECT 's'||n,1,now()-interval '5 seconds',now()-interval '5 seconds',NULL,'subj-tg-'||n,'bot',1,now()+interval '1 hour','ACTIVE',
  'GLOBAL_OWNER','subj-tg-'||n,'STANDARD',NULL,now(),now()+interval '1 hour',900,
  CASE WHEN n=1 THEN 'PRIVILEGED' ELSE 'MEMBER' END,'test-access-'||n,'test-refresh-'||n,
  1,1,1,1,1,'BOT_BINDING','telegram-platform-binding' FROM generate_series(1,2) n;

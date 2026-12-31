@@ -14,3 +14,5 @@
 html[data-r85-view=compact] .atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-row>svg:first-child{padding:3px;background:none}
 .atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid .r51-row:focus-visible{outline:2px solid var(--acc,#b59aff);outline-offset:2px}
 @media(max-width:350px){.atlas[data-mode=user] .r51-workspace .r85-directions .r85-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.r51-workspace .r5-overview { column-gap: 10px; }
