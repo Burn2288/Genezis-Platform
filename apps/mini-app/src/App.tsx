@@ -34,6 +34,7 @@ import { ProjectEntryControl } from "./screens/ProjectEntryControl";
 import { DecisionQueueView } from "./screens/DecisionQueueView";
 import { SpacesView } from "./screens/SpacesView";
 import { MigrationView } from "./screens/MigrationView";
+import { ModerationHub } from "./screens/ModerationHub";
 import { ModerationView } from "./screens/ModerationView";
 import { RulesView } from "./screens/RulesView";
 import { ProtectionView } from "./screens/ProtectionView";
@@ -468,6 +469,7 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
   // The moderation projection requires its own read capability. A scoped
   // restriction action on an entry episode does not authorize the dashboard.
   const moderationPermitted = home.hasPermittedAction("moderation.read") ||
+    (session.operatorUI && (home.hasPermittedAction("team.read") || home.hasPermittedAction("moderation.restrict"))) ||
     (!session.operatorUI && (home.hasPermittedAction("moderation.signals.read") ||
       home.hasPermittedAction("moderation.restrict")));
 
@@ -698,7 +700,13 @@ function AppRouterView({ route, historyDepth, goTo, goBack }: RoutedAppProps) {
       );
       break;
     case "moderation":
-      screen = (
+      screen = session.operatorUI ? (
+        <ModerationHub key={JSON.stringify([resolvedTenantId,resolvedCommunityId,session.subjectId,route.page])}
+          page={route.page} project={resolvedTenantId} community={resolvedCommunityId}
+          locale={locale} actor={session.subjectId ?? ""} refresh={handleAuthorityRefresh}
+          navigate={page => goTo({kind:"moderation",page})}
+          support={() => goTo({kind:"support",project:true})} />
+      ) : (
         <ModerationView
           key={JSON.stringify([resolvedTenantId, resolvedCommunityId])}
           operatorCommunityId={session.operatorUI ? resolvedCommunityId : undefined}

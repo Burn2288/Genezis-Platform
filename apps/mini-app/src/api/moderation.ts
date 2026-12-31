@@ -43,8 +43,8 @@ export interface ModerationResourceWire {
   readonly resource_id: string;
   readonly name: string;
   readonly resource_type: string;
-  readonly bot_is_admin: boolean;
-  readonly can_restrict_members: boolean;
+  readonly bot_is_admin: boolean | null;
+  readonly can_restrict_members: boolean | null;
   readonly policy_version: number;
 }
 

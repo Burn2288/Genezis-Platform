@@ -7,6 +7,9 @@
 
 export const APP_BASE_PATH = "/app";
 
+export const moderationPages = ["staff","ranks","commands","violations","restrictions","appeals","history"] as const;
+export type ModerationPage = typeof moderationPages[number];
+
 export type AppRoute =
   | { kind: "workspace" }
   | {kind:"platform"}
@@ -26,7 +29,7 @@ export type AppRoute =
   | { kind: "participants" }
   | { kind: "spaces" }
   | { kind: "migration" }
-  | { kind: "moderation" }
+  | { kind: "moderation"; page?: ModerationPage }
   // A bot chosen in Setup is a UI hint only. It never enters the URL or history state.
   | { kind: "rules"; fromBot?: { id: string; project: string; community: string; session: string } }
   | { kind: "protection" }
@@ -80,7 +83,7 @@ export function routeToPath(route: AppRoute): string {
     case "migration":
       return `${APP_BASE_PATH}/migration`;
     case "moderation":
-      return `${APP_BASE_PATH}/moderation`;
+      return `${APP_BASE_PATH}/moderation` + (route.page ? "/" + route.page : "");
     case "rules":
       return `${APP_BASE_PATH}/rules`;
     case "protection":
@@ -174,6 +177,8 @@ export function parseRoutePath(pathname: string): AppRoute {
   if (sub === "migration") {
     return { kind: "migration" };
   }
+  const page = moderationPages.find(key => sub === "moderation/" + key);
+  if (page) return {kind:"moderation", page};
   if (sub === "moderation") {
     return { kind: "moderation" };
   }
