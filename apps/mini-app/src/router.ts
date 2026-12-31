@@ -31,7 +31,7 @@ export type AppRoute =
   | { kind: "rules"; fromBot?: { id: string; project: string; community: string; session: string } }
   | { kind: "protection" }
   | { kind: "support"; project?: boolean }
-  | { kind: "profile" }
+  | { kind: "profile"; project?: boolean }
   | { kind: "plans" }
   | { kind: "owner" }
   | { kind: "admin" }
@@ -88,7 +88,7 @@ export function routeToPath(route: AppRoute): string {
     case "support":
       return `${APP_BASE_PATH}/support${route.project ? "/project" : ""}`;
     case "profile":
-      return `${APP_BASE_PATH}/profile`;
+      return `${APP_BASE_PATH}/profile${route.project ? "/project" : ""}`;
     case "plans":
       return `${APP_BASE_PATH}/plans`;
     case "owner":
@@ -187,6 +187,7 @@ export function parseRoutePath(pathname: string): AppRoute {
   if (sub === "support") {
     return { kind: "support" };
   }
+  if (sub === "profile/project") return {kind:"profile", project:true};
   if (sub === "profile") {
     return { kind: "profile" };
   }
