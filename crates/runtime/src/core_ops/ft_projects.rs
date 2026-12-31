@@ -374,6 +374,7 @@ enum Command {
         project_id: String, resource_id: String, request_id: String,
         expected_version: u64, operation_id: String,
     },
+    SafetyOffer { project_id: String },
     SupportOffer { project_id: String },
     UpgradeSupport { project_id: String, expected_version: u64, proof_id: String,
         purpose: super::ft_connection::SupportPurpose },
@@ -643,7 +644,7 @@ fn apply(
         Command::InviteApplicant { .. } | Command::AcceptApplicant { .. }
         | Command::MyApplications {} | Command::Application { .. }
         | Command::MemberTicket { .. } | Command::AccessOffer { .. }
-        | Command::UpgradeAccess { .. } | Command::SupportOffer { .. }
+        | Command::UpgradeAccess { .. } | Command::SafetyOffer { .. } | Command::SupportOffer { .. }
         | Command::UpgradeSupport { .. } => return Err(DENIED),
         Command::CreateSpace { .. } | Command::Activate { .. } | Command::Edit { .. } => return Err(DENIED),
         Command::Archive { .. } | Command::Restore { .. } | Command::DeleteDraft { .. } => return Err(DENIED),
@@ -867,11 +868,14 @@ pub(crate) async fn execute(
         }
     } else if let Command::AccessOffer { ref project_id }
         | Command::UpgradeAccess { ref project_id, .. }
+        | Command::SafetyOffer { ref project_id }
         | Command::SupportOffer { ref project_id }
         | Command::UpgradeSupport { ref project_id, .. } = cmd {
         use crate::authority::{model::{Action, Scope}, policy};
+        let safety = matches!(&cmd, Command::SafetyOffer { .. } | Command::UpgradeSupport {
+            purpose: super::ft_connection::SupportPurpose::CommunitySafety, .. });
         let support = matches!(&cmd, Command::SupportOffer { .. } | Command::UpgradeSupport { .. });
-        if environment != "pilot" || (!support && !locked.state.platform_settings.defaults.spaces_enabled) {
+        if environment != "pilot" || (!support && !safety && !locked.state.platform_settings.defaults.spaces_enabled) {
             return Err(DENIED);
         }
         let actor = project_actor(&mut uow, &current, secrets_root, environment).await?;
@@ -885,7 +889,9 @@ pub(crate) async fn execute(
         }
         policy::authorize(&locked.state.authority, &actor, &uow, Action::AccessManage,
             &Scope::Project { project_id: project_id.clone() }, clock.value()).map_err(|_| DENIED)?;
-        let offer = if support {
+        let offer = if safety {
+            personal::safety_version(&locked.state, project_id, actor.subject_id(), now)
+        } else if support {
             policy::authorize(&locked.state.authority, &actor, &uow, Action::TicketRead,
                 &Scope::Project { project_id: project_id.clone() }, clock.value()).map_err(|_| DENIED)?;
             if support_project_selected(project_id) {
@@ -899,12 +905,16 @@ pub(crate) async fn execute(
             if offer != Some(expected_version) { return Err(CONFLICT); }
             let mut request = json!({"project_id":project_id, "expected_version":expected_version,
                 "security_references":{"proof_id":proof_id}});
-            if support { request["purpose"] = json!("SUPPORT_QUEUE"); }
+            if safety { request["purpose"] = json!("COMMUNITY_SAFETY"); }
+            else if support { request["purpose"] = json!("SUPPORT_QUEUE"); }
             let proof = super::ft_connection::Publication::bind_access(
                 &locked.state, &actor, &uow, &clock, &request).map_err(|_| DENIED)?;
             proof.consume(&mut locked.state.ft_projects.connection, actor.subject_id(), project_id, &request)
                 .map_err(|_| DENIED)?;
-            if support {
+            if safety {
+                personal::enable_safety(&mut locked.state, project_id, actor.subject_id(), now, expected_version)?;
+                (json!({"updated":true}), Some("ft.projects.safety.v1"))
+            } else if support {
                 personal::upgrade_support(&mut locked.state, project_id, actor.subject_id(), now, expected_version)?;
                 (json!({"updated":true}), Some("ft.projects.support.v1"))
             } else {
@@ -1234,4 +1244,9 @@ mod tests {
             assert!(serde_json::from_str::<Command>(body).is_err());
         }
     }
+}
+
+
+pub(super) fn safety_version(state: &MfaState, project: &str, owner: &str, now: i64) -> Option<u64> {
+    personal::safety_version(state, project, owner, now)
 }

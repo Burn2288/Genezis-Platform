@@ -3,7 +3,7 @@ import { confirmDevice, prepareDevice, proveDevice } from "../api/ftConnection";
 import { ftRequest } from "../api/ftRequest";
 
 type Props = {
-  variant?: "access" | "support";
+  variant?: "access" | "support" | "safety";
   projectId: string;
   subjectId: string;
   locale: "ru" | "en";
@@ -20,7 +20,8 @@ export function LegacyAccess({ projectId, subjectId, locale, onChanged, variant 
 }
 
 function Offer({ projectId, subjectId, locale, onChanged, variant = "access" }: Props) {
-  const support = variant === "support";
+  const safety = variant === "safety";
+  const support = safety || variant === "support";
   const ru = locale === "ru";
   const [version, setVersion] = useState<number>();
   const [pending, setPending] = useState<Challenge>();
@@ -35,7 +36,7 @@ function Offer({ projectId, subjectId, locale, onChanged, variant = "access" }: 
     current.current = controller;
     const { signal } = controller;
     void ftRequest<{ available: boolean; version?: number }>("projects", {
-      op: support ? "support_offer" : "access_offer", project_id: projectId,
+      op: safety ? "safety_offer" : support ? "support_offer" : "access_offer", project_id: projectId,
     }, signal).then(offer => {
       if (!signal.aborted && offer.available === true && typeof offer.version === "number" &&
           Number.isSafeInteger(offer.version) && offer.version > 0) setVersion(offer.version);
@@ -44,7 +45,7 @@ function Offer({ projectId, subjectId, locale, onChanged, variant = "access" }: 
       controller.abort();
       current.current = null;
     };
-  }, [projectId, support]);
+  }, [projectId, support, safety]);
 
   useEffect(() => {
     if (!pending || busy) return;
@@ -66,7 +67,7 @@ function Offer({ projectId, subjectId, locale, onChanged, variant = "access" }: 
     try {
       if (!refreshOnly) {
         const request = { project_id: projectId, expected_version: version,
-          ...(support ? { purpose: "SUPPORT_QUEUE" } : {}) };
+          ...(support ? { purpose: safety ? "COMMUNITY_SAFETY" : "SUPPORT_QUEUE" } : {}) };
         if (!pending) {
           const device = await prepareDevice(subjectId, projectId);
           if (signal.aborted) return;
@@ -111,7 +112,9 @@ function Offer({ projectId, subjectId, locale, onChanged, variant = "access" }: 
 
   if (!version) return null;
   return <section className="at-box stack-sm">
-    {!refreshOnly && <p>{support
+    {!refreshOnly && <p>{safety ? (ru
+      ? "Подтвердите доступ владельца к модерации, ограничениям и настройке защиты этого проекта. Автоматические наказания не включатся."
+      : "Confirm owner access to moderation, restrictions and protection settings for this project. This does not enable automatic penalties.") : support
       ? (ru
         ? "Как владелец проекта вы сможете просматривать обращения участников и выполнять действия в пределах выданных вам прав."
         : "As project owner, you will be able to view member tickets and act within your granted permissions.")
@@ -123,6 +126,7 @@ function Offer({ projectId, subjectId, locale, onChanged, variant = "access" }: 
       {busy ? (ru ? "Проверяем…" : "Checking…")
         : refreshOnly ? (ru ? "Обновить данные проекта" : "Reload project")
         : pending ? (ru ? "Подтвердить на устройстве" : "Confirm on device")
+        : safety ? (ru ? "Подключить модерацию и защиту" : "Enable moderation and protection")
         : support ? (ru ? "Открыть доступ к обращениям" : "Enable ticket access")
         : (ru ? "Обновить доступ проекта" : "Update project access")}
     </button>

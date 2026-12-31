@@ -62,6 +62,8 @@ struct PersonalActivation {
     access_issued: bool,
     #[serde(default)]
     support_issued: bool,
+    #[serde(default)]
+    safety_issued: bool,
 }
 
 fn telegram(owner: &str) -> bool {
@@ -594,6 +596,7 @@ fn promote(state: &mut MfaState, id: &str, origin: &Origin, now: i64) -> Result<
         spaces_issued: true,
         access_issued: true,
         support_issued: true,
+        safety_issued: false,
     });
     let ws = state.ft_projects.owners.get_mut(owner).ok_or(DENIED)?;
     ws.version = ws.version.checked_add(1).ok_or(CONFLICT)?;
@@ -755,6 +758,46 @@ pub(super) fn upgrade_support(state: &mut MfaState, id: &str, owner: &str, now: 
         state: "SUCCEEDED".into(), local_state: "ACTIVE".into(), external_state: "NOT_REQUIRED".into(),
         last_confirmed_observation: None, scoped_reason: "Owner confirmed legacy support queue access.".into(),
         correlation_id: op, reason_code: "FT_PROJECT_SUPPORT_UPDATED".into(), observed_at, created_at_secs: now,
+    });
+    Ok(())
+}
+
+use crate::core_ops::{moderation::model::{ModerationCapability as ModTool, ModerationState},
+    detectors::model::{DetectorCapability as DetectorTool, DetectorsState}};
+const MOD_TOOLS: [ModTool; 3] = [ModTool::ModerationRead, ModTool::ModerationSignalsRead, ModTool::ModerationRestrict];
+const PROTECTION_TOOLS: [DetectorTool; 5] = [DetectorTool::DetectorsRead, DetectorTool::DetectorsEvaluate,
+    DetectorTool::DetectorsReview, DetectorTool::DetectorsPolicyManage, DetectorTool::DetectorsProtectionManage];
+
+// An existing or previously issued grant is never repaired by opening a project.
+pub(super) fn safety_version(state: &MfaState, id: &str, owner: &str, now: i64) -> Option<u64> {
+    let grant = active_root(state, id, now).ok()?;
+    let origin = state.ft_projects.personal.get(id)?;
+    let act = origin.activation.as_ref()?;
+    if origin.owner != owner || origin.successor.is_some() || act.safety_issued
+        || !grant.actions.contains(&Action::ModerationRestrict) || !grant.actions.contains(&Action::AccessManage)
+        || state.moderation.capabilities.contains_key(&ModerationState::cap_key(id, owner))
+        || state.detectors.capabilities.contains_key(&DetectorsState::cap_key(id, owner))
+        || state.management_ops.operations.values().any(|op| op.tenant_id == id && op.command_id == "FT.projects.safety.v1")
+    { return None; }
+    Some(state.authority.projects.get(id)?.version)
+}
+
+pub(super) fn enable_safety(state: &mut MfaState, id: &str, owner: &str, now: i64, version: u64) -> Result<()> {
+
+    if safety_version(state, id, owner, now) != Some(version) { return Err(CONFLICT); }
+    let op = fresh("ft-safety")?;
+    let observed_at = DateTime::<Utc>::from_timestamp(now, 0).ok_or(INVALID)?
+        .to_rfc3339_opts(SecondsFormat::Secs, true);
+    state.ft_projects.personal.get_mut(id).and_then(|p| p.activation.as_mut())
+        .ok_or(DENIED)?.safety_issued = true;
+    state.moderation.grant_capabilities(id, owner, &MOD_TOOLS);
+    state.detectors.grant_capabilities(id, owner, &PROTECTION_TOOLS);
+    state.management_ops.operations.insert(op.clone(), OperationLogRecord {
+        operation_id: op.clone(), tenant_id: id.into(), resource_id: None,
+        command_id: "FT.projects.safety.v1".into(), actor_subject_id: owner.into(),
+        state: "SUCCEEDED".into(), local_state: "ACTIVE".into(), external_state: "NOT_REQUIRED".into(),
+        last_confirmed_observation: None, scoped_reason: "Owner confirmed moderation and protection access.".into(),
+        correlation_id: op, reason_code: "FT_PROJECT_SAFETY_ENABLED".into(), observed_at, created_at_secs: now,
     });
     Ok(())
 }
@@ -963,6 +1006,21 @@ mod tests {
         assert_eq!(activate_personal(s, owner, id, v, 15), Err(code));
         assert_eq!(serde_json::to_vec(s).unwrap(), before);
     }
+    #[test]
+    fn safety_is_owner_only_once_and_never_reinstates_revoked_access() {
+        let (mut s, id) = draft();
+        activate_personal(&mut s, OWNER, &id, 1, 11).unwrap();
+        let version = safety_version(&s, &id, OWNER, 12).unwrap();
+        assert_eq!(safety_version(&s, &id, "foreign", 12), None);
+        assert!(enable_safety(&mut s, &id, OWNER, 12, version + 1).is_err());
+        enable_safety(&mut s, &id, OWNER, 12, version).unwrap();
+        assert!(s.moderation.has_capability(&id, OWNER, ModTool::ModerationRead));
+        assert!(s.detectors.has_capability(&id, OWNER, DetectorTool::DetectorsPolicyManage));
+        s.moderation.revoke_capability(&id, OWNER, ModTool::ModerationRead);
+        assert!(enable_safety(&mut s, &id, OWNER, 13, version).is_err());
+        assert!(!s.moderation.has_capability(&id, OWNER, ModTool::ModerationRead));
+    }
+
     #[test]
     fn legacy_support_requires_access_history_and_cannot_restore_revocations() {
         use crate::core_ops::portal::{model::PortalCapability::*, support::test_queue_access};

@@ -1071,6 +1071,11 @@ function AtlasContent({
               </>
             )}
           </WorkspaceGroup>
+          {active.presentation_role === "OWNER" && active.state === "ACTIVE" &&
+            active.project_id.startsWith("ft-project-") && session.subjectId &&
+            !tools.some(([to,,ok]) => ok && (to === "moderation" || to === "protection")) &&
+            <LegacyAccess variant="safety" projectId={active.project_id} subjectId={session.subjectId}
+              locale={locale} onChanged={async () => { await home.refreshHome(); }} />}
           <WorkspaceGroup title={ru ? "Управление" : "Management"} rows={[
             manage && active.state === "ACTIVE" && active.presentation_role === "OWNER" && active.project_id.startsWith("ft-project-") && link("setup", copy.projectSettings),
             automation && link("rules", ru ? "Автоматизация" : "Automation", false, ru ? "Команды и ответы" : "Commands and replies"),

@@ -420,6 +420,8 @@ pub(crate) enum SupportPurpose {
     Queue,
     #[serde(rename = "MEMBER_CATALOG")]
     MemberCatalog,
+    #[serde(rename = "COMMUNITY_SAFETY")]
+    CommunitySafety,
 }
 
 fn access_binding(
@@ -430,7 +432,7 @@ fn access_binding(
     match (&body.purpose, body.join_id.as_deref(), body.enable) {
         (Some(SupportPurpose::MemberCatalog), Some(id), Some(_))
             if super::access_queue::model::is_valid_opaque_id(id) => {}
-        (None | Some(SupportPurpose::Queue), None, None) => {}
+        (None | Some(SupportPurpose::Queue | SupportPurpose::CommunitySafety), None, None) => {}
         _ => return Err(INVALID),
     }
     if body.project_id != tenant || version == 0 || body.expected_version != version {
@@ -468,6 +470,10 @@ fn access_intent(
             || join.subject_id.is_empty() || join.subject_id == actor.subject_id()
             || (enable && join.state != AccessRequestState::Approved)
         {
+            return Err(DENIED);
+        }
+    } else if request["purpose"] == "COMMUNITY_SAFETY" {
+        if super::ft_projects::safety_version(state, tenant, actor.subject_id(), clock.value().timestamp()) != Some(project.version) {
             return Err(DENIED);
         }
     } else if request.get("purpose").is_some() {
