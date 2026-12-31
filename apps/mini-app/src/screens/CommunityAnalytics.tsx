@@ -87,8 +87,11 @@ export function CommunityAnalytics({ tenantId, communityId, name, en, onBack }: 
     </div>
   );
   return <section className="at-box s5-analytics" style={{ overflowWrap: "anywhere", gridTemplateColumns: "minmax(0, 1fr)" }}>
-    <h1 data-route-heading="true" tabIndex={-1} style={{ margin: 0 }}>{t("Заявки и источники", "Applications and sources")}</h1>
-    <strong>{name}</strong>
+    <div className="r5-overview">
+      {onBack && <button type="button" className="r4-back r7-back" aria-label={t("Назад","Back")} onClick={onBack}>‹</button>}
+      <h1 data-route-heading="true" tabIndex={-1} style={{margin:0}}>{t("Аналитика проекта","Project analytics")}</h1>
+    </div>
+    <strong>{t("Проект","Project")} · <bdi>{name}</bdi></strong>
     <div className="stack-xs">
       <label htmlFor="analytics-period">{t("Период", "Period")}</label>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 8 }}>
@@ -118,17 +121,18 @@ export function CommunityAnalytics({ tenantId, communityId, name, en, onBack }: 
         <small>{t("Только первые подтверждённые вступления. Повторные входы исключены.",
           "Only confirmed first joins. Reentries are excluded.")}</small>
         <dl className="r3-analytics-metrics">
-          {metric(t("Начали оформление", "Started"), count(data.eligible_count))}
+          {metric(t("Начали регистрацию", "Started"), count(data.eligible_count))}
           {metric(t("Заполненные анкеты", "Completed forms"), count(data.answered_count))}
           {metric(t("Доля завершивших", "Completion rate"), formatRatioPercent(data.answered_count, data.eligible_count) ?? missing)}
           {Number.isSafeInteger(data.answered_count) && Number.isSafeInteger(data.eligible_count) &&
             data.eligible_count > 0 && data.answered_count >= 0 && data.answered_count <= data.eligible_count &&
             <div><dt className="sr-only">{t("Доля завершивших", "Completion rate")}</dt>
               <dd style={{margin:0,width:"100%"}}><progress aria-label={t("Доля завершивших", "Completion rate")} value={data.answered_count} max={data.eligible_count} /></dd></div>}
+          {metric(t("Отправлено заявок", "Applications submitted"), entries?.submitted === null ? hidden : count(entries?.submitted))}
           {metric(t("Одобрено", "Approved"), entries?.approved === null ? hidden : count(entries?.approved))}
           {metric(t("Отклонено", "Declined"), entries?.declined === null ? hidden : count(entries?.declined))}
         </dl>
-        <small>{t("Доля рассчитана от числа начавших оформление за период. Решения по анкетам указаны на конец периода.",
+        <small>{t("Считаем регистрации, начатые за период. Повторные попытки одного вступления объединены. Заявки учитываются только при подтверждённой связи с анкетой. Решения показаны на конец периода.",
           "Completion is measured against first attempts in this period. Decisions are shown as of the period end.")}</small>
       </section>
       <h2>{t("Источники привлечения", "Acquisition sources")}</h2>
@@ -184,6 +188,6 @@ export function CommunityAnalytics({ tenantId, communityId, name, en, onBack }: 
           })}
       </section>
     </>}
-    {onBack && <button className="at-link" onClick={onBack}>{t("Назад", "Back")}</button>}
+
   </section>;
 }

@@ -2,6 +2,8 @@
 //! Worker input is trusted provider JSON only. Never expose reserve/finish via HTTP.
 #![cfg(all(feature = "ft-provisioning", target_os = "linux"))]
 pub(crate) mod member_group;
+mod catalog;
+pub(crate) use catalog::moderation_enabled;
 mod notice_counts;
 mod notice_summary;
 mod once_history;
@@ -92,6 +94,8 @@ enum Phase {
 }
 #[derive(Clone, Serialize, Deserialize)]
 struct Delivery {
+    #[serde(default, skip_serializing_if="Option::is_none")]
+    invocation: Option<catalog::Invocation>,
     operation_id: String,
     revision_id: String,
     update_id: u64,
@@ -246,6 +250,11 @@ impl CommandState {
             .find(|v| &v.target == t && v.name == name)
     }
     fn change(&mut self, t: Target, actor: &str, q: Request, now: i64) -> Result<()> {
+        if q.name.as_deref().is_some_and(|n|n.starts_with("builtin:")) {
+            return self.configure(t,actor,q,now);
+        }
+        if q.name.as_deref().and_then(|n|n.strip_prefix('/')).is_some_and(|n|
+            self.latest(&t,&format!("builtin:{n}")).is_some_and(|v|v.enabled)) { return Err(CONFLICT); }
         let name = q.name.filter(|n| valid_name(n)).ok_or(INVALID)?;
         let old = self.latest(&t, &name);
         if old.is_some_and(|r| r.actor != actor) {
@@ -315,7 +324,7 @@ impl CommandState {
         let mut history = Vec::new();
         let mut log = Vec::new();
         let mut versions = BTreeMap::new();
-        for v in self.revisions.iter().filter(|v| &v.target == t) {
+        for v in self.revisions.iter().filter(|v| &v.target == t && !v.name.starts_with("builtin:")) {
             let row = json!({"name":v.name,"version":v.version,"reply":v.reply,"buttons":v.buttons,"enabled":v.enabled,"actor":v.actor,"at":v.at,"op":v.op,"operation_id":v.operation_id});
             if v.op == Op::Delete {
                 commands.remove(&v.name);
@@ -332,7 +341,7 @@ impl CommandState {
             }
         }
         log.sort_by_key(|v| std::cmp::Reverse(v["at"].as_i64()));
-        json!({"project_id":t.project_id,"binding_id":t.binding_id,"resource_id":t.resource_id,"commands":commands.into_values().collect::<Vec<_>>(),"history":history,"operations":log})
+        json!({"catalog":self.catalog(t),"project_id":t.project_id,"binding_id":t.binding_id,"resource_id":t.resource_id,"commands":commands.into_values().collect::<Vec<_>>(),"history":history,"operations":log})
     }
 }
 fn fresh(prefix: &str) -> Result<String> {
@@ -687,6 +696,7 @@ pub(crate) async fn execute(
 /// One committed attempt. No Clone, Debug or wire deserialization. Resolve the
 /// current credential for these pins before sending. Never retry a lost ticket.
 pub(crate) struct Pending {
+    pub(crate) invocation: Option<catalog::Invocation>,
     pub(crate) bot_id: String,
     pub(crate) chat_id: i64,
     pub(crate) reply: String,
@@ -701,6 +711,7 @@ pub(crate) struct Pending {
     operation_id: String,
 }
 pub(crate) enum Outcome {
+    Applied,
     Unknown,
     Success { message_id: i64 },
 }
@@ -775,6 +786,7 @@ impl CommandState {
             // Save only a matched command and its revision. A replay after
             // re-enabling must not turn this update into a send.
             let refusal = Delivery {
+            invocation: None,
                 operation_id: fresh("ft-refused")?,
                 revision_id: v.operation_id.clone(),
                 update_id: id,
@@ -793,6 +805,7 @@ impl CommandState {
             .filter(|key| self.active_button(t, owner, key))
             .map(|key| json!([{"text":key}])).collect();
         let ticket = Pending {
+            invocation: None,
             reply_markup: (!rows.is_empty()).then(|| json!({
                 "keyboard":rows, "resize_keyboard":true, "one_time_keyboard":true
             })),
@@ -809,6 +822,7 @@ impl CommandState {
             operation_id: operation_id.clone(),
         };
         let delivery = Delivery {
+            invocation: None,
             operation_id,
             revision_id: v.operation_id.clone(),
             update_id: id,
@@ -827,6 +841,7 @@ impl CommandState {
         }
         let (status, message_id) = match outcome {
             Outcome::Success { message_id } if message_id > 0 => (Phase::Success, Some(message_id)),
+            Outcome::Applied if ticket.invocation.is_some() => (Phase::Success,None),
             Outcome::Unknown => (Phase::Unknown, None),
             _ => return Err(INVALID),
         };
@@ -983,7 +998,10 @@ pub(crate) async fn reserve(
     if !super::ft_projects::external_allowed(state,&t.project_id,&t.resource_id,created,now){
         return Ok((None,false));
     }
-    let ticket = state.ft_commands.claim(&t, owner, username, update, now)?;
+    let mut ticket = state.ft_commands.claim(&t, owner, username, update, now)?;
+    if ticket.is_none() && once.is_none() && state.ft_commands.deliveries.len()==previous_count {
+        ticket=catalog::claim(state,&t,username,update,now)?;
+    }
     if let Some(grant) = disabled_probe {
         // A probe may commit only its own new refusal, never a send reservation.
         let id = update["update_id"].as_u64().ok_or(DENIED)?;
@@ -1006,6 +1024,19 @@ pub(crate) async fn reserve(
 
 /// New UOW after sendMessage. Only an acknowledged Message in the target
 /// chat is Success. Timeouts and ambiguous responses must be marked Unknown.
+pub(crate) async fn still_allowed(mut uow:IdentityUnitOfWork,ticket:&Pending)->Result<()> {
+    let locked=store::lock_op(&mut uow).await.map_err(|_|STORAGE)?;
+    let now=uow.db_utc().await.map_err(|_|STORAGE)?.value().timestamp();
+    let s=&locked.state;
+    let (t,_)=target(s,&ticket.project_id,&ticket.binding_id,&ticket.resource_id,now)?;
+    let d=s.ft_commands.deliveries.get(&ticket.key).ok_or(DENIED)?;
+    let i=ticket.invocation.as_ref().ok_or(DENIED)?;
+    if d.operation_id!=ticket.operation_id || d.status!=Phase::Pending
+        || !s.ft_commands.latest(&t,&format!("builtin:{}",i.name)).is_some_and(|v|v.operation_id==d.revision_id)
+        || !catalog::permits(s,&t,i,now) {return Err(DENIED)}
+    uow.rollback().await.map_err(|_|STORAGE)
+}
+
 pub(crate) async fn finish(
     mut uow: IdentityUnitOfWork,
     ticket: &Pending,

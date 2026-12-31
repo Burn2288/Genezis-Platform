@@ -28,6 +28,7 @@ type Delivery = Event & {
 };
 type RecordChange = Event & { op: Action; actor: string; status: "SUCCESS" };
 type View = Target & {
+  catalog?: {items: CatalogItem[]; reports: [number,number][]};
   commands: Revision[];
   history: Revision[];
   operations: (RecordChange | Delivery)[];
@@ -89,6 +90,14 @@ export async function commands(
     !Array.isArray(v.operations)
   )
     throw Error();
+  const catalog = v.catalog;
+  if (catalog !== undefined && (!catalog || !Array.isArray(catalog.items) || !Array.isArray(catalog.reports) ||
+      catalog.items.some(i=>!i || typeof i.name!=="string" || !/^[a-z]+$/.test(i.name) ||
+        !Number.isSafeInteger(i.version) || i.version<0 || typeof i.enabled!=="boolean" || typeof i.custom!=="boolean" ||
+        (i.enabled && (i.version===0 || i.custom)) || (i.rules!==null && typeof i.rules!=="string") ||
+        (i.last!==null && (!i.last || !time(i.last.at) || !["SUCCESS","PENDING","UNKNOWN"].includes(i.last.status)))) ||
+      new Set(catalog.items.map(i=>i.name)).size!==catalog.items.length ||
+      catalog.reports.some(r=>!Array.isArray(r)||r.length!==2||!time(r[0])||!positive(r[1])))) throw Error();
   const versions = new Map<string, Revision>();
   const latest = new Map<string, Revision>();
   for (const r of v.history) {
@@ -226,4 +235,25 @@ export function noticeMessage(status: "FT_NOTICE_SENT" | "FT_NOTICE_UNKNOWN", ru
   return ru
     ? "Отправка инструкции не подтверждена. Автоматического повтора не будет."
     : "Sending the instruction message could not be confirmed. It will not be retried automatically.";
+}
+
+export type CatalogItem = {
+  name: string; version: number; enabled: boolean; custom: boolean; rules: string | null;
+  last: { status: "PENDING" | "UNKNOWN" | "SUCCESS"; at: number } | null;
+};
+export type CatalogChange = { op: "toggle"; item: CatalogItem; text?: string };
+
+export async function toggleBuiltin(target: Target, {item, text}: CatalogChange, signal: AbortSignal) {
+  const enabled = !item.enabled;
+  const saved = await ftRequest<View>("commands", {
+    ...target, op: enabled ? "enable" : "disable", name: "builtin:" + item.name,
+    expected_version: item.version, ...(text !== undefined ? {reply: text} : {}),
+  }, signal);
+  const confirmed = (v: View) => v.project_id === target.project_id && v.binding_id === target.binding_id &&
+    v.resource_id === target.resource_id && v.catalog?.items.some(x => x.name === item.name && !x.custom &&
+      x.version === item.version + 1 && x.enabled === enabled && (text === undefined || x.rules === text));
+  if (!confirmed(saved) || signal.aborted) throw Error();
+  const read = await commands(target, {op:"list"}, undefined, signal);
+  if (!confirmed(read)) throw Error();
+  return read;
 }

@@ -1,0 +1,11 @@
+.r85-catalog{min-width:0;overflow-wrap:anywhere}
+.r85-catalog h3{font-size:15px;margin:20px 0 10px}
+.r85-command{padding:12px;margin-bottom:7px;background:var(--panel,#1b1b26);border:1px solid #ffffff14;border-radius:15px;color:var(--text,#f2effe)}
+.r85-switch-line{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.r85-switch-line span,.r85-command small,.r85-command summary{display:block;font-size:12px;line-height:1.45;margin-top:5px;opacity:.83}
+.r85-command summary{cursor:pointer;color:var(--acc,#b59aff);padding:6px 0}
+.r85-command button[role=switch]{display:flex;align-items:center;gap:5px;min-height:44px;flex:none;background:none;border:0;font-size:12px;color:inherit}
+.r85-command [role=switch]::after{content:"";width:38px;height:23px;border-radius:24px;background:radial-gradient(circle at 11px,#fff 8px,transparent 9px),#68677a}
+.r85-command [aria-checked=true]::after{background:radial-gradient(circle at 27px,#171528 8px,transparent 9px),var(--acc,#b59aff)}
+.r85-command textarea{display:block;box-sizing:border-box;width:100%;font:inherit}
+.r85-command p{font-size:13px}

@@ -461,7 +461,7 @@ fn send(
     fresh: &CommittedLiveMembershipPoll,
     t: &Pending,
     username: &str,
-) -> Option<i64> {
+) -> Option<Outcome> {
     if !matches_ticket(t, &fresh.coordinates) {
         return None;
     }
@@ -473,11 +473,15 @@ fn send(
             if let PollSource::Once(_, permit) = &ctx.source {
                 if !permit.valid() || t.reply_markup.is_some() { return None; }
             }
+            if t.invocation.is_some() {
+                if matches!(&ctx.source, PollSource::Once(..)) { return None; }
+                return execute_builtin(ctx.client,token,t,bot);
+            }
             let result = ctx
                 .client
                 .send_message(token, t.chat_id, &t.reply, t.reply_markup.as_ref())
                 .ok()?;
-            confirmed(&result, bot, t.chat_id, &t.reply)
+            confirmed(&result, bot, t.chat_id, &t.reply).map(|message_id|Outcome::Success{message_id})
         })
         .ok()
         .flatten()
@@ -618,17 +622,20 @@ where
                 // attempt. Never retry an ambiguous sendMessage.
                 let delivery = match begin().await {
                     Ok(auth) => match prepare(&ctx, auth, Some(&pin), None).await {
-                        Ok(current) => send(&ctx, &current, &t, &username),
+                        Ok(current) => {
+                            if t.invocation.is_some() && ft_commands::still_allowed(begin().await.map_err(|_|DENIED)?.0,&t).await.is_err() {
+                                None
+                            } else {send(&ctx, &current, &t, &username)}
+                        },
                         Err(_) => None,
                     },
                     Err(_) => None,
                 };
                 let (uow, _) = begin().await.map_err(|_| DENIED)?;
-                let outcome = delivery.map_or(Outcome::Unknown, |message_id| Outcome::Success {
-                    message_id,
-                });
+                let success = delivery.is_some();
+                let outcome = delivery.unwrap_or(Outcome::Unknown);
                 ft_commands::finish(uow, &t, outcome).await?;
-                if delivery.is_some() {
+                if success {
                     Tick::Sent
                 } else {
                     Tick::Unknown
@@ -1006,4 +1013,172 @@ where
         .await.map_err(|_| DB)?;
     uow.commit_mfa(completion).await.map_err(|_| DB)?;
     Ok(())
+}
+
+pub(crate) fn execute_builtin(
+    client: &TelegramBotApiClient,
+    token: &str,
+    t: &Pending,
+    bot: u64,
+) -> Option<Outcome> {
+    let i = t.invocation.as_ref()?;
+    let chat = t.chat_id;
+    let member = |id: u64| {
+        let m = client.get_chat_member(token, chat, id).ok()?;
+        (m["user"]["id"].as_u64() == Some(id) && m["user"]["is_bot"] == (id == bot)).then_some(m)
+    };
+    let me = member(bot)?;
+    let sender = member(i.actor)?;
+    if me["status"] != "administrator"
+        || !matches!(
+            sender["status"].as_str(),
+            Some("member" | "administrator" | "creator")
+        )
+    {
+        return None;
+    }
+    let n = i.name.as_str();
+    let target = if i.user == i.actor {
+        sender
+    } else {
+        member(i.user)?
+    };
+    let status = target["status"].as_str()?;
+    let change = |method: &str, params: Value| {
+        (client.call_method(token, method, &params).ok()? == true).then_some(Outcome::Applied)
+    };
+    let params = json!({"chat_id":chat,"message_id":i.message});
+    let reply = match n {
+        "ban" | "unban" | "kick" | "mute" | "unmute" => {
+            if me["can_restrict_members"] != true {
+                return None;
+            }
+            let mut body = json!({"chat_id":chat,"user_id":i.user});
+            let method = match n {
+                "ban" | "mute" if status == "member" => {
+                    let now = i64::try_from(
+                        std::time::SystemTime::now()
+                            .duration_since(std::time::UNIX_EPOCH)
+                            .ok()?
+                            .as_secs(),
+                    )
+                    .ok()?;
+                    let remaining = i.until?.checked_sub(now)?;
+                    if !(45..=30 * 86400).contains(&remaining) {
+                        return None;
+                    }
+                    body["until_date"] = json!(i.until?);
+                    if n == "mute" {
+                        body["permissions"] = json!({"can_send_messages":false});
+                        "restrictChatMember"
+                    } else {
+                        "banChatMember"
+                    }
+                }
+                "unban"
+                    if status == "kicked" && target["until_date"].as_i64() == Some(i.until?) =>
+                {
+                    body["only_if_banned"] = json!(true);
+                    "unbanChatMember"
+                }
+                "kick" if status == "member" => "unbanChatMember",
+                "unmute"
+                    if status == "restricted"
+                        && target["can_send_messages"] == false
+                        && target["until_date"].as_i64() == Some(i.until?) =>
+                {
+                    let group = client.get_chat(token, chat).ok()?;
+                    if group["id"].as_i64() != Some(chat)
+                        || group["permissions"]["can_send_messages"] != true
+                    {
+                        return None;
+                    }
+                    body["permissions"] = group["permissions"].clone();
+                    body["use_independent_chat_permissions"] = json!(true);
+                    "restrictChatMember"
+                }
+                _ => return None,
+            };
+            let accepted = change(method, body);
+            let after = member(i.user)?;
+            let confirmed = match n {
+                "ban" => {
+                    after["status"] == "kicked" && after["until_date"].as_i64() == Some(i.until?)
+                }
+                "mute" => {
+                    after["status"] == "restricted"
+                        && after["can_send_messages"] == false
+                        && after["until_date"].as_i64() == Some(i.until?)
+                }
+                "unmute" => {
+                    after["status"] == "member"
+                        || after["status"] == "restricted" && after["can_send_messages"] == true
+                }
+                "unban" | "kick" => after["status"] == "left",
+                _ => false,
+            };
+            return accepted.filter(|_| confirmed);
+        }
+        "del"
+            if me["can_delete_messages"] == true
+                && !matches!(status, "creator" | "administrator") =>
+        {
+            return change("deleteMessage", params);
+        }
+        "pin" | "unpin" if me["can_pin_messages"] == true => {
+            return change(
+                if n == "pin" {
+                    "pinChatMessage"
+                } else {
+                    "unpinChatMessage"
+                },
+                params,
+            );
+        }
+        "warn" | "unwarn" if matches!(status, "member" | "restricted") => {
+            return Some(Outcome::Applied);
+        }
+        "report" => return Some(Outcome::Applied),
+        "info" => format!(
+            "Участник {} · {}",
+            i.user,
+            match status {
+                "administrator" => "администратор",
+                "creator" => "владелец",
+                "member" => "в группе",
+                "restricted" => "есть ограничения",
+                "left" | "kicked" => "вне группы",
+                _ => return None,
+            }
+        ),
+        "stats" => format!(
+            "Участников в группе: {}",
+            client
+                .call_method(token, "getChatMemberCount", &json!({"chat_id":chat}))
+                .ok()?
+                .as_u64()?
+        ),
+        "admins" => {
+            let list = client
+                .call_method(token, "getChatAdministrators", &json!({"chat_id":chat}))
+                .ok()?;
+            let mut ids = Vec::new();
+            for row in list.as_array()? {
+                if row["user"]["is_bot"] == false
+                    && row["is_anonymous"] == false
+                    && matches!(row["status"].as_str(), Some("creator" | "administrator"))
+                {
+                    ids.push(row["user"]["id"].as_u64()?.to_string());
+                }
+            }
+            if ids.is_empty() {
+                return None;
+            }
+            format!("Открытый список администрации: {}", ids.join(", "))
+        }
+        "warns" | "rules" | "help" => t.reply.clone(),
+        _ => return None,
+    };
+    let result = client.send_message(token, chat, &reply, None).ok()?;
+    confirmed(&result, bot, chat, &reply).map(|message_id| Outcome::Success { message_id })
 }

@@ -17,7 +17,7 @@ export type AppRoute =
   | { kind: "projects" }
   | { kind: "entry" }
   | { kind: "bootstrap" }
-  | { kind: "setup"; links?: boolean }
+  | { kind: "setup"; links?: boolean; section?: "bots" | "groups" | "commands" | "journal" }
   | { kind: "team" }
   | { kind: "diagnostics" }
   | { kind: "community" }
@@ -59,7 +59,7 @@ export function routeToPath(route: AppRoute): string {
     case "bootstrap":
       return `${APP_BASE_PATH}/bootstrap`;
     case "setup":
-      return `${APP_BASE_PATH}/setup`;
+      return `${APP_BASE_PATH}/setup` + (route.section ? "/" + route.section : route.links ? "/groups" : "");
     case "team":
       return `${APP_BASE_PATH}/team`;
     case "diagnostics":
@@ -142,6 +142,11 @@ export function parseRoutePath(pathname: string): AppRoute {
   if (sub === "workspace") return { kind: "workspace" };
   if (sub === "bootstrap") {
     return { kind: "bootstrap" };
+  }
+  if (sub.startsWith("setup/")) {
+    const section = sub.slice(6);
+    if (section==="bots"||section==="groups"||section==="commands"||section==="journal")
+      return {kind:"setup", section, links:section==="groups"};
   }
   if (sub === "setup") {
     return { kind: "setup" };

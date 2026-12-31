@@ -373,8 +373,8 @@ export function AnalyticsView(props: AnalyticsViewProps) {
     return notice(copy.forbiddenBody, false, true);
   }
   return <CommunityAnalytics key={scope}
-    tenantId={project.project_id} communityId={project.community_id} name={home.homeRead.name}
-    en={en} />;
+    tenantId={project.project_id} communityId={project.community_id} name={project.name}
+    en={en} onBack={props.onBack} />;
 }
 
 function LegacyAnalytics({ onBack, tenantId }: AnalyticsViewProps & { tenantId: string }) {
