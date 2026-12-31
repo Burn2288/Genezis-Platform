@@ -769,9 +769,10 @@ function AtlasContent({
     entry: "home", community: "home", platform: "shield", protection: "shield",
     entryControl: "shield", queue: "log", profile: "user", plans: "box",
   };
-  const link = (to: Link, label: string, primary = false, detail?: string) => {
+  const link = (to: Link, label: string, primary = false, detail?: string, section?: "bots"|"groups"|"commands"|"journal") => {
     const onClick = () => {
-      if (to === "setup" && primary) {
+      if (section) go({kind:"setup",section,links:section==="groups"});
+      else if (to === "setup" && primary) {
         const groups = { kind: "setup", links: true } as const;
         go(groups);
       } else if (to === "support" && kind === "workspace") go({kind:"support", project:true});
@@ -780,8 +781,8 @@ function AtlasContent({
     const icon = icons[to] ?? "log";
     if (kind !== "workspace" || !active)
       return <R3Row key={to} icon={icon} title={label} detail={detail} onClick={onClick} />;
-    return <button key={to} type="button" className="r51-row" onClick={onClick}>
-      {workspacePaths[to] ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+    return <button key={section??to} type="button" className="r51-row" onClick={onClick}>
+      {section && section!=="bots" ? <R3Icon name={section==="groups"?"team":section==="commands"?"bolt":"log"} size={20}/> : workspacePaths[to] ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={workspacePaths[to]} />
       </svg> : <R3Icon name={to === "moderation" ? "shield" : icon} size={20} />}
@@ -798,6 +799,7 @@ function AtlasContent({
   };
   const quick = tools.filter(([to, , allowed]) => allowed && serviceTools &&
     (to === "analytics" || to === "rules"));
+  const ownWorkspace = manage && active?.state==="ACTIVE" && active.presentation_role==="OWNER" && active.project_id.startsWith("ft-project-");
   const automation = quick.some(([to]) => to === "rules");
   const main = isHomeRoute(route) || kind === "entry";
   const tab =
@@ -819,7 +821,7 @@ function AtlasContent({
   // Personal drafts open through PersonalProjects. They have no community session yet.
   const available = projects?.filter((item) =>
     !item.project_id.startsWith("ft-project-") ||
-    (item.state === "ACTIVE" && (draftName === null || item.presentation_role !== "OWNER")));
+    (item.state === "ACTIVE" && (kind !== "projects" || item.presentation_role !== "OWNER")));
   async function openWorkspace(project: NonNullable<typeof available>[number]) {
     if (opening.current || home.isOffline) return;
     const controller = new AbortController();
@@ -1012,6 +1014,7 @@ function AtlasContent({
       <PersonalProjects
         key={JSON.stringify([active.project_id, active.community_id])}
         setup={{project: active.project_id, community: active.community_id,
+          section: route.kind==="setup"?route.section:undefined,
           resources: () => go({kind:"setup", links:true}),
           links: route.kind === "setup" && "links" in route && route.links === true,
           resume: connectionTarget === JSON.stringify([active.project_id, active.community_id]),
@@ -1042,13 +1045,35 @@ function AtlasContent({
           </div>
           <h2 style={{overflowWrap:"anywhere"}}>{active.name}</h2>
           {manage && active.state === "ACTIVE" && <WorkspaceSummary key={JSON.stringify([active.project_id,active.community_id])}
-            project={active.project_id} community={active.community_id} ru={ru} setup={() => go({kind:"setup"})} />}
+            project={active.project_id} community={active.community_id} ru={ru} setup={() => go({kind:"setup",links:true})}
+            directions={ownWorkspace ? summary => {
+              const item = (to:Link, title:string) => serviceTools && tools.some(([key,,ok])=>key===to&&ok) && link(to,title);
+              const missing=ru?"Нет данных":"Unavailable";
+              return <section className="r85-directions" data-testid="workspace-summary">
+                <h3>{ru?"Обзор":"Overview"}</h3>
+                <div className="r85-grid">
+                  {link("setup",ru?"Боты":"Bots",false,summary?(ru?"Активно · ":"Active · ")+summary.active:missing,"bots")}
+                  {link("setup",ru?"Группы":"Groups",false,summary?(ru?"С правами · ":"Verified · ")+summary.verified+"/"+summary.groups:missing,"groups")}
+                  {canListPeople && link("participants",ru?"Участники":"Members")}
+                  {item("moderation",ru?"Модерация":"Moderation")}
+                  {link("setup",ru?"Команды бота":"Bot commands",false,summary?.commands ? (ru?"Включено · ":"Enabled · ")+summary.commands : missing,"commands")}
+                  {item("queue",ru?"Заявки":"Applications")}
+                  {item("protection",ru?"Защита":"Protection")}
+                  {automation && link("rules",ru?"Автоматизация":"Automation")}
+                  {(staffSupport || ownerSupport || support) && link("support",ru?"Поддержка проекта":"Project support")}
+                  {item("analytics",ru?"Аналитика":"Analytics")}
+                  {link("setup",ru?"Журнал":"History",false,ru?"Команды группы":"Group commands","journal")}
+                  {link("setup",ru?"Настройки":"Settings")}
+                  {link("profile",ru?"Лимиты проекта":"Project limits")}
+                </div>
+              </section>;
+            } : undefined} />}
           <WorkspaceGroup title={ru ? "Подключения" : "Connections"} rows={[
-            manage && link("setup", ru ? "Боты и группы" : "Bots and groups", true),
+            !ownWorkspace && manage && link("setup", ru ? "Боты и группы" : "Bots and groups", true),
           ]} />
           <WorkspaceGroup inline title={ru ? "Участники" : "Members"} rows={[
-            canListPeople && link("participants", ru ? "Список участников" : "Member list"),
-            tool("queue"),
+            !ownWorkspace && canListPeople && link("participants", ru ? "Список участников" : "Member list"),
+            !ownWorkspace && tool("queue"),
             manage && canReadForm && link("forms", ru ? "Вступление" : "Joining", false,
               ru ? "Настройка правил и анкеты" : "Configure rules and application form"),
             tool("migration"),
@@ -1071,9 +1096,8 @@ function AtlasContent({
             )}
           </WorkspaceGroup>
           <WorkspaceGroup title={ru ? "Управление" : "Management"} rows={[
-            manage && active.state === "ACTIVE" && active.presentation_role === "OWNER" && active.project_id.startsWith("ft-project-") && link("setup", copy.projectSettings),
-            automation && link("rules", ru ? "Автоматизация" : "Automation", false, ru ? "Команды и ответы" : "Commands and replies"),
-            tool("moderation"), tool("entryControl"), tool("protection"),
+            !ownWorkspace && automation && link("rules", ru ? "Автоматизация" : "Automation", false, ru ? "Команды и ответы" : "Commands and replies"),
+            !ownWorkspace && tool("moderation"), tool("entryControl"), !ownWorkspace && tool("protection"),
           ]} />
           <WorkspaceGroup title={ru ? "Команда" : "Team"} rows={[
             manage && link("team", ru ? "Сотрудники и полномочия" : "Staff and permissions"),
@@ -1093,8 +1117,8 @@ function AtlasContent({
             spaces && link("spaces", copy.spaces),
           ]} />
           <WorkspaceGroup title={ru ? "Информация" : "Information"} rows={[
-            tool("analytics"),
-            (staffSupport || ownerSupport) && link("support", ru ? "Поддержка проекта" : "Project support"),
+            !ownWorkspace && tool("analytics"),
+            !ownWorkspace && (staffSupport || ownerSupport) && link("support", ru ? "Поддержка проекта" : "Project support"),
             !staffSupport && (support || ownerSupport) && active && <button type="button" className="r4-secondary" onClick={() => {
               requested.current = {projectId:active.project_id, communityId:active.community_id};
               go({kind:"support", project:true});
@@ -1309,7 +1333,7 @@ function AtlasContent({
         <R82ScrollTop key={"scroll-"+kind} ru={ru} />
       </header>
       <main id="main-content" key={kind} data-r82-page={kind}>
-        {!main && !["platform", "profile", "projects", "create", "support"].includes(kind) && !(kind === "workspace" && active) && (
+        {!main && !["platform", "profile", "projects", "create", "support", "analytics"].includes(kind) && !(kind === "workspace" && active) && (
           <button type="button" className="at-back r7-back" aria-label={copy.back} onClick={back}>
             ‹
           </button>
