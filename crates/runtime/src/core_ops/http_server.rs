@@ -57,6 +57,11 @@ const MAX_ADAPTER_TOKEN_BYTES: usize = 4096;
 const MAX_CONCURRENT_CONNECTIONS: usize = 64;
 const SOCKET_IO_TIMEOUT: Duration = Duration::from_secs(5);
 const ACCEPT_POLL_INTERVAL: Duration = Duration::from_millis(20);
+// This heartbeat only records a successful diagnostic. It does not dispatch
+// work or grant admission. FT checks the entire signed release on each beat.
+#[cfg(feature = "ft-continuous")]
+const DEFAULT_WORKER_HEARTBEAT_INTERVAL: Duration = Duration::from_secs(10);
+#[cfg(not(feature = "ft-continuous"))]
 const DEFAULT_WORKER_HEARTBEAT_INTERVAL: Duration = Duration::from_millis(50);
 const MINI_APP_CSP: &str = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org";
 // The SDK loader uses the fixed ?6 URL; CSP host-source paths cannot pin queries.
@@ -2283,7 +2288,8 @@ impl BoundHttpServer {
                     if state_clone.shutdown.sync_from_signal() {
                         break;
                     }
-                    thread::sleep(interval);
+                    // An unpark before park_timeout also leaves a wake token.
+                    thread::park_timeout(interval);
                 }
             }))
         } else {
@@ -2344,6 +2350,9 @@ impl BoundHttpServer {
         // Stop accepting new TCP connections immediately on drain.
         drop(listener);
         live_state.shutdown.begin_drain();
+        if let Some(handle) = &worker_handle {
+            handle.thread().unpark();
+        }
 
         let exit_code = live_state
             .shutdown
